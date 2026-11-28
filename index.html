@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kho Bài Tập">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <title>Kho Đề & Bài Tập Trực Tuyến</title>
   <meta name="description" content="Ứng dụng luyện tập và làm bài tập trực tuyến kết nối Google Sheets với chế độ Sáng/Tối, chia cụm câu hỏi và quản trị Admin." />
@@ -281,7 +287,8 @@
             <h2 id="detailTitle" class="font-bold text-slate-900 text-base sm:text-xl mt-1 break-words">Tên chuyên đề</h2>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnDetailHistory" type="button" data-action="open-history" title="Xem lịch sử làm bài này" class="btn-fx px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">📜 Lịch sử</button>
           <button data-action="refresh-deck-questions" title="Tải lại câu hỏi mới nhất từ Sheet" class="btn-fx px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">🔄 Tải lại đề</button>
           <div id="detailTotalBadge" class="text-xs font-semibold px-3 py-1 rounded-xl bg-slate-100 text-slate-600"></div>
         </div>
@@ -289,8 +296,8 @@
       <div id="detailDraftBanner" class="hidden card-box p-3.5 sm:p-4 bg-amber-50/70 border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div id="detailDraftText" class="text-xs sm:text-sm font-medium text-amber-900"></div>
         <div class="flex items-center gap-2 shrink-0">
-          <button data-action="discard-draft" class="btn-fx px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold hover:bg-amber-100">Xóa nháp</button>
-          <button data-action="resume-draft" class="btn-fx px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Tiếp tục làm dở →</button>
+          <button id="btnDiscardDraft" data-action="discard-draft" class="btn-fx px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold hover:bg-amber-100">Xóa nháp</button>
+          <button id="btnResumeDraft" data-action="resume-draft" class="btn-fx px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Tiếp tục làm dở →</button>
         </div>
       </div>
 
@@ -385,6 +392,8 @@
         <div id="resultFilterBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
         <div id="chunkPostBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
       </div>
+
+      <div id="quizFeedbackBanner" class="hidden card-box p-3.5 sm:p-4 flex items-start gap-3"></div>
 
       <div class="lg:flex lg:items-start lg:gap-6">
         <div id="questionArea" class="flex-1 min-w-0 space-y-3.5 sm:space-y-4"></div>
@@ -669,7 +678,81 @@
     </div>
   </dialog>
 
+  <!-- MODAL LỊCH SỬ LÀM BÀI -->
+  <dialog id="historyModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-xl w-[94%] shadow-2xl border border-slate-200">
+    <div class="p-4 sm:p-5 space-y-3.5 max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="historyModalTitle" class="font-bold text-slate-900 text-base truncate">Lịch sử làm bài</h3>
+          <p id="historyModalSummary" class="text-xs text-slate-500 mt-0.5">Lưu tối đa 10 lượt làm gần nhất</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnClearAllHistory" type="button" data-action="ask-clear-deck-history" class="hidden btn-fx px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Xóa lịch sử</button>
+          <button type="button" data-action="close-history" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+        </div>
+      </div>
+      <div id="historyModalList" class="space-y-2.5 overflow-y-auto pr-0.5 flex-1 min-h-0"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL BẢNG BÁO KẾT QUẢ SAU KHI NỘP BÀI -->
+  <dialog id="submitResultModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-md w-[92%] shadow-2xl border border-slate-200">
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="submitResultIconBox" class="w-11 h-11 rounded-2xl border flex items-center justify-center text-2xl shrink-0">🏆</div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg">Kết quả bài làm</h3>
+            <p id="submitResultSub" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button type="button" data-action="close-submit-result" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <div id="submitResultScoreCard" class="rounded-2xl border p-4 text-center space-y-1">
+        <div id="submitResultPct" class="text-3xl sm:text-4xl font-extrabold tracking-tight">0%</div>
+        <div id="submitResultRatio" class="text-xs sm:text-sm font-semibold">Đúng 0/0 câu</div>
+      </div>
+      <p id="submitResultFeedback" class="text-sm leading-relaxed rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-slate-700"></p>
+      <div id="submitResultChunkInfo" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-center"></div>
+      <div id="submitResultActions" class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+        <button type="button" data-action="close-submit-result" class="btn-fx px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Xem lại bài làm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL XÁC NHẬN XÓA LỊCH SỬ -->
+  <dialog id="confirmClearHistoryModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-sm w-[92%] shadow-xl border border-slate-200">
+    <div class="p-5 space-y-4">
+      <h3 class="font-bold text-slate-900 text-base">Xóa lịch sử làm bài?</h3>
+      <p id="confirmClearHistoryMsg" class="text-sm text-slate-600 leading-relaxed">Bạn có chắc chắn muốn xóa toàn bộ lịch sử kết quả đã lưu trên máy không?</p>
+      <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+        <button type="button" data-action="cancel-clear-history" class="btn-fx px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
+        <button type="button" data-action="confirm-clear-history" class="btn-fx px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Chắc chắn xóa</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL PHÓNG TO HÌNH ẢNH CÂU HỎI -->
+  <dialog id="imageZoomModal" class="rounded-2xl p-0 backdrop:bg-slate-950/80 max-w-4xl w-[95%] shadow-2xl border border-slate-700/60 bg-slate-900 text-white">
+    <div class="flex flex-col max-h-[92dvh]">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-700/70 shrink-0">
+        <span id="imageZoomCaption" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Hình minh họa</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnToggleZoom" type="button" data-action="toggle-image-zoom" class="btn-fx px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-600">🔍 Phóng lớn</button>
+          <button type="button" data-action="close-image-zoom" class="px-2 py-1 text-slate-300 hover:text-white text-lg font-bold">✕</button>
+        </div>
+      </div>
+      <div id="imageZoomViewport" class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90">
+        <img id="imageZoomTarget" src="" alt="Hình minh họa phóng to" data-action="toggle-image-zoom" class="max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200">
+      </div>
+    </div>
+  </dialog>
+
   <!-- NÚT NỔI: BẢNG SỐ CÂU (MOBILE) & CUỘN LÊN ĐẦU TRANG -->
+  <div id="offlineIndicator" class="hidden fixed bottom-16 sm:bottom-5 left-4 z-30 flex items-center gap-2 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+    <span>Đang ngoại tuyến — Dùng dữ liệu đã lưu</span>
+  </div>
   <button id="btnMobilePalette" type="button" data-action="open-mobile-palette" class="hidden lg:hidden fixed bottom-5 left-4 z-30 btn-fx px-3.5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
     <span>📋</span><span id="btnMobilePaletteText">0/0</span>
   </button>
@@ -729,7 +812,9 @@
       chunkIndex: 0,
       chunkPool: [],
       completedChunks: {},
+      quizSessionId: null,
       retryMode: 'wrong',
+      isRetryWrongSession: false,
       mobileChunkMenuOpen: false,
       quizQuestions: [],
       answers: {},
@@ -1137,6 +1222,7 @@
       if (!state.activeDeck || state.submitted || !state.quizQuestions.length) return;
       try {
         localStorage.setItem(getDraftKey(state.activeDeck.id), JSON.stringify({
+          quizSessionId: state.quizSessionId,
           quizQuestions: state.quizQuestions,
           chunkPool: state.chunkPool,
           chunkSize: state.chunkSize,
@@ -1151,6 +1237,29 @@
     }
     function clearDraft(deckId) {
       try { localStorage.removeItem(getDraftKey(deckId)); } catch {}
+    }
+
+    function getChunkSessionKey(deckId) { return 'quiz_chunk_sess_' + deckId; }
+    function loadChunkSession(deckId) {
+      try {
+        const raw = localStorage.getItem(getChunkSessionKey(deckId));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !isQuestionListValid(parsed.chunkPool) || !parsed.chunkSize) {
+          localStorage.removeItem(getChunkSessionKey(deckId));
+          return null;
+        }
+        return parsed;
+      } catch { return null; }
+    }
+    function saveChunkSession(deckId, data) {
+      if (!deckId || !data || !isQuestionListValid(data.chunkPool)) return;
+      try {
+        localStorage.setItem(getChunkSessionKey(deckId), JSON.stringify(data));
+      } catch {}
+    }
+    function clearChunkSession(deckId) {
+      try { localStorage.removeItem(getChunkSessionKey(deckId)); } catch {}
     }
 
     function parseCsvRows(text) {
@@ -1455,6 +1564,279 @@
       } catch {}
     }
 
+    function getScoreFeedback(pct) {
+      const p = Math.max(0, Math.min(100, Number(pct) || 0));
+      let text = '';
+      if (p < 10) text = 'Khởi đầu nào cũng cần làm quen! Đừng nản nhé, xem lại phần đáp án bên dưới rồi làm thử lại một lượt là nhớ ngay thôi.';
+      else if (p < 20) text = 'Bạn đã bắt đầu nắm được vài ý đầu tiên rồi đấy! Chịu khó đọc kỹ phần giải thích ở những câu sai để tích lũy dần nhé.';
+      else if (p < 30) text = 'Có cố gắng rồi nè! Giờ là lúc rà lại các chỗ hay nhầm để lượt làm lại sau điểm số bật lên rõ rệt hơn.';
+      else if (p < 40) text = 'Đã có nền tảng bước đầu! Chỉ cần ôn chắc lại phần lý thuyết trọng tâm và làm lại các câu sai là bạn sẽ tiến bộ rất nhanh.';
+      else if (p < 50) text = 'Sắp chạm mốc một nửa chặng đường rồi! Cố thêm một chút nữa, xem kỹ mấy câu mình còn phân vân nhé.';
+      else if (p < 60) text = 'Vượt qua mốc trung bình rồi! Kiến thức cơ bản đã khá ổn, giờ luyện thêm độ chính xác để bứt lên mức khá nhé.';
+      else if (p < 70) text = 'Khá lắm! Bạn đã nắm chắc phần lớn kiến thức rồi, chỉ cần cẩn thận hơn ở vài câu bẫy là điểm sẽ còn cao hơn nữa.';
+      else if (p < 80) text = 'Làm tốt lắm! Mức điểm rất ổn định rồi đó, rà lại nốt vài câu sai để tự tin hướng tới mốc 8+–9+ nhé.';
+      else if (p < 90) text = 'Tuyệt vời! Phong độ rất vững vàng rồi, chỉ còn một chút nữa thôi là chạm tới mức xuất sắc tuyệt đối!';
+      else text = 'Xuất sắc! Bạn đã làm chủ gần như trọn vẹn bộ đề này — giữ vững phong độ này cho kỳ thi chính thức nhé!';
+
+      let icon = '🏆';
+      let boxCls = 'bg-emerald-50 border-emerald-200 text-emerald-900';
+      if (p < 30) {
+        icon = '🌱';
+        boxCls = 'bg-rose-50 border-rose-200 text-rose-900';
+      } else if (p < 50) {
+        icon = '💪';
+        boxCls = 'bg-amber-50 border-amber-200 text-amber-900';
+      } else if (p < 80) {
+        icon = '✨';
+        boxCls = 'bg-indigo-50 border-indigo-200 text-indigo-900';
+      }
+      return { pct: p, icon, text, boxCls };
+    }
+
+    const HISTORY_KEY = 'quiz_history_v1';
+    const MAX_HISTORY_PER_DECK = 10;
+    function readQuizHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch { return []; }
+    }
+    function writeQuizHistory(list) {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify((list || []).slice(0, 300)));
+      } catch {}
+    }
+    function trimDeckHistoryLimit(list, deckId) {
+      let countForDeck = 0;
+      return (list || []).filter(it => {
+        if (!it) return false;
+        if (it.deckId !== deckId) return true;
+        countForDeck += 1;
+        return countForDeck <= MAX_HISTORY_PER_DECK;
+      });
+    }
+    function saveQuizHistoryEntry(entry) {
+      const list = readQuizHistory();
+      if (entry.isChunked) {
+        const newKeys = Object.keys(entry.chunkScores || {});
+        let existingIdx = entry.sessionId
+          ? list.findIndex(it => it && it.sessionId === entry.sessionId && it.deckId === entry.deckId)
+          : -1;
+        if (existingIdx < 0) {
+          existingIdx = list.findIndex(it => {
+            if (!it || it.deckId !== entry.deckId || !it.isChunked) return false;
+            const tChunks = Number(it.totalChunks) || 1;
+            const doneC = Number(it.doneChunks) || Object.keys(it.chunkScores || {}).length;
+            if (doneC >= tChunks || tChunks !== Number(entry.totalChunks)) return false;
+            return newKeys.some(k => (it.chunkScores || {})[k] === undefined);
+          });
+        }
+        const existing = existingIdx >= 0 ? list[existingIdx] : null;
+        const mergedScores = { ...(existing?.chunkScores || {}), ...(entry.chunkScores || {}) };
+        const pctValues = Object.values(mergedScores).map(Number).filter(n => !Number.isNaN(n));
+        const doneChunks = pctValues.length;
+        const avgPct = doneChunks ? Math.round(pctValues.reduce((sum, v) => sum + v, 0) / doneChunks) : (Number(entry.pct) || 0);
+        const totalChunks = Number(entry.totalChunks) || Number(existing?.totalChunks) || 1;
+        const record = {
+          id: existing?.id || ('h-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          sessionId: existing?.sessionId || entry.sessionId || ('sess-' + Date.now()),
+          deckId: entry.deckId,
+          deckTitle: entry.deckTitle || '',
+          subject: entry.subject || '',
+          isChunked: true,
+          totalChunks,
+          chunkScores: mergedScores,
+          doneChunks,
+          pct: avgPct,
+          modeLabel: 'Làm theo cụm',
+          savedAt: Date.now()
+        };
+        if (existingIdx >= 0) list.splice(existingIdx, 1);
+        list.unshift(record);
+        writeQuizHistory(trimDeckHistoryLimit(list, entry.deckId));
+        return record;
+      }
+      const record = {
+        id: 'h-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        deckId: entry.deckId,
+        deckTitle: entry.deckTitle || '',
+        subject: entry.subject || '',
+        isChunked: false,
+        pct: Number(entry.pct) || 0,
+        modeLabel: entry.modeLabel || '',
+        savedAt: Date.now()
+      };
+      list.unshift(record);
+      writeQuizHistory(trimDeckHistoryLimit(list, entry.deckId));
+      return record;
+    }
+    function getDeckHistory(deckId) {
+      return readQuizHistory().filter(item => item && item.deckId === deckId).slice(0, MAX_HISTORY_PER_DECK);
+    }
+    function getDeckHistorySummary(deckId) {
+      const items = getDeckHistory(deckId);
+      if (!items.length) return null;
+      const best = items.reduce((m, it) => (it.pct > m.pct ? it : m), items[0]);
+      return { count: items.length, bestPct: best.pct, latest: items[0] };
+    }
+    function clearDeckHistory(deckId) {
+      writeQuizHistory(readQuizHistory().filter(item => item && item.deckId !== deckId));
+    }
+    function formatHistoryTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString('vi-VN', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch { return ''; }
+    }
+    function openSubmitResultModal({ right, total, pct, totalChunks, doneChunks, nextChunkIdx, chunkIndex }) {
+      const dlg = $('submitResultModal');
+      if (!dlg) return;
+      const fb = getScoreFeedback(pct);
+      const iconBox = $('submitResultIconBox');
+      const scoreCard = $('submitResultScoreCard');
+      const pctEl = $('submitResultPct');
+      const ratioEl = $('submitResultRatio');
+      const subEl = $('submitResultSub');
+      const fbEl = $('submitResultFeedback');
+      const chunkEl = $('submitResultChunkInfo');
+      const actionsEl = $('submitResultActions');
+
+      let cardCls = 'bg-emerald-50 border-emerald-200 text-emerald-700';
+      if (pct < 30) cardCls = 'bg-rose-50 border-rose-200 text-rose-700';
+      else if (pct < 50) cardCls = 'bg-amber-50 border-amber-200 text-amber-800';
+      else if (pct < 80) cardCls = 'bg-indigo-50 border-indigo-200 text-indigo-700';
+
+      if (iconBox) {
+        iconBox.textContent = fb.icon;
+        iconBox.className = `w-11 h-11 rounded-2xl border flex items-center justify-center text-2xl shrink-0 ${cardCls}`;
+      }
+      if (scoreCard) scoreCard.className = `rounded-2xl border p-4 text-center space-y-1 ${cardCls}`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (ratioEl) ratioEl.textContent = `Đúng ${right}/${total} câu`;
+      if (subEl && state.activeDeck) {
+        subEl.textContent = totalChunks > 1
+          ? `${state.activeDeck.title} • Cụm ${chunkIndex + 1}/${totalChunks}`
+          : state.activeDeck.title;
+      }
+      if (fbEl) fbEl.textContent = fb.text;
+      if (chunkEl) {
+        if (totalChunks > 1) {
+          const left = Math.max(0, totalChunks - doneChunks);
+          chunkEl.textContent = left > 0
+            ? `Đã hoàn thành ${doneChunks}/${totalChunks} cụm • Còn ${left} cụm chưa làm`
+            : `Chúc mừng! Bạn đã hoàn thành tất cả ${totalChunks}/${totalChunks} cụm`;
+          chunkEl.classList.remove('hidden');
+        } else {
+          chunkEl.classList.add('hidden');
+        }
+      }
+      if (actionsEl) {
+        const nextBtn = (totalChunks > 1 && nextChunkIdx >= 0)
+          ? `<button type="button" data-action="submit-result-next-chunk" data-idx="${nextChunkIdx}" class="btn-fx px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Làm tiếp Cụm ${nextChunkIdx + 1} →</button>`
+          : '';
+        actionsEl.innerHTML = `<button type="button" data-action="close-submit-result" class="btn-fx px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Xem lại bài làm</button>${nextBtn}`;
+      }
+      dlg.showModal();
+    }
+    function renderHistoryModal(deck = state.activeDeck) {
+      const listEl = $('historyModalList');
+      const titleEl = $('historyModalTitle');
+      const sumEl = $('historyModalSummary');
+      const clearBtn = $('btnClearAllHistory');
+      if (!listEl || !deck) return;
+      const history = getDeckHistory(deck.id);
+      if (titleEl) titleEl.textContent = `Lịch sử: ${deck.title}`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', history.length === 0);
+      if (sumEl) {
+        if (history.length) {
+          const bestPct = Math.max(...history.map(h => Number(h.pct) || 0));
+          sumEl.textContent = `${deck.subject} • ${history.length} lượt gần nhất (tối đa ${MAX_HISTORY_PER_DECK}) • Cao nhất ${bestPct}%`;
+        } else {
+          sumEl.textContent = `${deck.subject} • Chưa có lượt làm bài nào (lưu tối đa ${MAX_HISTORY_PER_DECK})`;
+        }
+      }
+      if (!history.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Chưa có lịch sử làm bài cho chuyên đề này. Kết quả sau khi nộp bài sẽ tự động lưu tại đây.</div>`;
+        return;
+      }
+      listEl.innerHTML = history.map((it, idx) => {
+        const pct = Number(it.pct) || 0;
+        const badgeCls = pct >= 80
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (pct >= 50 ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+        if (it.isChunked) {
+          const totalC = Number(it.totalChunks) || 1;
+          const doneC = Number(it.doneChunks) || Object.keys(it.chunkScores || {}).length || 0;
+          const leftC = Math.max(0, totalC - doneC);
+          const statusText = leftC > 0
+            ? `Đã làm ${doneC}/${totalC} cụm • Chưa làm ${leftC} cụm`
+            : `Đã hoàn thành ${doneC}/${totalC} cụm`;
+          return `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-500">#${history.length - idx}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">Làm theo cụm</span>
+              </div>
+              <div class="text-xs font-medium text-slate-700">${esc(statusText)}</div>
+              <div class="text-[11px] text-slate-500">${esc(formatHistoryTime(it.savedAt))}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg border text-xs font-bold shrink-0 ${badgeCls}">Tỉ lệ đúng TB: ${pct}%</span>
+          </div>`;
+        }
+        return `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500">#${history.length - idx}</span>
+              ${it.modeLabel ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${esc(it.modeLabel)}</span>` : ''}
+            </div>
+            <div class="text-xs text-slate-500">${esc(formatHistoryTime(it.savedAt))}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg border text-xs font-bold shrink-0 ${badgeCls}">Tỉ lệ đúng: ${pct}%</span>
+        </div>`;
+      }).join('');
+    }
+
+    function openImageZoom(src, caption = 'Hình minh họa') {
+      const dlg = $('imageZoomModal');
+      const img = $('imageZoomTarget');
+      const cap = $('imageZoomCaption');
+      const vp = $('imageZoomViewport');
+      const toggleBtn = $('btnToggleZoom');
+      if (!dlg || !img) return;
+      img.src = src;
+      if (cap) cap.textContent = caption;
+      img.dataset.zoomed = '0';
+      img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200';
+      img.style.width = '';
+      if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90';
+      if (toggleBtn) toggleBtn.textContent = '🔍 Phóng lớn';
+      dlg.showModal();
+    }
+    function toggleImageZoomScale() {
+      const img = $('imageZoomTarget');
+      const vp = $('imageZoomViewport');
+      const toggleBtn = $('btnToggleZoom');
+      if (!img) return;
+      const isZoomed = img.dataset.zoomed === '1';
+      if (isZoomed) {
+        img.dataset.zoomed = '0';
+        img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200';
+        img.style.width = '';
+        if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90';
+        if (toggleBtn) toggleBtn.textContent = '🔍 Phóng lớn';
+      } else {
+        img.dataset.zoomed = '1';
+        img.className = 'max-w-none rounded-lg bg-white cursor-zoom-out transition-all duration-200';
+        const naturalW = img.naturalWidth || 900;
+        img.style.width = Math.max(naturalW * 1.35, 920) + 'px';
+        if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-start justify-start bg-slate-950/90';
+        if (toggleBtn) toggleBtn.textContent = '🔍 Thu vừa màn';
+      }
+    }
+
     function renderLobby() {
       const allGroups = ['Tất cả', ...state.groups];
       if (!allGroups.includes(state.activeGroup)) state.activeGroup = 'Tất cả';
@@ -1572,16 +1954,49 @@
       $('detailTitle').textContent = deck.title;
       $('detailTotalBadge').textContent = `${qs.length} câu hỏi`;
       const draft = loadDraft(deck.id);
+      const chunkSess = loadChunkSession(deck.id);
       const draftBanner = $('detailDraftBanner');
+      const btnResume = $('btnResumeDraft');
+      const btnDiscard = $('btnDiscardDraft');
       if (draft && Array.isArray(draft.quizQuestions) && draft.quizQuestions.length) {
         const answered = draft.quizQuestions.filter(q => {
           const a = (draft.answers || {})[q.id];
           return q.type === 'TF' ? Boolean(a && Object.keys(a).length) : Boolean(a && String(a).trim());
         }).length;
         $('detailDraftText').textContent = `Bạn có bài làm dở (${answered}/${draft.quizQuestions.length} câu). Bạn muốn làm tiếp không?`;
+        if (btnResume) {
+          btnResume.dataset.action = 'resume-draft';
+          btnResume.textContent = 'Tiếp tục làm dở →';
+        }
+        if (btnDiscard) btnDiscard.textContent = 'Xóa nháp';
         draftBanner.classList.remove('hidden');
+      } else if (chunkSess && chunkSess.completedChunks) {
+        const doneMap = chunkSess.completedChunks || {};
+        const doneCount = Object.keys(doneMap).length;
+        const tChunks = Number(chunkSess.totalChunks) || Math.ceil(chunkSess.chunkPool.length / chunkSess.chunkSize);
+        if (doneCount > 0 && doneCount < tChunks) {
+          let nextIdx = 0;
+          for (let i = 0; i < tChunks; i++) {
+            if (!doneMap[i]) { nextIdx = i; break; }
+          }
+          $('detailDraftText').textContent = `Bạn đang làm dở theo cụm (${doneCount}/${tChunks} cụm đã xong). Tiếp tục làm Cụm ${nextIdx + 1}?`;
+          if (btnResume) {
+            btnResume.dataset.action = 'resume-chunk-session';
+            btnResume.textContent = `Làm tiếp Cụm ${nextIdx + 1} →`;
+          }
+          if (btnDiscard) btnDiscard.textContent = 'Làm lượt mới';
+          draftBanner.classList.remove('hidden');
+        } else {
+          draftBanner.classList.add('hidden');
+        }
       } else {
         draftBanner.classList.add('hidden');
+      }
+
+      const histBtn = $('btnDetailHistory');
+      if (histBtn) {
+        const deckHist = getDeckHistory(deck.id);
+        histBtn.textContent = deckHist.length ? `📜 Lịch sử (${deckHist.length})` : '📜 Lịch sử';
       }
 
       const availableTypes = getDeckTypes(deck);
@@ -1737,6 +2152,24 @@
       const chunkPrefix = totalChunks > 1 ? `Cụm ${state.chunkIndex + 1}/${totalChunks} • ` : '';
       $('quizMeta').textContent = `${deck.subject} • ${chunkPrefix}${list.length} câu (${state.shuffleEnabled ? 'đã đảo' : 'thứ tự gốc'})`;
 
+      const fbBanner = $('quizFeedbackBanner');
+      if (fbBanner) {
+        if (state.submitted && list.length > 0) {
+          const rCount = list.filter(isQuestionCorrect).length;
+          const curPct = Math.round((rCount / list.length) * 100);
+          const fb = getScoreFeedback(curPct);
+          fbBanner.className = `card-box p-3.5 sm:p-4 flex items-start gap-3 border ${fb.boxCls}`;
+          fbBanner.innerHTML = `<span class="text-xl sm:text-2xl leading-none shrink-0 mt-0.5">${fb.icon}</span>
+            <div class="min-w-0 space-y-0.5">
+              <div class="text-xs sm:text-sm font-bold">Kết quả: ${rCount}/${list.length} câu (${curPct}%)</div>
+              <p class="text-xs sm:text-sm leading-relaxed">${esc(fb.text)}</p>
+            </div>`;
+        } else {
+          fbBanner.className = 'hidden card-box p-3.5 sm:p-4 flex items-start gap-3';
+          fbBanner.innerHTML = '';
+        }
+      }
+
       const chunkPostBar = $('chunkPostBar');
       if (chunkPostBar) {
         if (state.submitted && totalChunks > 1) {
@@ -1879,8 +2312,9 @@
         }
 
         const validImg = safeImageUrl(q.img);
+        const imgCaption = `Câu ${qNum} — ${cleanPartName(q.part)}`;
         const imgHtml = validImg
-          ? `<div class="mt-3"><img src="${esc(validImg)}" alt="Hình minh họa câu ${qNum}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'" class="w-full sm:w-auto max-w-full max-h-72 sm:max-h-96 rounded-xl border border-slate-200 object-contain bg-white"></div>`
+          ? `<div class="mt-3"><button type="button" data-action="zoom-image" data-src="${esc(validImg)}" data-caption="${esc(imgCaption)}" title="Bấm để phóng to hình" class="group relative inline-block max-w-full text-left rounded-xl overflow-hidden border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-zoom-in"><img src="${esc(validImg)}" alt="Hình minh họa câu ${qNum}" loading="lazy" decoding="async" onerror="this.closest('div').style.display='none'" class="w-full sm:w-auto max-w-full max-h-72 sm:max-h-96 object-contain bg-white transition-transform duration-200 group-hover:scale-[1.01]"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">🔍 Phóng to</span></button></div>`
           : '';
 
         const explainHtml = state.submitted && q.explain
@@ -2128,7 +2562,7 @@
         }
         if (totalChunks > 1 && doneChunks < totalChunks) {
           state.pendingLeaveView = targetView;
-          $('confirmLeaveMsg').textContent = `Bạn mới hoàn thành ${doneChunks}/${totalChunks} cụm câu. Bạn có chắc chắn muốn thoát ra ngoài không?`;
+          $('confirmLeaveMsg').textContent = `Bạn mới hoàn thành ${doneChunks}/${totalChunks} cụm câu. Tiến độ các cụm đã làm vẫn được lưu lại để làm tiếp — bạn muốn thoát ra ngoài lúc này không?`;
           $('confirmLeaveModal').showModal();
           return;
         }
@@ -2404,6 +2838,8 @@
       } else if (act === 'launch-quiz') {
         const allMatched = getMatchedQuestions();
         if (!allMatched.length) return;
+        state.isRetryWrongSession = false;
+        state.quizSessionId = 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         state.chunkPool = prepareQuizQuestions(allMatched, state.shuffleEnabled);
         state.completedChunks = {};
         state.tabPages = {};
@@ -2417,11 +2853,13 @@
         $('quizScoreBadge').classList.add('hidden');
         $('btnSubmitQuiz').classList.remove('hidden');
         switchView('quiz');
-      } else if (act === 'quiz-goto-chunk') {
+      } else if (act === 'quiz-goto-chunk' || act === 'submit-result-next-chunk') {
+        if (act === 'submit-result-next-chunk') $('submitResultModal')?.close();
         const idx = Number(btn.dataset.idx);
         if (Number.isNaN(idx) || !state.chunkPool.length || state.chunkSize <= 0) return;
         const totalChunks = Math.ceil(state.chunkPool.length / state.chunkSize);
         if (idx < 0 || idx >= totalChunks) return;
+        state.isRetryWrongSession = false;
         state.chunkIndex = idx;
         state.mobileChunkMenuOpen = false;
         state.tabPages = {};
@@ -2470,6 +2908,7 @@
         if (!state.activeDeck) return;
         const draft = loadDraft(state.activeDeck.id);
         if (!draft || !Array.isArray(draft.quizQuestions)) return;
+        state.quizSessionId = draft.quizSessionId || ('sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
         state.quizQuestions = draft.quizQuestions;
         state.chunkPool = Array.isArray(draft.chunkPool) && draft.chunkPool.length ? draft.chunkPool : draft.quizQuestions;
         state.chunkSize = Number(draft.chunkSize) || 0;
@@ -2485,11 +2924,41 @@
         $('quizScoreBadge').classList.add('hidden');
         $('btnSubmitQuiz').classList.remove('hidden');
         switchView('quiz');
+      } else if (act === 'resume-chunk-session') {
+        if (!state.activeDeck) return;
+        const cs = loadChunkSession(state.activeDeck.id);
+        if (!cs || !Array.isArray(cs.chunkPool) || !cs.chunkPool.length) return;
+        const tChunks = Number(cs.totalChunks) || Math.ceil(cs.chunkPool.length / cs.chunkSize);
+        const doneMap = (cs.completedChunks && typeof cs.completedChunks === 'object') ? cs.completedChunks : {};
+        let nextIdx = 0;
+        for (let i = 0; i < tChunks; i++) {
+          if (!doneMap[i]) { nextIdx = i; break; }
+        }
+        state.isRetryWrongSession = false;
+        state.quizSessionId = cs.sessionId || ('sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+        state.chunkPool = cs.chunkPool;
+        state.chunkSize = Number(cs.chunkSize) || 0;
+        state.chunkIndex = nextIdx;
+        state.completedChunks = doneMap;
+        state.shuffleEnabled = Boolean(cs.shuffleEnabled);
+        state.tabPages = {};
+        state.quizQuestions = getChunkedQuestions(state.chunkPool);
+        state.answers = {};
+        state.flags = {};
+        state.quizFilter = 'all';
+        state.submitted = false;
+        state.resultFilter = 'all';
+        saveDraft();
+        $('quizScoreBadge').classList.add('hidden');
+        $('btnSubmitQuiz').classList.remove('hidden');
+        switchView('quiz');
+        showToast(`Tiếp tục Cụm ${nextIdx + 1}/${tChunks}`);
       } else if (act === 'discard-draft') {
         if (!state.activeDeck) return;
         clearDraft(state.activeDeck.id);
+        clearChunkSession(state.activeDeck.id);
         renderDetail();
-        showToast('Đã xóa bản nháp');
+        showToast('Đã xóa tiến độ làm dở');
       } else if (act === 'toggle-flag') {
         const qid = btn.dataset.qid;
         if (state.flags[qid]) delete state.flags[qid];
@@ -2544,6 +3013,7 @@
       } else if (act === 'confirm-retry') {
         $('confirmRetryModal').close();
         if (state.retryMode === 'chunk') {
+          state.isRetryWrongSession = false;
           delete state.completedChunks[state.chunkIndex];
           state.quizQuestions = getChunkedQuestions(state.chunkPool);
           state.answers = {};
@@ -2562,6 +3032,7 @@
         }
         const wrongQs = state.quizQuestions.filter(q => !isQuestionCorrect(q));
         if (!wrongQs.length) return;
+        state.isRetryWrongSession = true;
         state.quizQuestions = prepareQuizQuestions(wrongQs, state.shuffleEnabled);
         state.answers = {};
         state.flags = {};
@@ -2649,20 +3120,125 @@
         const total = state.quizQuestions.length;
         const right = state.quizQuestions.filter(isQuestionCorrect).length;
         const pct = total ? Math.round((right / total) * 100) : 0;
-        state.completedChunks[state.chunkIndex] = {
-          quizQuestions: state.quizQuestions,
-          answers: { ...state.answers },
-          flags: { ...state.flags },
-          right,
-          total,
-          pct
-        };
+        if (!state.isRetryWrongSession) {
+          state.completedChunks[state.chunkIndex] = {
+            quizQuestions: state.quizQuestions,
+            answers: { ...state.answers },
+            flags: { ...state.flags },
+            right,
+            total,
+            pct
+          };
+        }
+        const totalChunks = (state.chunkSize > 0 && state.chunkPool.length > state.chunkSize)
+          ? Math.ceil(state.chunkPool.length / state.chunkSize)
+          : 1;
+        let savedRecord = null;
+        if (state.activeDeck) {
+          if (totalChunks > 1 && !state.isRetryWrongSession) {
+            if (!state.quizSessionId) {
+              state.quizSessionId = 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            }
+            const chunkScores = {};
+            Object.entries(state.completedChunks).forEach(([k, v]) => {
+              if (v && typeof v === 'object' && typeof v.pct === 'number') {
+                chunkScores[k] = v.pct;
+              }
+            });
+            savedRecord = saveQuizHistoryEntry({
+              sessionId: state.quizSessionId,
+              deckId: state.activeDeck.id,
+              deckTitle: state.activeDeck.title,
+              subject: state.activeDeck.subject,
+              isChunked: true,
+              totalChunks,
+              chunkScores,
+              pct
+            });
+            const doneCountNow = Object.keys(chunkScores).length;
+            if (doneCountNow > 0 && doneCountNow < totalChunks) {
+              saveChunkSession(state.activeDeck.id, {
+                sessionId: state.quizSessionId,
+                chunkPool: state.chunkPool,
+                chunkSize: state.chunkSize,
+                chunkIndex: state.chunkIndex,
+                completedChunks: state.completedChunks,
+                shuffleEnabled: state.shuffleEnabled,
+                totalChunks,
+                savedAt: Date.now()
+              });
+            } else {
+              clearChunkSession(state.activeDeck.id);
+            }
+          } else {
+            const modeLabel = state.isRetryWrongSession
+              ? 'Làm lại câu sai'
+              : (total === (state.activeDeck.questions || []).length ? 'Làm hết đề' : 'Làm gói tùy chọn');
+            savedRecord = saveQuizHistoryEntry({
+              deckId: state.activeDeck.id,
+              deckTitle: state.activeDeck.title,
+              subject: state.activeDeck.subject,
+              isChunked: false,
+              pct,
+              modeLabel
+            });
+          }
+        }
         $('btnSubmitQuiz').classList.add('hidden');
         $('quizScoreBadge').textContent = `Đúng ${right}/${total} câu (${pct}%)`;
         $('quizScoreBadge').classList.remove('hidden');
         setQuizBarVisible(true);
         renderQuiz();
-        showToast(`Đã nộp bài: Đúng ${right}/${total} câu (${pct}%)`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        let nextChunkIdx = -1;
+        if (totalChunks > 1 && !state.isRetryWrongSession) {
+          if (state.chunkIndex + 1 < totalChunks && !state.completedChunks[state.chunkIndex + 1]) {
+            nextChunkIdx = state.chunkIndex + 1;
+          } else {
+            for (let i = 0; i < totalChunks; i++) {
+              if (!state.completedChunks[i]) { nextChunkIdx = i; break; }
+            }
+          }
+        }
+        const doneChunksCount = savedRecord?.doneChunks || Object.keys(state.completedChunks).length;
+        openSubmitResultModal({
+          right,
+          total,
+          pct,
+          totalChunks: state.isRetryWrongSession ? 1 : totalChunks,
+          doneChunks: doneChunksCount,
+          nextChunkIdx,
+          chunkIndex: state.chunkIndex
+        });
+      } else if (act === 'close-submit-result') {
+        $('submitResultModal')?.close();
+      } else if (act === 'open-history') {
+        if (!state.activeDeck) return;
+        renderHistoryModal(state.activeDeck);
+        $('historyModal')?.showModal();
+      } else if (act === 'close-history') {
+        $('historyModal')?.close();
+      } else if (act === 'ask-clear-deck-history') {
+        if (!state.activeDeck) return;
+        $('confirmClearHistoryMsg').textContent = `Bạn có chắc chắn muốn xóa toàn bộ lịch sử làm bài của "${state.activeDeck.title}" không?`;
+        $('confirmClearHistoryModal')?.showModal();
+      } else if (act === 'cancel-clear-history') {
+        $('confirmClearHistoryModal')?.close();
+      } else if (act === 'confirm-clear-history') {
+        $('confirmClearHistoryModal')?.close();
+        if (state.activeDeck) {
+          clearDeckHistory(state.activeDeck.id);
+          renderHistoryModal(state.activeDeck);
+          if (state.view === 'detail') renderDetail();
+          showToast('Đã xóa lịch sử của bài này');
+        }
+      } else if (act === 'zoom-image') {
+        const src = safeImageUrl(btn.dataset.src);
+        if (src) openImageZoom(src, btn.dataset.caption || 'Hình minh họa');
+      } else if (act === 'toggle-image-zoom') {
+        toggleImageZoomScale();
+      } else if (act === 'close-image-zoom') {
+        $('imageZoomModal')?.close();
       }
     });
 
@@ -3097,6 +3673,83 @@
     $('welcomeModal')?.addEventListener('click', e => {
       if (e.target === $('welcomeModal')) $('welcomeModal').close();
     });
+    $('historyModal')?.addEventListener('click', e => {
+      if (e.target === $('historyModal')) $('historyModal').close();
+    });
+    $('imageZoomModal')?.addEventListener('click', e => {
+      if (e.target === $('imageZoomModal')) $('imageZoomModal').close();
+    });
+
+    // Inline PNG Icon + Blob Manifest (100% single-file HTML, no external assets required)
+    (function setupQuickInstallMeta() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192;
+        c.height = 192;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        const grad = ctx.createLinearGradient(0, 0, 192, 192);
+        grad.addColorStop(0, '#4f46e5');
+        grad.addColorStop(1, '#3730a3');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 192, 192);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const s = 192 / 28, ox = 2 * s, oy = 2 * s;
+        ctx.beginPath();
+        ctx.moveTo(ox + 22 * s, oy + 10 * s); ctx.lineTo(ox + 22 * s, oy + 16 * s);
+        ctx.moveTo(ox + 2 * s, oy + 10 * s); ctx.lineTo(ox + 12 * s, oy + 5 * s);
+        ctx.lineTo(ox + 22 * s, oy + 10 * s); ctx.lineTo(ox + 12 * s, oy + 15 * s); ctx.closePath();
+        ctx.moveTo(ox + 6 * s, oy + 12 * s); ctx.lineTo(ox + 6 * s, oy + 17 * s);
+        ctx.quadraticCurveTo(ox + 12 * s, oy + 21 * s, ox + 18 * s, oy + 17 * s);
+        ctx.lineTo(ox + 18 * s, oy + 12 * s);
+        ctx.stroke();
+        const pngUrl = c.toDataURL('image/png');
+        const appleLink = $('appleTouchIconLink');
+        if (appleLink) appleLink.href = pngUrl;
+        const manifest = {
+          name: 'Kho Đề & Bài Tập Trực Tuyến',
+          short_name: 'Kho Bài Tập',
+          start_url: location.href,
+          display: 'standalone',
+          theme_color: '#4f46e5',
+          background_color: '#eef7ff',
+          icons: [{ src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manLink = document.createElement('link');
+        manLink.rel = 'manifest';
+        manLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manLink);
+      } catch {}
+    })();
+
+    function updateOnlineIndicator() {
+      const el = $('offlineIndicator');
+      if (!el) return;
+      el.classList.toggle('hidden', navigator.onLine !== false);
+    }
+    window.addEventListener('online', () => {
+      updateOnlineIndicator();
+      showToast('Đã kết nối lại Internet');
+    });
+    window.addEventListener('offline', updateOnlineIndicator);
+    updateOnlineIndicator();
+
+    // Unregister any leftover Service Workers from older versions so updates apply immediately
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          if (regs && regs.length) {
+            Promise.all(regs.map(r => r.unregister())).then(() => {
+              if ('caches' in window) caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).catch(() => {});
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    } catch {}
   </script>
 </body>
 </html>
