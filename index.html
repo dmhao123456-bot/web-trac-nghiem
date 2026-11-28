@@ -25,6 +25,7 @@
     .btn-fx { transition: all 0.18s ease; touch-action: manipulation; }
     .btn-fx:active { transform: scale(0.96); }
     .card-box { background: #ffffff; border: 1.5px solid rgba(99, 102, 241, 0.28); border-radius: 1rem; box-shadow: 0 4px 14px -2px rgba(30, 41, 59, 0.08); }
+    .card-box.detail-step-error, html.dark .card-box.detail-step-error { border: 2px solid #ef4444 !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22) !important; }
     .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.25rem 0; }
     .chem-sub, .chem-sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
     .chem-sub { bottom: -0.22em; }
@@ -39,11 +40,37 @@
     .bg-moon-glow { position: absolute; top: 36px; right: 9%; width: 64px; height: 64px; border-radius: 9999px; box-shadow: -14px 6px 0 0 #fef08a, 0 0 36px rgba(254, 240, 138, 0.25); transform: rotate(-15deg); opacity: 0.85; }
     .bg-cloud { position: absolute; opacity: 0.72; animation: cloudDrift 48s ease-in-out infinite alternate; }
     .bg-star { position: absolute; border-radius: 9999px; background: #e2e8f0; animation: starTwinkle 4s ease-in-out infinite; }
-    .bg-firefly { position: absolute; width: 6px; height: 6px; border-radius: 9999px; background: radial-gradient(circle, #fef08a 0%, #a3e635 45%, rgba(163, 230, 53, 0) 75%); box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.55); animation: fireflyFloat 8s ease-in-out infinite; }
+    .bg-firefly { position: absolute; width: 7px; height: 7px; border-radius: 9999px; background: radial-gradient(circle, #fef9c3 0%, #bef264 48%, rgba(163, 230, 53, 0) 78%); box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.7), 0 0 24px 6px rgba(163, 230, 53, 0.32); will-change: transform, opacity; animation: fireflyRoam1 14s ease-in-out infinite; }
+    .bg-firefly-2 { animation-name: fireflyRoam2; }
+    .bg-firefly-3 { animation-name: fireflyRoam3; }
+    .bg-firefly-4 { animation-name: fireflyRoam4; }
     @keyframes cloudDrift { 0% { transform: translateX(0px); } 100% { transform: translateX(36px); } }
     @keyframes starTwinkle { 0%, 100% { opacity: 0.25; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.15); } }
-    @keyframes fireflyFloat { 0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.25; } 35% { transform: translate(18px, -24px) scale(1.25); opacity: 0.95; } 70% { transform: translate(-14px, -12px) scale(1); opacity: 0.55; } }
-    @media (prefers-reduced-motion: reduce) { .bg-cloud, .bg-star, .bg-firefly { animation: none !important; } }
+    @keyframes fireflyRoam1 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.35; }
+      25% { transform: translate3d(14vw, -12vh, 0) scale(1.2); opacity: 1; }
+      50% { transform: translate3d(24vw, -4vh, 0) scale(0.95); opacity: 0.55; }
+      75% { transform: translate3d(10vw, 10vh, 0) scale(1.25); opacity: 0.95; }
+    }
+    @keyframes fireflyRoam2 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.4; }
+      25% { transform: translate3d(-16vw, -10vh, 0) scale(1.25); opacity: 0.95; }
+      50% { transform: translate3d(-22vw, 6vh, 0) scale(0.85); opacity: 0.5; }
+      75% { transform: translate3d(-8vw, 14vh, 0) scale(1.15); opacity: 1; }
+    }
+    @keyframes fireflyRoam3 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.3; }
+      25% { transform: translate3d(12vw, 11vh, 0) scale(1.15); opacity: 0.9; }
+      50% { transform: translate3d(-10vw, 18vh, 0) scale(1.25); opacity: 1; }
+      75% { transform: translate3d(-14vw, 5vh, 0) scale(0.9); opacity: 0.5; }
+    }
+    @keyframes fireflyRoam4 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.45; }
+      25% { transform: translate3d(-11vw, -16vh, 0) scale(1.2); opacity: 1; }
+      50% { transform: translate3d(9vw, -20vh, 0) scale(0.85); opacity: 0.45; }
+      75% { transform: translate3d(15vw, -7vh, 0) scale(1.25); opacity: 0.9; }
+    }
+    @media (prefers-reduced-motion: reduce) { .bg-cloud, .bg-star { animation: none !important; } }
     html.dark body { background-color: #050a18; color: #f1f5f9; }
     html.dark header { background-color: #0f172a; border-color: #1e293b; }
     html.dark .card-box, html.dark dialog { background-color: #0f172a; border: 1.5px solid rgba(129, 140, 248, 0.34); color: #f1f5f9; box-shadow: 0 6px 20px -4px rgba(2, 6, 23, 0.65); }
@@ -214,20 +241,24 @@
         <g transform="translate(1308,198) scale(0.95)"><circle cx="0" cy="-12" r="8" fill="#818cf8"/><circle cx="11" cy="-4" r="8" fill="#6366f1"/><circle cx="7" cy="9" r="8" fill="#818cf8"/><circle cx="-7" cy="9" r="8" fill="#6366f1"/><circle cx="-11" cy="-4" r="8" fill="#818cf8"/><circle cx="0" cy="0" r="5.5" fill="#fde047"/></g>
       </svg>
 
-      <!-- Đom đóm bay trải khắp cánh đồng -->
-      <span class="bg-firefly" style="bottom:14%; left:7%; animation-duration:7.5s; animation-delay:0s;"></span>
-      <span class="bg-firefly" style="bottom:22%; left:18%; width:8px; height:8px; animation-duration:9.2s; animation-delay:-2.4s;"></span>
-      <span class="bg-firefly" style="bottom:15%; left:33%; animation-duration:8.4s; animation-delay:-4.1s;"></span>
-      <span class="bg-firefly" style="bottom:26%; left:47%; width:5px; height:5px; animation-duration:10.5s; animation-delay:-1.3s;"></span>
-      <span class="bg-firefly" style="bottom:18%; left:61%; width:7px; height:7px; animation-duration:8.8s; animation-delay:-3.2s;"></span>
-      <span class="bg-firefly" style="bottom:24%; right:24%; animation-duration:9.6s; animation-delay:-5.5s;"></span>
-      <span class="bg-firefly" style="bottom:13%; right:12%; width:5px; height:5px; animation-duration:7.9s; animation-delay:-0.9s;"></span>
-      <span class="bg-firefly" style="top:34%; left:9%; animation-duration:11s; animation-delay:-2.8s;"></span>
-      <span class="bg-firefly" style="top:42%; right:8%; width:7px; height:7px; animation-duration:10.2s; animation-delay:-4.7s;"></span>
-      <span class="bg-firefly" style="top:22%; left:42%; width:5px; height:5px; animation-duration:11.5s; animation-delay:-6.1s;"></span>
+      <!-- Đom đóm bay lượn tự do khắp màn hình (máy tính & điện thoại) -->
+      <span class="bg-firefly" style="bottom:16%; left:6%; animation-duration:13s; animation-delay:0s;"></span>
+      <span class="bg-firefly bg-firefly-2" style="bottom:24%; right:10%; width:8px; height:8px; animation-duration:15s; animation-delay:-3.2s;"></span>
+      <span class="bg-firefly bg-firefly-3" style="top:18%; left:14%; width:6px; height:6px; animation-duration:16s; animation-delay:-5.4s;"></span>
+      <span class="bg-firefly bg-firefly-4" style="bottom:28%; left:36%; width:7px; height:7px; animation-duration:14.5s; animation-delay:-2.1s;"></span>
+      <span class="bg-firefly" style="bottom:19%; left:54%; width:8px; height:8px; animation-duration:17s; animation-delay:-7.5s;"></span>
+      <span class="bg-firefly bg-firefly-2" style="top:32%; right:8%; width:6px; height:6px; animation-duration:15.5s; animation-delay:-4.6s;"></span>
+      <span class="bg-firefly bg-firefly-3" style="top:46%; left:5%; width:7px; height:7px; animation-duration:13.8s; animation-delay:-8.9s;"></span>
+      <span class="bg-firefly bg-firefly-4" style="bottom:14%; right:26%; width:6px; height:6px; animation-duration:16.4s; animation-delay:-1.7s;"></span>
+      <span class="bg-firefly" style="top:26%; left:44%; width:5px; height:5px; animation-duration:18s; animation-delay:-10.2s;"></span>
+      <span class="bg-firefly bg-firefly-2" style="bottom:36%; right:18%; width:7px; height:7px; animation-duration:14.2s; animation-delay:-6.3s;"></span>
+      <span class="bg-firefly bg-firefly-3" style="top:60%; left:18%; width:6px; height:6px; animation-duration:15.8s; animation-delay:-11.4s;"></span>
+      <span class="bg-firefly bg-firefly-4" style="top:56%; right:6%; width:8px; height:8px; animation-duration:16.8s; animation-delay:-4.1s;"></span>
+      <span class="bg-firefly" style="bottom:11%; left:24%; width:6px; height:6px; animation-duration:13.5s; animation-delay:-9.5s;"></span>
+      <span class="bg-firefly bg-firefly-2" style="top:14%; right:28%; width:5px; height:5px; animation-duration:17.5s; animation-delay:-12.8s;"></span>
     </div>
   </div>
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header id="appHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" data-action="open-welcome" title="Giới thiệu trang web" class="btn-fx w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm cursor-pointer">
@@ -302,7 +333,7 @@
       </div>
 
       <!-- BƯỚC 1: CHỌN GÓI DẠNG BÀI -->
-      <div class="card-box p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+      <div id="detailStepTypes" class="card-box p-4 sm:p-5 space-y-3.5 sm:space-y-4 transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h3 class="font-bold text-slate-900 text-sm sm:text-base">1. Chọn gói dạng bài muốn ôn</h3>
@@ -319,7 +350,7 @@
       </div>
 
       <!-- BƯỚC 2: CHỌN TỪNG PHẦN HOẶC ÔN HẾT -->
-      <div class="card-box p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+      <div id="detailStepParts" class="card-box p-4 sm:p-5 space-y-3.5 sm:space-y-4 transition-all">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-bold text-slate-900 text-sm sm:text-base">2. Chọn phần / bài muốn ôn</h3>
@@ -371,7 +402,7 @@
 
     <!-- MÀN HÌNH 3: KHÔNG GIAN LÀM BÀI -->
     <section id="viewQuiz" class="hidden space-y-4 sm:space-y-5 max-w-4xl lg:max-w-6xl mx-auto">
-      <div id="quizStickyBar" class="card-box p-2.5 sm:p-4 sticky top-14 sm:top-16 z-20 bg-white/95 backdrop-blur-sm shadow-md space-y-2.5 will-change-transform">
+      <div id="quizStickyBar" class="card-box p-2.5 sm:p-4 sticky top-2 sm:top-3 z-20 bg-white/95 backdrop-blur-sm shadow-md space-y-2.5 will-change-transform">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <button data-action="go-detail" class="btn-fx shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-medium text-slate-700">
@@ -397,7 +428,7 @@
 
       <div class="lg:flex lg:items-start lg:gap-6">
         <div id="questionArea" class="flex-1 min-w-0 space-y-3.5 sm:space-y-4"></div>
-        <aside id="quizPaletteBox" class="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-20 z-10 card-box p-4 space-y-3 max-h-[calc(100vh-6rem)] overflow-y-auto transition-all duration-300 ease-out">
+        <aside id="quizPaletteBox" class="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 z-10 card-box p-4 space-y-3 max-h-[calc(100vh-2rem)] overflow-y-auto transition-[top] duration-250 ease-out">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">Danh sách câu hỏi</h3>
             <span id="quizPaletteCount" class="text-xs font-semibold text-slate-500"></span>
@@ -805,6 +836,7 @@
       activeDeck: null,
       selectedTypes: [],
       selectedParts: [],
+      detailValidationTried: false,
       shuffleEnabled: false,
       chunkSize: 0,
       tabPages: {},
@@ -974,7 +1006,7 @@
     }
 
     const LOBBY_CACHE_KEY = 'quiz_lobby_cache_v2';
-    try { localStorage.removeItem('quiz_admin_pw'); localStorage.removeItem('quiz_lobby_cache_v1'); } catch {}
+    try { localStorage.removeItem('quiz_admin_pw'); localStorage.removeItem('quiz_lobby_cache_v1'); localStorage.removeItem('unlocked_groups_v1'); } catch {}
     function applyLobbyData(data) {
       state.decks = [...data.decks].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
       const deckGroups = state.decks.map(d => d.group).filter(Boolean);
@@ -1008,8 +1040,14 @@
     }
     function writeLobbyCache(data) {
       try {
+        const publicDecks = (data.decks || [])
+          .filter(d => d && !d.hidden)
+          .map(d => {
+            const isLocked = Boolean(d.locked || (d.group && isGroupLocked(d.group)));
+            return { ...d, sheetUrl: isLocked ? '' : d.sheetUrl, locked: isLocked };
+          });
         localStorage.setItem(LOBBY_CACHE_KEY, JSON.stringify({
-          decks: data.decks || [],
+          decks: publicDecks,
           groups: data.groups || [],
           lockedGroups: state.lockedGroups || {},
           subGroups: data.subGroups || {},
@@ -1530,14 +1568,18 @@
     }
     function getUnlockedGroupsToday() {
       try {
-        const raw = JSON.parse(localStorage.getItem('unlocked_groups_v1') || '{}');
+        const raw = JSON.parse(sessionStorage.getItem('unlocked_groups_v1') || '{}');
         const today = todayKey();
         const clean = {};
+        let hasExpired = false;
         Object.entries(raw).forEach(([k, v]) => {
           if (v === today || (v && typeof v === 'object' && v.date === today)) {
             clean[k] = v;
+          } else {
+            hasExpired = true;
           }
         });
+        if (hasExpired) sessionStorage.setItem('unlocked_groups_v1', JSON.stringify(clean));
         return clean;
       } catch { return {}; }
     }
@@ -1560,7 +1602,7 @@
       try {
         const map = getUnlockedGroupsToday();
         map[g] = { date: todayKey(), pw: pw };
-        localStorage.setItem('unlocked_groups_v1', JSON.stringify(map));
+        sessionStorage.setItem('unlocked_groups_v1', JSON.stringify(map));
       } catch {}
     }
 
@@ -2061,9 +2103,30 @@
       }
 
       const finalList = getChunkedQuestions(matched);
-      $('btnLaunchQuiz').disabled = finalList.length === 0;
+      if (finalList.length > 0) state.detailValidationTried = false;
+      const missingTypes = state.selectedTypes.length === 0;
+      const missingParts = state.selectedParts.length === 0;
+      const noMatchEvenSelected = !missingTypes && !missingParts && matched.length === 0;
+      const stepTypesEl = $('detailStepTypes');
+      const stepPartsEl = $('detailStepParts');
+      if (stepTypesEl) stepTypesEl.classList.toggle('detail-step-error', Boolean(state.detailValidationTried && (missingTypes || noMatchEvenSelected)));
+      if (stepPartsEl) stepPartsEl.classList.toggle('detail-step-error', Boolean(state.detailValidationTried && (missingParts || noMatchEvenSelected)));
+
+      const launchBtn = $('btnLaunchQuiz');
+      if (launchBtn) launchBtn.disabled = false;
+
       if (matched.length === 0) {
-        $('selectionSummary').innerHTML = `<span class="text-slate-600">Hãy chọn <strong>dạng bài</strong> và <strong>phần ôn</strong> bạn muốn làm.</span>`;
+        if (state.detailValidationTried) {
+          const missingLabels = [];
+          if (missingTypes) missingLabels.push('Gói dạng bài (Mục 1)');
+          if (missingParts) missingLabels.push('Phần / bài (Mục 2)');
+          const detailMsg = missingLabels.length
+            ? `Chưa chọn ${missingLabels.join(' và ')}. Vui lòng kéo lên chọn câu hỏi.`
+            : 'Mục đã chọn chưa có câu hỏi phù hợp. Vui lòng kéo lên chọn lại câu hỏi.';
+          $('selectionSummary').innerHTML = `<span class="text-rose-600 font-semibold">⚠️ ${esc(detailMsg)}</span>`;
+        } else {
+          $('selectionSummary').innerHTML = `<span class="text-slate-600">Hãy chọn <strong>dạng bài</strong> và <strong>phần ôn</strong> bạn muốn làm.</span>`;
+        }
       } else {
         const breakdown = state.selectedTypes
           .map(t => {
@@ -2321,7 +2384,7 @@
           ? `<div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm lg:text-[15px] text-amber-900 leading-relaxed whitespace-pre-line break-words"><strong class="block mb-1">💡 Lời giải chi tiết:</strong>${chemHtml(q.explain)}</div>`
           : '';
 
-        return `<article id="qcard-${esc(q.id)}" class="card-box p-4 sm:p-5 lg:p-6 min-w-0 scroll-mt-44">
+        return `<article id="qcard-${esc(q.id)}" class="card-box p-4 sm:p-5 lg:p-6 min-w-0 scroll-mt-32">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs lg:text-sm font-bold shrink-0">Câu ${qNum}</span>
@@ -2343,6 +2406,7 @@
       $('questionArea').innerHTML = cardsHtml ? (pageBarHtml + cardsHtml + pageBarHtml) : `<div class="card-box p-8 text-center text-sm text-slate-500">Không có câu hỏi nào trong mục này.</div>`;
       renderMath($('questionArea'));
       renderQuizPalette();
+      requestAnimationFrame(syncQuizPaletteTop);
     }
 
     function getSubGroupsFor(groupName) {
@@ -2540,13 +2604,21 @@
 
     function switchView(view) {
       state.view = view;
+      $('appHeader')?.classList.toggle('hidden', view === 'quiz');
       $('viewLobby').classList.toggle('hidden', view !== 'lobby');
       $('viewDetail').classList.toggle('hidden', view !== 'detail');
       $('viewQuiz').classList.toggle('hidden', view !== 'quiz');
       $('btnMobilePalette')?.classList.toggle('hidden', view !== 'quiz');
       if (view === 'lobby') renderLobby();
       else if (view === 'detail') renderDetail();
-      else { setQuizBarVisible(true); renderQuiz(); }
+      else {
+        lastQuizScrollY = 0;
+        quizScrollAccum = 0;
+        resetActiveQuizQuestion();
+        setQuizBarVisible(true);
+        renderQuiz();
+        requestAnimationFrame(syncQuizPaletteTop);
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -2653,10 +2725,13 @@
         renderAdminModal();
       } else if (act === 'admin-logout') {
         state.isAdmin = false;
-        renderLobby();
+        state.adminPassword = '';
+        state.groupPasswords = {};
         state.editingDeckId = null;
         updateAdminBtn();
         $('manageModal').close();
+        autoLoadSheets(true);
+        renderLobby();
         showToast('Đã đăng xuất chế độ Admin');
       } else if (act === 'move-subgroup') {
         const g = btn.dataset.group;
@@ -2795,6 +2870,7 @@
         state.activeDeck = deck;
         state.selectedTypes = [];
         state.selectedParts = [];
+        state.detailValidationTried = false;
         state.chunkSize = 0;
         state.chunkIndex = 0;
         if ($('inpCustomChunk')) $('inpCustomChunk').value = '';
@@ -2837,7 +2913,13 @@
         renderDetail();
       } else if (act === 'launch-quiz') {
         const allMatched = getMatchedQuestions();
-        if (!allMatched.length) return;
+        if (!allMatched.length) {
+          state.detailValidationTried = true;
+          renderDetail();
+          showToast('Vui lòng kéo lên chọn câu hỏi');
+          return;
+        }
+        state.detailValidationTried = false;
         state.isRetryWrongSession = false;
         state.quizSessionId = 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         state.chunkPool = prepareQuizQuestions(allMatched, state.shuffleEnabled);
@@ -2891,11 +2973,13 @@
           showToast(`Bắt đầu Cụm ${idx + 1}/${totalChunks}`);
         }
       } else if (act === 'pick-mcq') {
+        markActiveQuizQuestion(btn.dataset.qid);
         state.answers[btn.dataset.qid] = btn.dataset.val;
         saveDraft();
         renderQuiz();
       } else if (act === 'pick-tf') {
         const qid = btn.dataset.qid;
+        markActiveQuizQuestion(qid);
         state.answers[qid] = { ...(state.answers[qid] || {}), [btn.dataset.key]: btn.dataset.val };
         saveDraft();
         renderQuiz();
@@ -2961,6 +3045,7 @@
         showToast('Đã xóa tiến độ làm dở');
       } else if (act === 'toggle-flag') {
         const qid = btn.dataset.qid;
+        markActiveQuizQuestion(qid);
         if (state.flags[qid]) delete state.flags[qid];
         else state.flags[qid] = true;
         saveDraft();
@@ -2974,6 +3059,7 @@
       } else if (act === 'jump-question') {
         if ($('mobilePaletteModal')?.open) $('mobilePaletteModal').close();
         const qid = btn.dataset.qid;
+        markActiveQuizQuestion(qid);
         let card = document.getElementById('qcard-' + qid);
         if (!card) {
           if (state.submitted) state.resultFilter = 'all';
@@ -2990,11 +3076,13 @@
       } else if (act === 'quiz-page') {
         const p = Number(btn.dataset.page);
         if (!Number.isNaN(p) && p >= 0) {
+          resetActiveQuizQuestion();
           setCurrentQuizPage(p);
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       } else if (act === 'filter-quiz') {
+        resetActiveQuizQuestion();
         state.quizFilter = btn.dataset.filter;
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3072,7 +3160,7 @@
         resBox.classList.remove('hidden');
         try {
           const [gasRes, directRes] = await Promise.allSettled([
-            callGas({ action: 'getQuestions', sheetUrl: url }),
+            callGas({ action: 'getQuestions', sheetUrl: url, adminPassword: state.adminPassword }),
             fetchDirectFromSheet(url)
           ]);
           const data = gasRes.status === 'fulfilled' ? gasRes.value : null;
@@ -3262,7 +3350,9 @@
         $('adminLoginModal').close();
         renderAdminModal();
         $('manageModal').showModal();
-        showToast('Đăng nhập Admin thành công');
+        showToast(res.isDefaultAdminPassword
+          ? 'Đang dùng mật khẩu mặc định — hãy đổi mật khẩu Admin mạnh hơn!'
+          : 'Đăng nhập Admin thành công');
       } catch (err) {
         showToast(err.message || 'Mật khẩu Admin không đúng');
       } finally {
@@ -3427,6 +3517,7 @@
         state.search = e.target.value;
         renderLobby();
       } else if (e.target.dataset.action === 'input-short') {
+        markActiveQuizQuestion(e.target.dataset.qid);
         state.answers[e.target.dataset.qid] = e.target.value;
         saveDraft();
         renderQuizPalette();
@@ -3584,74 +3675,105 @@
 
     let lastQuizScrollY = 0;
     let quizScrollAccum = 0;
-    let quizBarProgress = 1;
-    function applyQuizBarProgress(p, animate = false) {
-      const clamped = Math.max(0, Math.min(1, p));
-      quizBarProgress = clamped;
+    let quizBarVisible = true;
+    let scrollTicking = false;
+    let lastActiveQuizQid = null;
+    let lastActiveCardExited = true;
+    function markActiveQuizQuestion(qid) {
+      if (!qid) return;
+      lastActiveQuizQid = qid;
+      lastActiveCardExited = false;
+      if (quizScrollAccum < 0) quizScrollAccum = 0;
+    }
+    function resetActiveQuizQuestion() {
+      lastActiveQuizQid = null;
+      lastActiveCardExited = true;
+    }
+    function syncQuizPaletteTop() {
       const bar = $('quizStickyBar');
       const pal = $('quizPaletteBox');
-      if (!bar) return;
-      bar.style.transition = animate ? 'transform 0.5s ease-out, opacity 0.5s ease-out' : 'none';
-      bar.style.transform = `translateY(${-((1 - clamped) * 105).toFixed(1)}%)`;
-      bar.style.opacity = clamped.toFixed(3);
-      bar.style.pointerEvents = clamped < 0.15 ? 'none' : '';
-      if (pal) {
-        if (clamped >= 0.5) {
-          pal.classList.remove('top-20');
-          pal.classList.add('top-44');
-        } else {
-          pal.classList.remove('top-44');
-          pal.classList.add('top-20');
-        }
+      if (!pal) return;
+      if (quizBarVisible && bar && bar.offsetHeight > 0) {
+        pal.style.top = (bar.offsetHeight + 18) + 'px';
+      } else {
+        pal.style.top = '16px';
       }
     }
     function setQuizBarVisible(visible) {
+      const next = Boolean(visible);
+      const bar = $('quizStickyBar');
+      quizBarVisible = next;
       quizScrollAccum = 0;
-      applyQuizBarProgress(visible ? 1 : 0, true);
+      if (bar) {
+        bar.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+        bar.style.transform = next ? 'translate3d(0, 0, 0)' : 'translate3d(0, calc(-100% - 20px), 0)';
+        bar.style.opacity = next ? '1' : '0';
+        bar.style.pointerEvents = next ? '' : 'none';
+      }
+      syncQuizPaletteTop();
     }
 
     $('mobilePaletteModal')?.addEventListener('click', e => {
       if (e.target === $('mobilePaletteModal')) $('mobilePaletteModal').close();
     });
-    window.addEventListener('scroll', () => {
+    function handleQuizScroll() {
+      const curY = Math.max(0, window.scrollY || 0);
       const topBtn = $('btnScrollTop');
       if (topBtn) {
-        const showTop = (window.scrollY || 0) > 360;
+        const showTop = curY > 360;
         topBtn.classList.toggle('opacity-0', !showTop);
         topBtn.classList.toggle('pointer-events-none', !showTop);
         topBtn.classList.toggle('translate-y-2', !showTop);
       }
-      if (state.view !== 'quiz') return;
-      const curY = window.scrollY || 0;
+      if (state.view !== 'quiz') {
+        lastQuizScrollY = curY;
+        return;
+      }
       const delta = curY - lastQuizScrollY;
       lastQuizScrollY = curY;
-      if (curY <= 80) {
+      if (curY <= 56) {
         quizScrollAccum = 0;
-        if (quizBarProgress < 1) applyQuizBarProgress(1, true);
+        if (!quizBarVisible) setQuizBarVisible(true);
         return;
+      }
+      const docEl = document.documentElement;
+      const atBottom = (curY + window.innerHeight) >= ((docEl ? docEl.scrollHeight : 0) - 8);
+      if (atBottom && delta < 0) return;
+      if (Math.abs(delta) < 3) return;
+      if (lastActiveQuizQid && !lastActiveCardExited) {
+        const activeCard = document.getElementById('qcard-' + lastActiveQuizQid);
+        if (!activeCard) {
+          lastActiveCardExited = true;
+        } else {
+          const rect = activeCard.getBoundingClientRect();
+          const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+          if (!inViewport) {
+            lastActiveCardExited = true;
+            quizScrollAccum = 0;
+          }
+        }
       }
       if ((delta > 0 && quizScrollAccum < 0) || (delta < 0 && quizScrollAccum > 0)) {
         quizScrollAccum = 0;
       }
-      quizScrollAccum += delta;
-      const DOWN_START = 180;
-      const UP_START = 360;
-      const FADE_SPAN = 260;
-
-      if (quizScrollAccum > 0 && curY > 220 && quizBarProgress > 0) {
-        if (quizScrollAccum >= DOWN_START) {
-          const p = 1 - (quizScrollAccum - DOWN_START) / FADE_SPAN;
-          applyQuizBarProgress(p, false);
-          if (p <= 0) quizScrollAccum = 0;
-        }
-      } else if (quizScrollAccum < 0 && quizBarProgress < 1) {
-        const upDist = -quizScrollAccum;
-        if (upDist >= UP_START) {
-          const p = (upDist - UP_START) / FADE_SPAN;
-          applyQuizBarProgress(p, false);
-          if (p >= 1) quizScrollAccum = 0;
-        }
+      if (delta < 0 && lastActiveQuizQid && !lastActiveCardExited) {
+        quizScrollAccum = 0;
+      } else {
+        quizScrollAccum += delta;
       }
+      if (quizScrollAccum >= 110 && curY > 140 && quizBarVisible) {
+        setQuizBarVisible(false);
+      } else if (quizScrollAccum <= -1000 && !quizBarVisible) {
+        setQuizBarVisible(true);
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        handleQuizScroll();
+      });
     }, { passive: true });
 
     $('adminSyncDialog')?.addEventListener('cancel', e => { e.preventDefault(); });
