@@ -4,10 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Kho Bài Tập">
   <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <title>Kho Đề & Bài Tập Trực Tuyến</title>
@@ -21,7 +17,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
-    html, body { overflow-x: clip; }
+    html, body { overflow-x: clip; overscroll-behavior-y: none; }
+    html { background-color: #dbeeff; }
+    html.dark { background-color: #050a18; }
     .btn-fx { transition: all 0.18s ease; touch-action: manipulation; }
     .btn-fx:active { transform: scale(0.96); }
     .card-box { background: #ffffff; border: 1.5px solid rgba(99, 102, 241, 0.28); border-radius: 1rem; box-shadow: 0 4px 14px -2px rgba(30, 41, 59, 0.08); }
@@ -54,12 +52,12 @@
     .chem-sub, .chem-sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
     .chem-sub { bottom: -0.22em; }
     .chem-sup { top: -0.42em; }
-    #bgScene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    #bgDayLayer { position: absolute; inset: 0; background: linear-gradient(180deg, #dbeeff 0%, #eef7ff 45%, #f8fafc 100%); transition: opacity 0.45s ease; }
-    #bgNightLayer { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #050a18 0%, #0b152b 52%, #111c33 100%); transition: opacity 0.45s ease; }
+    #bgScene { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; overflow: hidden; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: strict; }
+    #bgDayLayer { position: absolute; inset: 0; background: linear-gradient(180deg, #dbeeff 0%, #eef7ff 45%, #f8fafc 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
+    #bgNightLayer { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #050a18 0%, #0b152b 52%, #111c33 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
     html.dark #bgDayLayer { opacity: 0; }
     html.dark #bgNightLayer { opacity: 1; }
-    .bg-meadow-mask { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); }
+    .bg-meadow-mask { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); transform: translate3d(0, 0, 0); }
     .bg-sun-glow { position: absolute; top: -60px; right: 8%; width: 280px; height: 280px; border-radius: 9999px; background: radial-gradient(circle, rgba(254, 240, 138, 0.55) 0%, rgba(254, 240, 138, 0) 70%); }
     .bg-moon-glow { position: absolute; top: 36px; right: 9%; width: 64px; height: 64px; border-radius: 9999px; box-shadow: -14px 6px 0 0 #fef08a, 0 0 36px rgba(254, 240, 138, 0.25); transform: rotate(-15deg); opacity: 0.85; }
     .bg-cloud { position: absolute; opacity: 0.72; animation: cloudDrift 48s ease-in-out infinite alternate; }
@@ -159,7 +157,7 @@
       </svg>
 
       <!-- Cánh đồng hoa 3 lớp tạo chiều sâu (Giao diện Sáng) -->
-      <svg class="bg-meadow-mask absolute bottom-0 left-0 w-full h-40 sm:h-64 opacity-65" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" fill="none">
+      <svg class="bg-meadow-mask absolute bottom-0 left-0 w-full h-48 sm:h-64 opacity-65" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" fill="none">
         <!-- Lớp xa: đồi cỏ mờ & chấm hoa xa -->
         <path d="M0 165 Q360 115 720 155 T1440 145 L1440 280 L0 280 Z" fill="#dcfce7" opacity="0.7"/>
         <circle cx="120" cy="162" r="4" fill="#fbcfe8" opacity="0.65"/><circle cx="290" cy="148" r="3.5" fill="#c7d2fe" opacity="0.65"/>
@@ -226,7 +224,7 @@
       <span class="bg-star" style="top:27%; right:22%; width:2.5px; height:2.5px; animation-delay:1.4s;"></span>
 
       <!-- Cánh đồng hoa đêm 3 lớp tạo chiều sâu (Giao diện Tối) -->
-      <svg class="bg-meadow-mask absolute bottom-0 left-0 w-full h-40 sm:h-64 opacity-55" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" fill="none">
+      <svg class="bg-meadow-mask absolute bottom-0 left-0 w-full h-48 sm:h-64 opacity-55" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" fill="none">
         <!-- Lớp xa -->
         <path d="M0 165 Q360 115 720 155 T1440 145 L1440 280 L0 280 Z" fill="#0c1e35" opacity="0.78"/>
         <circle cx="140" cy="160" r="3.5" fill="#818cf8" opacity="0.45"/><circle cx="340" cy="146" r="3" fill="#f472b6" opacity="0.45"/>
@@ -4153,8 +4151,8 @@
       if (e.target === $('imageZoomModal')) $('imageZoomModal').close();
     });
 
-    // Inline PNG Icon + Blob Manifest (100% single-file HTML, no external assets required)
-    (function setupQuickInstallMeta() {
+    // Inline PNG Icon for browser home-screen shortcuts (link shortcut only, no standalone app install)
+    (function setupShortcutIcon() {
       try {
         const c = document.createElement('canvas');
         c.width = 192;
@@ -4182,20 +4180,6 @@
         const pngUrl = c.toDataURL('image/png');
         const appleLink = $('appleTouchIconLink');
         if (appleLink) appleLink.href = pngUrl;
-        const manifest = {
-          name: 'Kho Đề & Bài Tập Trực Tuyến',
-          short_name: 'Kho Bài Tập',
-          start_url: location.href,
-          display: 'standalone',
-          theme_color: '#4f46e5',
-          background_color: '#eef7ff',
-          icons: [{ src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manLink = document.createElement('link');
-        manLink.rel = 'manifest';
-        manLink.href = URL.createObjectURL(blob);
-        document.head.appendChild(manLink);
       } catch {}
     })();
 
