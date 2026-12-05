@@ -142,6 +142,7 @@
     html.dark #btnScrollTop { background-color: rgba(51, 65, 85, 0.92) !important; border: 1px solid rgba(148, 163, 184, 0.35); color: #f8fafc !important; }
     html.dark #btnScrollTop:hover { background-color: #4f46e5 !important; border-color: #6366f1; }
     html.dark #toast { background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid rgba(148, 163, 184, 0.35); }
+    html.dark .ring-offset-1 { --tw-ring-offset-color: #0f172a !important; }
   </style>
 </head>
 <body class="bg-transparent text-slate-800 min-h-screen flex flex-col font-sans antialiased">
@@ -335,9 +336,15 @@
         <p class="text-indigo-100 text-xs sm:text-sm mt-1">Gõ tên môn học hoặc tên bài để tìm nhanh, sau đó bấm Chi tiết để tự chọn gói ôn tập.</p>
       </div>
 
-      <div class="space-y-3">
-        <input id="searchInput" type="search" placeholder="Gõ tên môn học hoặc tên bài tập..." class="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-300 bg-white text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <div id="lobbyResumeBar" class="hidden"></div>
+
+      <div class="space-y-2.5 sm:space-y-3">
+        <div class="relative">
+          <input id="searchInput" type="search" placeholder="Gõ tên môn học hoặc tên bài tập..." class="w-full pl-3.5 sm:pl-4 pr-10 py-2.5 sm:py-3 rounded-xl border border-slate-300 bg-white text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button id="btnClearSearch" type="button" data-action="clear-search" title="Xóa từ khóa tìm kiếm" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
         <div id="groupFilterBar" class="flex flex-wrap gap-2"></div>
+        <div id="contentTypeFilterBar" class="hidden flex flex-wrap items-center gap-1.5"></div>
       </div>
 
       <div id="subGroupBar" class="hidden space-y-2.5"></div>
@@ -345,7 +352,7 @@
     </section>
 
     <!-- MÀN HÌNH 2: CHI TIẾT & TÙY CHỌN GÓI ÔN TẬP -->
-    <section id="viewDetail" class="hidden space-y-4 sm:space-y-5 max-w-4xl mx-auto">
+    <section id="viewDetail" class="hidden space-y-4 sm:space-y-5 max-w-4xl mx-auto pb-8">
       <div class="card-box p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button data-action="go-home" class="btn-fx shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-medium text-slate-700">
@@ -426,49 +433,60 @@
         <div id="detailPartList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
       </div>
 
-      <!-- BƯỚC 3: TÙY CHỌN ĐẢO CÂU HỎI & ĐÁP ÁN -->
-      <div class="card-box p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Thứ tự câu hỏi & đáp án</h3>
-          <p class="text-xs text-slate-500">Chọn làm theo thứ tự gốc hoặc trộn ngẫu nhiên cả câu hỏi lẫn đáp án.</p>
-        </div>
-        <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
-          <button id="btnOrderNormal" data-action="set-shuffle" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Giữ thứ tự gốc</button>
-          <button id="btnOrderShuffle" data-action="set-shuffle" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Đảo câu & đáp án</button>
-        </div>
-      </div>
-
-      <!-- BƯỚC 4: CHẾ ĐỘ CHẤM ĐIỂM -->
-      <div class="card-box p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="font-bold text-slate-900 text-sm sm:text-base">4. Chế độ chấm điểm</h3>
-          <p class="text-xs text-slate-500">Làm hết rồi nộp như thi thật, hoặc chấm đúng/sai kèm lời giải ngay sau từng câu.</p>
-        </div>
-        <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
-          <button id="btnModeNormal" data-action="set-instant" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Nộp bài mới chấm</button>
-          <button id="btnModeInstant" data-action="set-instant" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Chấm ngay từng câu</button>
-        </div>
-      </div>
-
-      <!-- BƯỚC 5: CHIA NHỎ CỤM CÂU ĐỂ ÔN -->
-      <div class="card-box p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">5. Chia nhỏ cụm câu để ôn (tùy chọn)</h3>
-            <p class="text-xs text-slate-500">Chia đề dài thành từng cụm nhỏ (10, 20, 30 câu hoặc tự nhập) để ôn từng phần nhẹ nhàng hơn.</p>
+      <!-- BƯỚC 3: TÙY CHỈNH NÂNG CAO (GỘP GỌN ĐẢO CÂU, CHẤM NGAY, CHIA CỤM) -->
+      <div id="detailAdvancedCard" class="card-box overflow-hidden">
+        <button type="button" data-action="toggle-detail-advanced" class="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Tùy chỉnh thêm (Đảo câu, Chấm ngay, Chia cụm)</h3>
+            </div>
+            <p id="detailAdvancedSummary" class="text-xs text-slate-500 mt-0.5 truncate">Thứ tự gốc • Nộp bài mới chấm • Làm hết</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 max-w-full">
-            <div id="chunkSizePresetBar" class="flex flex-wrap gap-1.5"></div>
-            <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 text-base sm:text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span id="detailAdvancedChevron" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">▾</span>
+        </button>
+        <div id="detailAdvancedBody" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Thứ tự câu hỏi & đáp án</h4>
+              <p class="text-xs text-slate-500">Giữ thứ tự gốc hoặc trộn ngẫu nhiên cả câu hỏi lẫn đáp án.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
+              <button id="btnOrderNormal" data-action="set-shuffle" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Giữ thứ tự gốc</button>
+              <button id="btnOrderShuffle" data-action="set-shuffle" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Đảo câu & đáp án</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chế độ chấm điểm</h4>
+              <p class="text-xs text-slate-500">Làm hết rồi nộp như thi thật, hoặc chấm đúng/sai kèm lời giải ngay sau từng câu.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
+              <button id="btnModeNormal" data-action="set-instant" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Nộp bài mới chấm</button>
+              <button id="btnModeInstant" data-action="set-instant" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Chấm ngay từng câu</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chia nhỏ cụm câu để ôn</h4>
+                <p class="text-xs text-slate-500">Chia đề dài thành từng cụm nhỏ (10, 20, 30 câu hoặc tự nhập).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 max-w-full">
+                <div id="chunkSizePresetBar" class="flex flex-wrap gap-1.5"></div>
+                <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 text-base sm:text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+            <div id="chunkPillList" class="hidden flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
           </div>
         </div>
-        <div id="chunkPillList" class="hidden flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
       </div>
 
-      <!-- THANH BẮT ĐẦU -->
-      <div class="card-box p-4 bg-indigo-50/70 border-indigo-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <!-- THANH BẮT ĐẦU (GHIM DƯỚI MÀN HÌNH ĐỂ BẤM NHANH) -->
+      <div id="detailStartBar" class="card-box p-3.5 sm:p-4 sticky bottom-2.5 sm:bottom-3 z-20 bg-white/95 backdrop-blur-sm border-indigo-300 shadow-lg flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
         <div id="selectionSummary" class="text-xs sm:text-sm text-slate-700 font-medium"></div>
-        <button id="btnLaunchQuiz" data-action="launch-quiz" class="btn-fx w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm">
+        <button id="btnLaunchQuiz" data-action="launch-quiz" class="btn-fx w-full sm:w-auto shrink-0 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm">
           Bắt đầu ôn tập →
         </button>
       </div>
@@ -490,6 +508,7 @@
           <div class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0">
             <div class="flex items-center gap-1.5 shrink-0">
               <button id="btnQuizVideo" type="button" data-action="open-active-video" title="Mở video bài giảng của đề này" class="hidden btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">🎬 Video</button>
+              <button id="btnQuizViewMode" type="button" data-action="toggle-quiz-view-mode" title="Chuyển chế độ xem: Từng câu một / Cuộn tất cả" class="btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 whitespace-nowrap">📄 Từng câu</button>
               <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0" title="Tăng / giảm cỡ chữ câu hỏi">
                 <button id="btnFontDec" type="button" data-action="font-dec" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-35">A-</button>
                 <button id="btnFontInc" type="button" data-action="font-inc" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 border-l border-slate-200 disabled:opacity-35">A+</button>
@@ -1053,6 +1072,7 @@
     const state = {
       view: 'lobby',
       search: '',
+      lobbyTypeFilter: 'all',
       activeGroup: 'Tất cả',
       activeSubGroup: null,
       groups: [],
@@ -1066,8 +1086,12 @@
       selectedTypes: [],
       selectedParts: [],
       detailValidationTried: false,
+      detailAdvancedOpen: false,
       shuffleEnabled: false,
       instantFeedback: false,
+      quizViewMode: localStorage.getItem('quiz_view_mode') === 'single' ? 'single' : 'all',
+      focusIndex: 0,
+      holdQidInFilter: null,
       chunkSize: 0,
       tabPages: {},
       pageSize: 40,
@@ -2207,7 +2231,45 @@
       if (btn) btn.textContent = '▶ Xem tại đây';
     }
 
+    function getDeckProgressMeta(deck) {
+      if (!deck) return null;
+      const draft = loadDraft(deck.id);
+      if (draft && Array.isArray(draft.quizQuestions) && draft.quizQuestions.length) {
+        const answered = draft.quizQuestions.filter(q => {
+          const a = (draft.answers || {})[q.id];
+          return q.type === 'TF' ? Boolean(a && Object.keys(a).length) : Boolean(a && String(a).trim());
+        }).length;
+        return {
+          mode: 'draft',
+          savedAt: Number(draft.savedAt) || 0,
+          done: answered,
+          total: draft.quizQuestions.length,
+          badgeText: `⏳ Đang làm ${answered}/${draft.quizQuestions.length}`,
+          detailText: `Đã làm ${answered}/${draft.quizQuestions.length} câu`
+        };
+      }
+      const cs = loadChunkSession(deck.id);
+      if (cs && cs.completedChunks && Array.isArray(cs.chunkPool) && cs.chunkSize) {
+        const doneCount = Object.keys(cs.completedChunks || {}).length;
+        const tChunks = Number(cs.totalChunks) || Math.ceil(cs.chunkPool.length / cs.chunkSize);
+        if (doneCount > 0 && doneCount < tChunks) {
+          return {
+            mode: 'chunk',
+            savedAt: Number(cs.savedAt) || 0,
+            done: doneCount,
+            total: tChunks,
+            badgeText: `⏳ Cụm ${doneCount}/${tChunks}`,
+            detailText: `Đã xong ${doneCount}/${tChunks} cụm`
+          };
+        }
+      }
+      return null;
+    }
+
     function renderLobby() {
+      const clearBtn = $('btnClearSearch');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.search);
+
       const allGroups = ['Tất cả', ...state.groups];
       if (!allGroups.includes(state.activeGroup)) state.activeGroup = 'Tất cả';
       $('groupFilterBar').innerHTML = allGroups.map(g => {
@@ -2218,7 +2280,37 @@
         return `<button data-action="filter-group" data-group="${esc(g)}" class="btn-fx px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${prefix}${esc(g)}</button>`;
       }).join('');
 
+      const resumeBar = $('lobbyResumeBar');
+      const visibleDecks = state.decks.filter(d => !d.hidden);
+      if (resumeBar) {
+        let bestResume = null;
+        visibleDecks.forEach(d => {
+          const lockedNow = Boolean(d.group && isGroupLocked(d.group) && !isGroupUnlockedToday(d.group));
+          if (lockedNow) return;
+          const prog = getDeckProgressMeta(d);
+          if (prog && (!bestResume || prog.savedAt > bestResume.prog.savedAt)) {
+            bestResume = { deck: d, prog };
+          }
+        });
+        if (bestResume) {
+          const { deck: rd, prog } = bestResume;
+          resumeBar.className = 'card-box p-3.5 sm:p-4 bg-amber-50/70 border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+          resumeBar.innerHTML = `<div class="min-w-0">
+            <div class="text-xs font-bold text-amber-800">⏳ Tiếp tục bài đang làm dở</div>
+            <div class="text-sm font-bold text-slate-900 truncate mt-0.5">${esc(rd.title)} <span class="font-normal text-xs text-slate-600">(${esc(rd.subject)} • ${esc(prog.detailText)})</span></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-action="lobby-discard-resume" data-id="${esc(rd.id)}" class="btn-fx px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold hover:bg-amber-100">Bỏ</button>
+            <button type="button" data-action="lobby-resume" data-id="${esc(rd.id)}" data-mode="${prog.mode}" class="btn-fx px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">Làm tiếp ngay →</button>
+          </div>`;
+        } else {
+          resumeBar.className = 'hidden';
+          resumeBar.innerHTML = '';
+        }
+      }
+
       if (state.loading && !state.decks.length) {
+        $('contentTypeFilterBar')?.classList.add('hidden');
         $('deckGrid').innerHTML = `<div class="col-span-full card-box p-8 sm:p-10 flex flex-col items-center justify-center gap-3 text-slate-600 text-sm">
           <span class="w-7 h-7 rounded-full border-[3px] border-indigo-600 border-t-transparent animate-spin"></span>
           <span class="font-semibold">Đang tải dữ liệu về...</span>
@@ -2227,7 +2319,6 @@
       }
 
       const q = normStr(state.search);
-      const visibleDecks = state.decks.filter(d => !d.hidden);
       if (state.activeGroup !== 'Tất cả' && isGroupLocked(state.activeGroup) && !isGroupUnlockedToday(state.activeGroup)) {
         state.activeGroup = 'Tất cả';
       }
@@ -2240,14 +2331,44 @@
         return matchGroup && matchSearch;
       });
 
+      const typeBar = $('contentTypeFilterBar');
+      if (typeBar) {
+        const quizCnt = groupFiltered.filter(d => Boolean(d.sheetUrl || (d.locked && !d._missingSheet))).length;
+        const videoCnt = groupFiltered.filter(d => Boolean(parseDeckNoteAndVideo(d.note).videoInfo)).length;
+        if (groupFiltered.length > 0 && videoCnt > 0) {
+          const typeTabs = [
+            { key: 'all', label: `Tất cả (${groupFiltered.length})` },
+            { key: 'quiz', label: `📝 Bài tập (${quizCnt})` },
+            { key: 'video', label: `🎬 Video (${videoCnt})` }
+          ];
+          typeBar.innerHTML = typeTabs.map(t => {
+            const active = state.lobbyTypeFilter === t.key;
+            return `<button type="button" data-action="filter-lobby-type" data-type="${t.key}" class="btn-fx px-3 py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${t.label}</button>`;
+          }).join('');
+          typeBar.classList.remove('hidden');
+        } else {
+          if (state.lobbyTypeFilter !== 'all') state.lobbyTypeFilter = 'all';
+          typeBar.classList.add('hidden');
+          typeBar.innerHTML = '';
+        }
+      }
+
+      const typeFiltered = state.lobbyTypeFilter === 'all' ? groupFiltered : groupFiltered.filter(d => {
+        const hasSheet = Boolean(d.sheetUrl || (d.locked && !d._missingSheet));
+        const hasVideo = Boolean(parseDeckNoteAndVideo(d.note).videoInfo);
+        if (state.lobbyTypeFilter === 'quiz') return hasSheet;
+        if (state.lobbyTypeFilter === 'video') return hasVideo;
+        return true;
+      });
+
       const subBar = $('subGroupBar');
       const subNames = state.activeGroup !== 'Tất cả'
         ? getSubGroupsFor(state.activeGroup)
         : [];
       if (state.activeSubGroup && !subNames.includes(state.activeSubGroup)) state.activeSubGroup = null;
 
-      let filtered = groupFiltered;
-      if (state.activeGroup !== 'Tất cả' && subNames.length && !q) {
+      let filtered = typeFiltered;
+      if (state.activeGroup !== 'Tất cả' && subNames.length && !q && state.lobbyTypeFilter === 'all') {
         subBar.classList.remove('hidden');
         if (!state.activeSubGroup) {
           subBar.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2265,7 +2386,7 @@
               </button>`;
             }).join('')}
           </div>`;
-          filtered = groupFiltered.filter(d => !d.subGroup);
+          filtered = typeFiltered.filter(d => !d.subGroup);
         } else {
           subBar.innerHTML = `<div class="card-box p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -2276,7 +2397,7 @@
               ${subNames.map(sg => `<button type="button" data-action="open-subgroup" data-subgroup="${esc(sg)}" class="btn-fx px-2.5 py-1 rounded-lg text-xs font-semibold border ${state.activeSubGroup === sg ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${esc(sg)}</button>`).join('')}
             </div>
           </div>`;
-          filtered = groupFiltered.filter(d => d.subGroup === state.activeSubGroup);
+          filtered = typeFiltered.filter(d => d.subGroup === state.activeSubGroup);
         }
       } else {
         subBar.classList.add('hidden');
@@ -2293,9 +2414,16 @@
         const parts = getDeckParts(d);
         const qCount = d.questions?.length || 0;
         const { noteText, videoInfo } = parseDeckNoteAndVideo(d.note);
-        const hasSheet = Boolean(d.sheetUrl || d.locked);
+        const hasSheet = Boolean(d.sheetUrl || (d.locked && !d._missingSheet));
         const isVideoOnly = !hasSheet && Boolean(videoInfo);
         const isEmptyDeck = !hasSheet && !videoInfo;
+        const progMeta = !isVideoOnly && !isEmptyDeck ? getDeckProgressMeta(d) : null;
+        const histSum = !isVideoOnly && !isEmptyDeck && !progMeta ? getDeckHistorySummary(d.id) : null;
+        const statusBadge = progMeta
+          ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${esc(progMeta.badgeText)}</span>`
+          : (histSum
+            ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Cao nhất ${histSum.bestPct}%</span>`
+            : '');
         return `<article class="card-box p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-indigo-300 transition-colors min-w-0">
           <div class="space-y-2 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -2303,6 +2431,7 @@
               ${d.group ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">${esc(d.group)}</span>` : ''}
               ${d.subGroup ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">📁 ${esc(d.subGroup)}</span>` : ''}
               ${videoInfo ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🎬 Video</span>` : ''}
+              ${statusBadge}
             </div>
             <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${esc(d.title)}</h3>
             <div class="flex flex-wrap gap-1.5">
@@ -2428,6 +2557,21 @@
       $('btnOrderShuffle').className = `btn-fx px-3 py-2 rounded-xl border text-xs font-semibold ${state.shuffleEnabled ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
       if ($('btnModeNormal')) $('btnModeNormal').className = `btn-fx px-3 py-2 rounded-xl border text-xs font-semibold ${!state.instantFeedback ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
       if ($('btnModeInstant')) $('btnModeInstant').className = `btn-fx px-3 py-2 rounded-xl border text-xs font-semibold ${state.instantFeedback ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
+      const advBody = $('detailAdvancedBody');
+      const advChev = $('detailAdvancedChevron');
+      const advSum = $('detailAdvancedSummary');
+      if (advBody) advBody.classList.toggle('hidden', !state.detailAdvancedOpen);
+      if (advChev) advChev.textContent = state.detailAdvancedOpen ? '▴' : '▾';
+      if (advSum) {
+        const partsSum = [
+          state.shuffleEnabled ? 'Đảo câu & đáp án' : 'Thứ tự gốc',
+          state.instantFeedback ? 'Chấm ngay từng câu' : 'Nộp bài mới chấm',
+          state.chunkSize > 0 ? `Cụm ${state.chunkSize} câu` : 'Làm hết'
+        ];
+        const hasCustomAdv = Boolean(state.shuffleEnabled || state.instantFeedback || state.chunkSize > 0);
+        advSum.textContent = partsSum.join(' • ');
+        advSum.className = `text-xs mt-0.5 truncate ${hasCustomAdv ? 'text-indigo-600 font-semibold' : 'text-slate-500'}`;
+      }
       const quickBar = $('detailQuickStartBar');
       if (quickBar) quickBar.classList.toggle('hidden', qs.length === 0);
 
@@ -2518,12 +2662,35 @@
       return matched.slice(start, start + state.chunkSize);
     }
 
+    function getFilteredQuizEntries() {
+      const list = state.quizQuestions || [];
+      return list.map((q, idx) => ({ q, qNum: idx + 1 })).filter(({ q }) => {
+        if (state.submitted) {
+          const ok = isQuestionCorrect(q);
+          if (state.resultFilter === 'correct' && !ok) return false;
+          if (state.resultFilter === 'wrong' && ok) return false;
+        } else {
+          if (state.quizFilter === 'unanswered' && isQuestionFullyAnswered(q)) {
+            if (!(state.quizViewMode === 'single' && state.holdQidInFilter === q.id)) return false;
+          }
+          if (state.quizFilter === 'flagged' && !state.flags[q.id]) return false;
+        }
+        return true;
+      });
+    }
+
     function renderQuizPalette() {
       const grid = $('quizPaletteGrid');
       const countEl = $('quizPaletteCount');
       const legendEl = $('quizPaletteLegend');
       if (!grid || !state.quizQuestions.length) return;
       const list = state.quizQuestions;
+      let focusedQid = '';
+      if (state.quizViewMode === 'single') {
+        const fEntries = getFilteredQuizEntries();
+        const clamped = Math.max(0, Math.min(state.focusIndex || 0, Math.max(0, fEntries.length - 1)));
+        focusedQid = fEntries[clamped]?.q?.id || '';
+      }
 
       if (state.submitted) {
         const rightCount = list.filter(isQuestionCorrect).length;
@@ -2562,6 +2729,9 @@
             cls += ' ring-2 ring-amber-400';
           }
         }
+        if (focusedQid && q.id === focusedQid) {
+          cls += ' ring-2 ring-indigo-500 ring-offset-1';
+        }
         return `<button type="button" data-action="jump-question" data-qid="${esc(q.id)}" class="btn-fx h-8 rounded-lg border text-xs font-bold flex items-center justify-center ${cls}">${idx + 1}</button>`;
       }).join('');
       const mGrid = $('mobilePaletteGrid');
@@ -2582,6 +2752,14 @@
       $('quizTitle').textContent = deck.title;
       const { videoInfo: activeQuizVideo } = parseDeckNoteAndVideo(deck.note);
       $('btnQuizVideo')?.classList.toggle('hidden', !activeQuizVideo);
+      const viewModeBtn = $('btnQuizViewMode');
+      if (viewModeBtn) {
+        const isSingle = state.quizViewMode === 'single';
+        viewModeBtn.textContent = isSingle ? '📜 Xem tất cả' : '📄 Từng câu';
+        viewModeBtn.className = isSingle
+          ? 'btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 whitespace-nowrap shadow-sm'
+          : 'btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 whitespace-nowrap';
+      }
       const totalChunks = (state.chunkSize > 0 && state.chunkPool.length > state.chunkSize) ? Math.ceil(state.chunkPool.length / state.chunkSize) : 1;
       const chunkPrefix = totalChunks > 1 ? `Cụm ${state.chunkIndex + 1}/${totalChunks} • ` : '';
       const instantTag = state.instantFeedback ? ' • Chấm ngay' : '';
@@ -2661,30 +2839,36 @@
         filterBar.classList.remove('hidden');
       }
 
-      const filteredEntries = list.map((q, idx) => ({ q, qNum: idx + 1 })).filter(({ q }) => {
-        if (state.submitted) {
-          const ok = isQuestionCorrect(q);
-          if (state.resultFilter === 'correct' && !ok) return false;
-          if (state.resultFilter === 'wrong' && ok) return false;
-        } else {
-          if (state.quizFilter === 'unanswered' && isQuestionFullyAnswered(q)) return false;
-          if (state.quizFilter === 'flagged' && !state.flags[q.id]) return false;
-        }
-        return true;
-      });
-
+      const filteredEntries = getFilteredQuizEntries();
+      const isSingleMode = state.quizViewMode === 'single';
       const pageSize = state.pageSize || 40;
-      const usePagination = !(state.chunkSize > 0) && filteredEntries.length > pageSize;
-      const totalPages = usePagination ? Math.ceil(filteredEntries.length / pageSize) : 1;
-      let curPage = getCurrentQuizPage();
-      if (curPage >= totalPages) curPage = Math.max(0, totalPages - 1);
-      if (curPage < 0) curPage = 0;
-      setCurrentQuizPage(curPage);
-      const pageStart = curPage * pageSize;
-      const visibleEntries = totalPages > 1 ? filteredEntries.slice(pageStart, pageStart + pageSize) : filteredEntries;
+      let totalPages = 1;
+      let curPage = 0;
+      let pageStart = 0;
+      let visibleEntries = filteredEntries;
+
+      if (isSingleMode) {
+        if (filteredEntries.length > 0) {
+          if (state.focusIndex >= filteredEntries.length) state.focusIndex = filteredEntries.length - 1;
+          if (state.focusIndex < 0) state.focusIndex = 0;
+          visibleEntries = [filteredEntries[state.focusIndex]];
+        } else {
+          state.focusIndex = 0;
+          visibleEntries = [];
+        }
+      } else {
+        const usePagination = !(state.chunkSize > 0) && filteredEntries.length > pageSize;
+        totalPages = usePagination ? Math.ceil(filteredEntries.length / pageSize) : 1;
+        curPage = getCurrentQuizPage();
+        if (curPage >= totalPages) curPage = Math.max(0, totalPages - 1);
+        if (curPage < 0) curPage = 0;
+        setCurrentQuizPage(curPage);
+        pageStart = curPage * pageSize;
+        visibleEntries = totalPages > 1 ? filteredEntries.slice(pageStart, pageStart + pageSize) : filteredEntries;
+      }
 
       const buildPageBar = () => {
-        if (totalPages <= 1) return '';
+        if (isSingleMode || totalPages <= 1) return '';
         const fromN = pageStart + 1;
         const toN = Math.min(pageStart + pageSize, filteredEntries.length);
         return `<div class="card-box px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80">
@@ -2834,7 +3018,21 @@
 
       let bottomActionHtml = '';
       if (visibleEntries.length > 0) {
-        if (!state.submitted && curPage >= totalPages - 1) {
+        if (isSingleMode) {
+          const isFirst = state.focusIndex <= 0;
+          const isLast = state.focusIndex >= filteredEntries.length - 1;
+          const rightBtnHtml = (isLast && !state.submitted)
+            ? `<button type="button" data-action="ask-submit" class="btn-fx px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm">Nộp bài →</button>`
+            : `<button type="button" data-action="focus-next" ${isLast ? 'disabled' : ''} class="btn-fx px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-35 text-white text-xs sm:text-sm font-bold shadow-sm">Câu sau ›</button>`;
+          bottomActionHtml = `<div class="card-box p-3.5 sm:p-4 flex items-center justify-between gap-2.5">
+            <button type="button" data-action="focus-prev" ${isFirst ? 'disabled' : ''} class="btn-fx px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-35 text-slate-700 text-xs sm:text-sm font-bold">‹ Câu trước</button>
+            <div class="text-center min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800">Câu ${state.focusIndex + 1} / ${filteredEntries.length}</div>
+              <div class="hidden sm:block text-[11px] text-slate-500 mt-0.5">Phím tắt: ← → chuyển câu • A–D / 1–4 chọn • F đánh dấu</div>
+            </div>
+            ${rightBtnHtml}
+          </div>`;
+        } else if (!state.submitted && curPage >= totalPages - 1) {
           const fullDone = list.filter(isQuestionFullyAnswered).length;
           const leftCount = list.length - fullDone;
           bottomActionHtml = `<div class="card-box p-4 sm:p-5 bg-indigo-50/70 border-indigo-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -3083,8 +3281,21 @@
       $('btnMobilePalette')?.classList.toggle('hidden', view !== 'quiz');
       updateQuizProgressBar();
       if (view === 'lobby') renderLobby();
-      else if (view === 'detail') renderDetail();
-      else {
+      else if (view === 'detail') {
+        renderDetail();
+        const d = state.activeDeck;
+        if (d && !(d.questions && d.questions.length) && (d.sheetUrl || (d.locked && !d._missingSheet))) {
+          loadDeckQuestions(d).then(() => {
+            if (state.view === 'detail' && state.activeDeck === d) {
+              const availTypes = getDeckTypes(d);
+              const availParts = getDeckParts(d);
+              if (!state.selectedTypes.length && availTypes.length === 1) state.selectedTypes = [availTypes[0]];
+              if (!state.selectedParts.length && availParts.length === 1) state.selectedParts = [availParts[0]];
+              renderDetail();
+            }
+          });
+        }
+      } else {
         lastQuizScrollY = 0;
         quizScrollAccum = 0;
         resetActiveQuizQuestion();
@@ -3094,6 +3305,7 @@
         requestAnimationFrame(syncQuizPaletteTop);
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
+      handleQuizScroll();
     }
 
     function requestLeaveQuiz(targetView) {
@@ -3102,7 +3314,7 @@
         const doneChunks = Object.keys(state.completedChunks).length;
         if (!state.submitted) {
           state.pendingLeaveView = targetView;
-          $('confirmLeaveMsg').textContent = 'Bạn có chắc chắn muốn rời khỏi gói bài tập hiện tại không? Các câu đã chọn chưa nộp sẽ không được lưu.';
+          $('confirmLeaveMsg').textContent = 'Bạn có chắc chắn muốn rời khỏi bài làm lúc này không? Tiến độ các câu đã làm vẫn được tự động lưu tạm để bạn làm tiếp sau.';
           $('confirmLeaveModal').showModal();
           return;
         }
@@ -3151,7 +3363,84 @@
         }
         state.activeGroup = g;
         state.activeSubGroup = null;
+        state.lobbyTypeFilter = 'all';
         renderLobby();
+      } else if (act === 'clear-search') {
+        state.search = '';
+        const si = $('searchInput');
+        if (si) { si.value = ''; si.focus(); }
+        renderLobby();
+      } else if (act === 'filter-lobby-type') {
+        state.lobbyTypeFilter = btn.dataset.type || 'all';
+        renderLobby();
+      } else if (act === 'lobby-discard-resume') {
+        const did = btn.dataset.id;
+        if (did) {
+          clearDraft(did);
+          clearChunkSession(did);
+          renderLobby();
+          showToast('Đã xóa tiến độ làm dở');
+        }
+      } else if (act === 'lobby-resume') {
+        const did = btn.dataset.id;
+        const mode = btn.dataset.mode;
+        const deck = state.decks.find(d => d.id === did);
+        if (!deck) return;
+        state.activeDeck = deck;
+        if (mode === 'chunk') {
+          const cs = loadChunkSession(deck.id);
+          if (!cs || !Array.isArray(cs.chunkPool) || !cs.chunkPool.length) { renderLobby(); return; }
+          const tChunks = Number(cs.totalChunks) || Math.ceil(cs.chunkPool.length / cs.chunkSize);
+          const doneMap = (cs.completedChunks && typeof cs.completedChunks === 'object') ? cs.completedChunks : {};
+          let nextIdx = 0;
+          for (let i = 0; i < tChunks; i++) {
+            if (!doneMap[i]) { nextIdx = i; break; }
+          }
+          state.isRetryWrongSession = false;
+          state.quizSessionId = cs.sessionId || ('sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+          state.chunkPool = cs.chunkPool;
+          state.chunkSize = Number(cs.chunkSize) || 0;
+          state.chunkIndex = nextIdx;
+          state.completedChunks = doneMap;
+          state.shuffleEnabled = Boolean(cs.shuffleEnabled);
+          state.tabPages = {};
+          state.focusIndex = 0;
+          state.quizQuestions = getChunkedQuestions(state.chunkPool);
+          state.answers = {};
+          state.checkedInstant = {};
+          state.flags = {};
+          state.quizFilter = 'all';
+          state.submitted = false;
+          state.resultFilter = 'all';
+          saveDraft();
+          $('quizScoreBadge').classList.add('hidden');
+          $('btnSubmitQuiz').classList.remove('hidden');
+          switchView('quiz');
+          showToast(`Tiếp tục Cụm ${nextIdx + 1}/${tChunks}`);
+        } else {
+          const draft = loadDraft(deck.id);
+          if (!draft || !Array.isArray(draft.quizQuestions)) { renderLobby(); return; }
+          state.quizSessionId = draft.quizSessionId || ('sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+          state.quizQuestions = draft.quizQuestions;
+          state.chunkPool = Array.isArray(draft.chunkPool) && draft.chunkPool.length ? draft.chunkPool : draft.quizQuestions;
+          state.chunkSize = Number(draft.chunkSize) || 0;
+          state.chunkIndex = Number(draft.chunkIndex) || 0;
+          state.completedChunks = (draft.completedChunks && typeof draft.completedChunks === 'object') ? draft.completedChunks : {};
+          state.tabPages = {};
+          state.answers = draft.answers || {};
+          state.checkedInstant = (draft.checkedInstant && typeof draft.checkedInstant === 'object') ? draft.checkedInstant : {};
+          state.flags = draft.flags || {};
+          state.shuffleEnabled = Boolean(draft.shuffleEnabled);
+          state.instantFeedback = Boolean(draft.instantFeedback);
+          state.quizFilter = 'all';
+          state.submitted = false;
+          state.resultFilter = 'all';
+          const firstUnanswered = state.quizQuestions.findIndex(q => !isQuestionFullyAnswered(q));
+          state.focusIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+          $('quizScoreBadge').classList.add('hidden');
+          $('btnSubmitQuiz').classList.remove('hidden');
+          switchView('quiz');
+        }
       } else if (act === 'open-subgroup') {
         state.activeSubGroup = btn.dataset.subgroup || null;
         renderLobby();
@@ -3374,9 +3663,12 @@
           return;
         }
         state.activeDeck = deck;
-        state.selectedTypes = [];
-        state.selectedParts = [];
+        const availTypes = getDeckTypes(deck);
+        const availParts = getDeckParts(deck);
+        state.selectedTypes = availTypes.length === 1 ? [availTypes[0]] : [];
+        state.selectedParts = availParts.length === 1 ? [availParts[0]] : [];
         state.detailValidationTried = false;
+        state.detailAdvancedOpen = false;
         state.chunkSize = 0;
         state.chunkIndex = 0;
         if ($('inpCustomChunk')) $('inpCustomChunk').value = '';
@@ -3420,6 +3712,49 @@
       } else if (act === 'set-instant') {
         state.instantFeedback = btn.dataset.val === '1';
         renderDetail();
+      } else if (act === 'toggle-detail-advanced') {
+        state.detailAdvancedOpen = !state.detailAdvancedOpen;
+        renderDetail();
+      } else if (act === 'toggle-quiz-view-mode') {
+        state.quizViewMode = state.quizViewMode === 'single' ? 'all' : 'single';
+        state.holdQidInFilter = null;
+        try { localStorage.setItem('quiz_view_mode', state.quizViewMode); } catch {}
+        if (state.quizViewMode === 'single') {
+          const fEntries = getFilteredQuizEntries();
+          const firstUnanswered = !state.submitted ? fEntries.findIndex(({ q }) => !isQuestionFullyAnswered(q)) : 0;
+          state.focusIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+        }
+        setQuizBarVisible(true);
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(state.quizViewMode === 'single' ? 'Chế độ xem: Từng câu một' : 'Chế độ xem: Cuộn tất cả');
+      } else if (act === 'focus-prev') {
+        state.holdQidInFilter = null;
+        if (state.focusIndex > 0) {
+          state.focusIndex -= 1;
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else if (act === 'focus-next') {
+        const wasHoldingCurrent = Boolean(
+          state.quizFilter === 'unanswered' &&
+          state.holdQidInFilter &&
+          getFilteredQuizEntries()[state.focusIndex]?.q?.id === state.holdQidInFilter
+        );
+        state.holdQidInFilter = null;
+        const fEntries = getFilteredQuizEntries();
+        if (wasHoldingCurrent) {
+          state.focusIndex = Math.max(0, Math.min(state.focusIndex, Math.max(0, fEntries.length - 1)));
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (state.focusIndex < fEntries.length - 1) {
+          state.focusIndex += 1;
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       } else if (act === 'font-dec') {
         if (state.fontScaleIdx > 0) {
           state.fontScaleIdx -= 1;
@@ -3450,6 +3785,7 @@
         state.chunkPool = prepareQuizQuestions(allMatched, state.shuffleEnabled);
         state.completedChunks = {};
         state.tabPages = {};
+        state.focusIndex = 0;
         state.quizQuestions = getChunkedQuestions(state.chunkPool);
         state.answers = {};
         state.checkedInstant = {};
@@ -3479,6 +3815,7 @@
         state.chunkPool = prepareQuizQuestions(allMatched, state.shuffleEnabled);
         state.completedChunks = {};
         state.tabPages = {};
+        state.focusIndex = 0;
         state.quizQuestions = getChunkedQuestions(state.chunkPool);
         state.answers = {};
         state.checkedInstant = {};
@@ -3500,6 +3837,7 @@
         state.chunkIndex = idx;
         state.mobileChunkMenuOpen = false;
         state.tabPages = {};
+        state.focusIndex = 0;
         const saved = state.completedChunks[idx];
         if (saved && typeof saved === 'object' && Array.isArray(saved.quizQuestions)) {
           state.quizQuestions = saved.quizQuestions;
@@ -3535,7 +3873,10 @@
         if (state.instantFeedback && state.answers[qid]) return;
         markActiveQuizQuestion(qid);
         state.answers[qid] = btn.dataset.val;
-        if (state.instantFeedback) state.checkedInstant[qid] = true;
+        if (state.instantFeedback) {
+          state.checkedInstant[qid] = true;
+          if (state.quizViewMode === 'single' && state.quizFilter === 'unanswered') state.holdQidInFilter = qid;
+        }
         saveDraft();
         renderQuiz();
       } else if (act === 'pick-tf') {
@@ -3545,6 +3886,9 @@
         if (state.instantFeedback && (state.answers[qid] || {})[key]) return;
         markActiveQuizQuestion(qid);
         state.answers[qid] = { ...(state.answers[qid] || {}), [key]: btn.dataset.val };
+        if (state.instantFeedback && state.quizViewMode === 'single' && state.quizFilter === 'unanswered') {
+          state.holdQidInFilter = qid;
+        }
         saveDraft();
         renderQuiz();
       } else if (act === 'check-short-instant') {
@@ -3557,11 +3901,16 @@
         }
         markActiveQuizQuestion(qid);
         state.checkedInstant[qid] = true;
+        if (state.quizViewMode === 'single' && state.quizFilter === 'unanswered') state.holdQidInFilter = qid;
         saveDraft();
         renderQuiz();
       } else if (act === 'refresh-deck-questions') {
         if (!state.activeDeck) return;
         await loadDeckQuestions(state.activeDeck, true);
+        const availTypes = getDeckTypes(state.activeDeck);
+        const availParts = getDeckParts(state.activeDeck);
+        if (!state.selectedTypes.length && availTypes.length === 1) state.selectedTypes = [availTypes[0]];
+        if (!state.selectedParts.length && availParts.length === 1) state.selectedParts = [availParts[0]];
         renderDetail();
         showToast('Đã tải lại dữ liệu câu hỏi mới nhất');
       } else if (act === 'resume-draft') {
@@ -3583,6 +3932,8 @@
         state.quizFilter = 'all';
         state.submitted = false;
         state.resultFilter = 'all';
+        const firstUnanswered = state.quizQuestions.findIndex(q => !isQuestionFullyAnswered(q));
+        state.focusIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
         $('quizScoreBadge').classList.add('hidden');
         $('btnSubmitQuiz').classList.remove('hidden');
         switchView('quiz');
@@ -3604,6 +3955,7 @@
         state.completedChunks = doneMap;
         state.shuffleEnabled = Boolean(cs.shuffleEnabled);
         state.tabPages = {};
+        state.focusIndex = 0;
         state.quizQuestions = getChunkedQuestions(state.chunkPool);
         state.answers = {};
         state.checkedInstant = {};
@@ -3639,6 +3991,24 @@
         if ($('mobilePaletteModal')?.open) $('mobilePaletteModal').close();
         const qid = btn.dataset.qid;
         markActiveQuizQuestion(qid);
+        state.holdQidInFilter = null;
+        if (state.quizViewMode === 'single') {
+          let fEntries = getFilteredQuizEntries();
+          let pos = fEntries.findIndex(({ q }) => q.id === qid);
+          if (pos < 0) {
+            if (state.submitted) state.resultFilter = 'all';
+            else state.quizFilter = 'all';
+            fEntries = getFilteredQuizEntries();
+            pos = fEntries.findIndex(({ q }) => q.id === qid);
+          }
+          if (pos >= 0) {
+            state.focusIndex = pos;
+            setQuizBarVisible(true);
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
         let card = document.getElementById('qcard-' + qid);
         if (!card) {
           if (state.submitted) state.resultFilter = 'all';
@@ -3662,7 +4032,9 @@
         }
       } else if (act === 'filter-quiz') {
         resetActiveQuizQuestion();
+        state.holdQidInFilter = null;
         state.quizFilter = btn.dataset.filter;
+        state.focusIndex = 0;
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (act === 'retry-wrong') {
@@ -3690,6 +4062,7 @@
           state.submitted = false;
           state.resultFilter = 'all';
           state.tabPages = {};
+          state.focusIndex = 0;
           $('quizScoreBadge').classList.add('hidden');
           $('btnSubmitQuiz').classList.remove('hidden');
           saveDraft();
@@ -3709,6 +4082,7 @@
         state.submitted = false;
         state.resultFilter = 'all';
         state.tabPages = {};
+        state.focusIndex = 0;
         $('quizScoreBadge').classList.add('hidden');
         $('btnSubmitQuiz').classList.remove('hidden');
         saveDraft();
@@ -3775,6 +4149,7 @@
         renderQuiz();
       } else if (act === 'filter-result') {
         state.resultFilter = btn.dataset.filter;
+        state.focusIndex = 0;
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (act === 'ask-submit') {
@@ -4157,11 +4532,15 @@
         const qid = e.target.dataset.qid;
         markActiveQuizQuestion(qid);
         state.answers[qid] = e.target.value;
+        const hasVal = Boolean(String(e.target.value || '').trim());
+        if (state.quizViewMode === 'single' && state.quizFilter === 'unanswered' && !state.instantFeedback) {
+          if (hasVal) state.holdQidInFilter = qid;
+          else if (state.holdQidInFilter === qid) state.holdQidInFilter = null;
+        }
         saveDraft();
         renderQuizPalette();
         const card = document.getElementById('qcard-' + qid);
         const numBadge = document.getElementById('qnum-' + qid);
-        const hasVal = Boolean(String(e.target.value || '').trim());
         if (card && !state.submitted && !state.checkedInstant[qid]) {
           card.classList.remove('qcard-state-idle', 'qcard-state-done', 'qcard-state-partial');
           if (!hasVal) {
@@ -4185,17 +4564,98 @@
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target?.dataset?.action === 'input-short' && state.instantFeedback && !state.submitted) {
+      if (e.key === 'Enter' && e.target?.dataset?.action === 'input-short' && !state.submitted) {
         const qid = e.target.dataset.qid;
-        if (!qid || state.checkedInstant[qid]) return;
-        const val = String(e.target.value || '').trim();
-        if (!val) return;
+        if (state.instantFeedback) {
+          if (!qid || state.checkedInstant[qid]) return;
+          const val = String(e.target.value || '').trim();
+          if (!val) return;
+          e.preventDefault();
+          markActiveQuizQuestion(qid);
+          state.answers[qid] = e.target.value;
+          state.checkedInstant[qid] = true;
+          if (state.quizViewMode === 'single' && state.quizFilter === 'unanswered') state.holdQidInFilter = qid;
+          saveDraft();
+          renderQuiz();
+          return;
+        }
+        if (state.quizViewMode === 'single') {
+          const wasHoldingCurrent = Boolean(state.quizFilter === 'unanswered' && qid && state.holdQidInFilter === qid);
+          state.holdQidInFilter = null;
+          const fEntries = getFilteredQuizEntries();
+          if (wasHoldingCurrent) {
+            e.preventDefault();
+            state.focusIndex = Math.max(0, Math.min(state.focusIndex, Math.max(0, fEntries.length - 1)));
+            setQuizBarVisible(true);
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (state.focusIndex < fEntries.length - 1) {
+            e.preventDefault();
+            state.focusIndex += 1;
+            setQuizBarVisible(true);
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+      }
+      if (state.view !== 'quiz' || state.quizViewMode !== 'single') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+      if (document.querySelector('dialog[open]')) return;
+
+      const fEntries = getFilteredQuizEntries();
+      if (!fEntries.length) return;
+      const curIdx = Math.max(0, Math.min(state.focusIndex, fEntries.length - 1));
+      const curQ = fEntries[curIdx]?.q;
+
+      if (e.key === 'ArrowLeft') {
+        state.holdQidInFilter = null;
+        if (curIdx > 0) {
+          e.preventDefault();
+          state.focusIndex = curIdx - 1;
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else if (e.key === 'ArrowRight') {
+        const wasHoldingCurrent = Boolean(state.quizFilter === 'unanswered' && state.holdQidInFilter && curQ && curQ.id === state.holdQidInFilter);
+        state.holdQidInFilter = null;
+        const nextEntries = getFilteredQuizEntries();
+        if (wasHoldingCurrent) {
+          e.preventDefault();
+          state.focusIndex = Math.max(0, Math.min(curIdx, Math.max(0, nextEntries.length - 1)));
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (curIdx < nextEntries.length - 1) {
+          e.preventDefault();
+          state.focusIndex = curIdx + 1;
+          setQuizBarVisible(true);
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else if (!state.submitted && curQ && (e.key === 'f' || e.key === 'F')) {
         e.preventDefault();
-        markActiveQuizQuestion(qid);
-        state.answers[qid] = e.target.value;
-        state.checkedInstant[qid] = true;
+        if (state.flags[curQ.id]) delete state.flags[curQ.id];
+        else state.flags[curQ.id] = true;
         saveDraft();
         renderQuiz();
+      } else if (!state.submitted && curQ && curQ.type === 'MCQ' && !isQuestionRevealed(curQ)) {
+        const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', 'a': 'A', 'b': 'B', 'c': 'C', 'd': 'D' };
+        const optKey = keyMap[e.key.toLowerCase()];
+        if (optKey && curQ.options && Object.prototype.hasOwnProperty.call(curQ.options, optKey)) {
+          e.preventDefault();
+          markActiveQuizQuestion(curQ.id);
+          state.answers[curQ.id] = optKey;
+          if (state.instantFeedback) {
+            state.checkedInstant[curQ.id] = true;
+            if (state.quizFilter === 'unanswered') state.holdQidInFilter = curQ.id;
+          }
+          saveDraft();
+          renderQuiz();
+        }
       }
     });
 
@@ -4398,6 +4858,7 @@
       const curY = Math.max(0, window.scrollY || 0);
       const topBtn = $('btnScrollTop');
       if (topBtn) {
+        topBtn.style.bottom = state.view === 'detail' ? '6.5rem' : '';
         const showTop = curY > 360;
         topBtn.classList.toggle('opacity-0', !showTop);
         topBtn.classList.toggle('pointer-events-none', !showTop);
