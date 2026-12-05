@@ -125,7 +125,7 @@
     html.dark .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.3) !important; }
     html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.4) !important; }
     html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7 !important; }
-    html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.18) !important; }
+    html.dark .bg-rose-50, html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.18) !important; }
     html.dark .hover\:bg-rose-100:hover { background-color: rgba(244, 63, 94, 0.3) !important; }
     html.dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.4) !important; }
     html.dark .text-rose-900, html.dark .text-rose-700, html.dark .text-rose-600 { color: #fda4af !important; }
@@ -362,6 +362,21 @@
           <div id="detailTotalBadge" class="text-xs font-semibold px-3 py-1 rounded-xl bg-slate-100 text-slate-600"></div>
         </div>
       </div>
+      <div id="detailVideoBox" class="hidden card-box p-3.5 sm:p-4 bg-rose-50/70 border-rose-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-rose-900">🎬 Video bài giảng / hướng dẫn đính kèm</div>
+            <div class="text-[11px] sm:text-xs text-slate-600">Xem trực tiếp video bài giảng ngay tại đây hoặc mở rộng toàn màn hình.</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button id="btnToggleDetailVideo" type="button" data-action="toggle-detail-video" class="btn-fx px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">▶ Xem tại đây</button>
+            <button type="button" data-action="open-active-video" class="btn-fx px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">⛶ Mở lớn</button>
+          </div>
+        </div>
+        <div id="detailVideoPlayerWrap" class="hidden rounded-xl overflow-hidden bg-slate-950 border border-slate-700/60 aspect-video w-full">
+          <iframe id="detailVideoFrame" src="about:blank" title="Video bài giảng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0"></iframe>
+        </div>
+      </div>
       <div id="detailQuickStartBar" class="card-box p-3.5 sm:p-4 bg-indigo-50/70 border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="min-w-0">
           <div class="text-xs sm:text-sm font-bold text-indigo-900">Muốn vào làm luôn không cần tùy chỉnh?</div>
@@ -473,9 +488,12 @@
             </div>
           </div>
           <div class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0">
-            <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0" title="Tăng / giảm cỡ chữ câu hỏi">
-              <button id="btnFontDec" type="button" data-action="font-dec" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-35">A-</button>
-              <button id="btnFontInc" type="button" data-action="font-inc" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 border-l border-slate-200 disabled:opacity-35">A+</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnQuizVideo" type="button" data-action="open-active-video" title="Mở video bài giảng của đề này" class="hidden btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">🎬 Video</button>
+              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0" title="Tăng / giảm cỡ chữ câu hỏi">
+                <button id="btnFontDec" type="button" data-action="font-dec" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-35">A-</button>
+                <button id="btnFontInc" type="button" data-action="font-inc" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 border-l border-slate-200 disabled:opacity-35">A+</button>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 ml-auto sm:ml-0">
               <span id="quizScoreBadge" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs sm:text-sm border border-emerald-200 whitespace-nowrap"></span>
@@ -601,12 +619,17 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheet của bài tập này</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="inpSheetUrl" type="url" required placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpSheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <button id="btnCheckSheet" type="button" data-action="check-sheet-url" class="btn-fx shrink-0 px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Kiểm tra Sheet</button>
             </div>
             <div id="checkSheetResult" class="hidden mt-2 text-xs rounded-lg px-3 py-2 border"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
+            <input id="inpVideoUrl" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ link <strong>YouTube</strong> (nên để chế độ <em>Không công khai</em>) hoặc <strong>Google Drive</strong> (<em>Bất kỳ ai có đường liên kết</em>). Có thể đăng riêng Video, gắn kèm bài tập, hoặc để trống cả hai link để tạo bài chờ.</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Note hiển thị dưới bài tập - tùy chọn)</label>
@@ -851,6 +874,27 @@
     </div>
   </dialog>
 
+  <!-- MODAL PHÁT VIDEO BÀI GIẢNG -->
+  <dialog id="videoPlayerModal" class="rounded-2xl p-0 backdrop:bg-slate-950/80 max-w-4xl w-[95%] shadow-2xl border border-slate-700/60 bg-slate-900 text-white">
+    <div class="flex flex-col max-h-[92dvh]">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-700/70 shrink-0">
+        <div class="min-w-0">
+          <div id="videoPlayerTitle" class="text-xs sm:text-sm font-bold text-slate-100 truncate">🎬 Video bài giảng</div>
+          <div id="videoPlayerSub" class="text-[11px] text-slate-300 truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-action="close-video-player" class="px-2 py-1 text-slate-300 hover:text-white text-lg font-bold">✕</button>
+        </div>
+      </div>
+      <div class="p-3 sm:p-4 bg-slate-950/90 space-y-2.5 overflow-y-auto">
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800">
+          <iframe id="videoPlayerFrame" src="about:blank" title="Trình phát video bài giảng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0"></iframe>
+        </div>
+        <div id="videoPlayerNote" class="hidden px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-100 whitespace-pre-line break-words"></div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- NÚT NỔI: BẢNG SỐ CÂU (MOBILE) & CUỘN LÊN ĐẦU TRANG -->
   <div id="offlineIndicator" class="hidden fixed bottom-[4.5rem] lg:bottom-5 left-4 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-2 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
     <span class="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
@@ -883,6 +927,119 @@
       if (!s) return '';
       return /^(https?:\/\/|data:image\/)/i.test(s) ? s : '';
     };
+    function normalizeHttpUrl(rawUrl) {
+      let s = String(rawUrl ?? '').trim();
+      if (!s) return '';
+      if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
+        if (/^(?:www\.)?[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?:\/|\?|#|$)/.test(s)) {
+          s = 'https://' + s;
+        }
+      }
+      try {
+        const parsed = new URL(s);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
+    const DRIVE_ID_RE = /^[a-zA-Z0-9_-]{10,80}$/;
+    function extractDriveFileId(rawUrl) {
+      const s = normalizeHttpUrl(rawUrl);
+      if (!s) return '';
+      let parsed;
+      try { parsed = new URL(s); } catch { return ''; }
+      const host = parsed.hostname.toLowerCase();
+      if (host !== 'drive.google.com' && host !== 'docs.google.com') return '';
+      if (host === 'docs.google.com' && parsed.pathname.includes('/spreadsheets/')) return '';
+      const mPath = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (mPath && DRIVE_ID_RE.test(mPath[1])) return mPath[1];
+      const qId = parsed.searchParams.get('id') || '';
+      if (qId && DRIVE_ID_RE.test(qId)) return qId;
+      return '';
+    }
+    const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+    function parseYouTubeStartSec(rawT) {
+      const s = String(rawT ?? '').trim();
+      if (!s) return 0;
+      if (/^\d+$/.test(s)) return Number(s);
+      let total = 0;
+      const m = s.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i);
+      if (!m || !m[0]) return 0;
+      if (m[1]) total += Number(m[1]) * 3600;
+      if (m[2]) total += Number(m[2]) * 60;
+      if (m[3]) total += Number(m[3]);
+      return total;
+    }
+    function extractYouTubeInfo(rawUrl) {
+      const s = normalizeHttpUrl(rawUrl);
+      if (!s) return null;
+      let parsed;
+      try { parsed = new URL(s); } catch { return null; }
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      let id = '';
+      if (host === 'youtu.be') {
+        id = parsed.pathname.split('/').filter(Boolean)[0] || '';
+      } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+        if (parsed.pathname === '/watch') {
+          id = parsed.searchParams.get('v') || '';
+        } else {
+          const m = parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/);
+          if (m) id = m[1];
+        }
+      }
+      if (!YT_ID_RE.test(id)) return null;
+      const startSec = parseYouTubeStartSec(parsed.searchParams.get('t') || parsed.searchParams.get('start'));
+      const embedParams = new URLSearchParams({ rel: '0', modestbranding: '1' });
+      if (startSec > 0) embedParams.set('start', String(startSec));
+      return {
+        provider: 'youtube',
+        fileId: id,
+        embedUrl: `https://www.youtube.com/embed/${id}?${embedParams.toString()}`,
+        openUrl: startSec > 0 ? `https://youtu.be/${id}?t=${startSec}` : `https://youtu.be/${id}`
+      };
+    }
+    function getVideoInfo(rawUrl) {
+      const yt = extractYouTubeInfo(rawUrl);
+      if (yt) return yt;
+      const id = extractDriveFileId(rawUrl);
+      if (!id) return null;
+      return {
+        provider: 'drive',
+        fileId: id,
+        embedUrl: `https://drive.google.com/file/d/${id}/preview`,
+        openUrl: `https://drive.google.com/file/d/${id}/view`
+      };
+    }
+    const DECK_VIDEO_TAG_RE = /\[\[VIDEO:([^\]]+)\]\]/i;
+    function parseDeckNoteAndVideo(rawNote) {
+      const s = String(rawNote ?? '');
+      const m = s.match(DECK_VIDEO_TAG_RE);
+      const videoUrl = m ? m[1].trim() : '';
+      const noteText = s.replace(/\s*\[\[VIDEO:[^\]]+\]\]\s*/gi, '\n').trim();
+      const videoInfo = getVideoInfo(videoUrl);
+      return { noteText, videoUrl: videoInfo ? videoInfo.openUrl : videoUrl, videoInfo };
+    }
+    function composeDeckNoteAndVideo(noteText, videoUrl) {
+      const cleanNote = String(noteText ?? '').replace(/\s*\[\[VIDEO:[^\]]+\]\]\s*/gi, '\n').trim();
+      const info = getVideoInfo(videoUrl);
+      if (!info) return cleanNote;
+      const tag = `[[VIDEO:${info.openUrl}]]`;
+      return cleanNote ? `${cleanNote}\n${tag}` : tag;
+    }
+    function getQuestionVideoInfo(q) {
+      if (!q) return null;
+      const fromCol = getVideoInfo(q.video);
+      if (fromCol) return fromCol;
+      const rawImg = String(q.img ?? '').trim();
+      if (!rawImg) return null;
+      if (/^video:/i.test(rawImg)) return getVideoInfo(rawImg.replace(/^video:/i, '').trim());
+      const yt = extractYouTubeInfo(rawImg);
+      if (yt) return yt;
+      if (/drive\.google\.com\/file\/d\/[a-zA-Z0-9_-]+(?:\/(?:view|preview))?/i.test(rawImg)) {
+        return getVideoInfo(rawImg);
+      }
+      return null;
+    }
     const SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-','₍':'(','₎':')','ₙ':'n','ₘ':'m' };
     const SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
     const chemHtml = s => esc(s)
@@ -1458,6 +1615,7 @@
         const ansRaw = getVal(row, 'dap_an', 7);
         const explain = getVal(row, 'loi_giai', 8);
         const img = getVal(row, 'anh', 9);
+        const video = getVal(row, 'video', 10);
         const id = 'q_' + (out.length + 1);
 
         if (rawType.includes('đúng') || rawType.includes('dung') || rawType === 'tf') {
@@ -1471,16 +1629,16 @@
             { key: 'c', text: c, answer: ansParts[2] || 'S' },
             { key: 'd', text: d, answer: ansParts[3] || 'S' }
           ].filter(it => it.text);
-          out.push({ id, part, type: 'TF', text, items, explain, img });
+          out.push({ id, part, type: 'TF', text, items, explain, img, video });
         } else if (rawType.includes('ngắn') || rawType.includes('ngan') || rawType === 'short') {
-          out.push({ id, part, type: 'SHORT', text, answer: ansRaw, explain, img });
+          out.push({ id, part, type: 'SHORT', text, answer: ansRaw, explain, img, video });
         } else {
           const options = {};
           if (a) options.A = a;
           if (b) options.B = b;
           if (c) options.C = c;
           if (d) options.D = d;
-          out.push({ id, part, type: 'MCQ', text, options, answer: ansRaw.toUpperCase(), explain, img });
+          out.push({ id, part, type: 'MCQ', text, options, answer: ansRaw.toUpperCase(), explain, img, video });
         }
       });
       const mcqCount = out.filter(q => q.type === 'MCQ').length;
@@ -1560,9 +1718,16 @@
               }
               return { ...q, type: normType };
             });
-          } else if (data?.error) showToast(data.error);
+          } else if (data?.error) {
+            if (/thiếu link google sheet/i.test(String(data.error))) {
+              deck._missingSheet = true;
+            } else {
+              showToast(data.error);
+            }
+          }
         }
         if (isQuestionListValid(loaded)) {
+          deck._missingSheet = false;
           deck.questions = loaded;
           await idbSetQuestionCache(cacheUrl, loaded);
         } else if (Array.isArray(loaded) && loaded.length) {
@@ -2007,6 +2172,41 @@
       }
     }
 
+    function openVideoPlayer({ title = 'Video bài giảng', subtitle = '', noteText = '', videoInfo }) {
+      const dlg = $('videoPlayerModal');
+      const frame = $('videoPlayerFrame');
+      if (!dlg || !frame || !videoInfo) return;
+      resetDetailVideoPlayer();
+      if ($('videoPlayerTitle')) $('videoPlayerTitle').textContent = `🎬 ${title}`;
+      if ($('videoPlayerSub')) $('videoPlayerSub').textContent = subtitle || '';
+      const noteEl = $('videoPlayerNote');
+      if (noteEl) {
+        if (noteText) {
+          noteEl.innerHTML = `📝 ${chemHtml(noteText)}`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.innerHTML = '';
+          noteEl.classList.add('hidden');
+        }
+      }
+      frame.src = videoInfo.embedUrl;
+      dlg.showModal();
+    }
+    function closeVideoPlayer() {
+      const dlg = $('videoPlayerModal');
+      const frame = $('videoPlayerFrame');
+      if (frame) frame.src = 'about:blank';
+      if (dlg && dlg.open) dlg.close();
+    }
+    function resetDetailVideoPlayer() {
+      const wrap = $('detailVideoPlayerWrap');
+      const frame = $('detailVideoFrame');
+      const btn = $('btnToggleDetailVideo');
+      if (wrap) wrap.classList.add('hidden');
+      if (frame && frame.src !== 'about:blank') frame.src = 'about:blank';
+      if (btn) btn.textContent = '▶ Xem tại đây';
+    }
+
     function renderLobby() {
       const allGroups = ['Tất cả', ...state.groups];
       if (!allGroups.includes(state.activeGroup)) state.activeGroup = 'Tất cả';
@@ -2092,25 +2292,37 @@
         const types = getDeckTypes(d);
         const parts = getDeckParts(d);
         const qCount = d.questions?.length || 0;
+        const { noteText, videoInfo } = parseDeckNoteAndVideo(d.note);
+        const hasSheet = Boolean(d.sheetUrl || d.locked);
+        const isVideoOnly = !hasSheet && Boolean(videoInfo);
+        const isEmptyDeck = !hasSheet && !videoInfo;
         return `<article class="card-box p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-indigo-300 transition-colors min-w-0">
           <div class="space-y-2 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700">${esc(d.subject)}</span>
               ${d.group ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">${esc(d.group)}</span>` : ''}
               ${d.subGroup ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">📁 ${esc(d.subGroup)}</span>` : ''}
+              ${videoInfo ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🎬 Video</span>` : ''}
             </div>
             <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${esc(d.title)}</h3>
             <div class="flex flex-wrap gap-1.5">
-              ${types.length ? types.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${esc(TYPE_LABELS[t] || t)}</span>`).join('') : '<span class="text-xs text-indigo-600">Tự động tải Sheet khi mở</span>'}
+              ${isVideoOnly
+                ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-medium">${videoInfo.provider === 'youtube' ? '🎬 Video bài giảng YouTube' : '🎬 Video bài giảng Google Drive'}</span>`
+                : (isEmptyDeck
+                  ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">Chưa có đề bài tập hoặc video</span>'
+                  : (types.length ? types.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${esc(TYPE_LABELS[t] || t)}</span>`).join('') : '<span class="text-xs text-indigo-600">Tự động tải Sheet khi mở</span>'))}
             </div>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-slate-500">${qCount ? `${parts.length} phần • ${qCount} câu` : 'Kết nối Sheet bài tập'}</span>
-            <button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">
-              Chi tiết →
-            </button>
+            <span class="text-xs font-medium text-slate-500">${isVideoOnly ? 'Chiếu trực tiếp trên web' : (isEmptyDeck ? 'Đang cập nhật nội dung' : (qCount ? `${parts.length} phần • ${qCount} câu` : 'Kết nối Sheet bài tập'))}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${videoInfo && !isVideoOnly ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" title="Xem video bài giảng" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">▶ Video</button>` : ''}
+              ${isVideoOnly
+                ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">▶ Xem video</button>`
+                : `<button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">Chi tiết →</button>`}
+            </div>
           </div>
-          ${d.note ? `<div class="px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 whitespace-pre-line break-words">📝 ${chemHtml(d.note)}</div>` : ''}
+          ${noteText ? `<div class="px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 whitespace-pre-line break-words">📝 ${chemHtml(noteText)}</div>` : ''}
         </article>`;
       }).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
     }
@@ -2123,6 +2335,21 @@
       $('detailSubject').textContent = deck.subject;
       $('detailTitle').textContent = deck.title;
       $('detailTotalBadge').textContent = `${qs.length} câu hỏi`;
+      const { videoInfo: deckVideo } = parseDeckNoteAndVideo(deck.note);
+      const vidBox = $('detailVideoBox');
+      if (vidBox) {
+        if (deckVideo) {
+          vidBox.classList.remove('hidden');
+          if (vidBox.dataset.deckId !== deck.id) {
+            vidBox.dataset.deckId = deck.id;
+            resetDetailVideoPlayer();
+          }
+        } else {
+          vidBox.classList.add('hidden');
+          vidBox.dataset.deckId = '';
+          resetDetailVideoPlayer();
+        }
+      }
       const draft = loadDraft(deck.id);
       const chunkSess = loadChunkSession(deck.id);
       const draftBanner = $('detailDraftBanner');
@@ -2353,6 +2580,8 @@
       const list = state.quizQuestions;
       if (!deck) return;
       $('quizTitle').textContent = deck.title;
+      const { videoInfo: activeQuizVideo } = parseDeckNoteAndVideo(deck.note);
+      $('btnQuizVideo')?.classList.toggle('hidden', !activeQuizVideo);
       const totalChunks = (state.chunkSize > 0 && state.chunkPool.length > state.chunkSize) ? Math.ceil(state.chunkPool.length / state.chunkSize) : 1;
       const chunkPrefix = totalChunks > 1 ? `Cụm ${state.chunkIndex + 1}/${totalChunks} • ` : '';
       const instantTag = state.instantFeedback ? ' • Chấm ngay' : '';
@@ -2531,10 +2760,14 @@
           </div>`;
         }
 
-        const validImg = safeImageUrl(q.img);
+        const qVideo = getQuestionVideoInfo(q);
+        const validImg = (qVideo && !getVideoInfo(q.video)) ? '' : safeImageUrl(q.img);
         const imgCaption = `Câu ${qNum} — ${cleanPartName(q.part)}`;
         const imgHtml = validImg
           ? `<div class="mt-3"><button type="button" data-action="zoom-image" data-src="${esc(validImg)}" data-caption="${esc(imgCaption)}" title="Bấm để phóng to hình" class="group relative inline-block max-w-full text-left rounded-xl overflow-hidden border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-zoom-in"><img src="${esc(validImg)}" alt="Hình minh họa câu ${qNum}" loading="lazy" decoding="async" onerror="this.closest('div').style.display='none'" class="w-full sm:w-auto max-w-full max-h-72 sm:max-h-96 object-contain bg-white transition-transform duration-200 group-hover:scale-[1.01]"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">🔍 Phóng to</span></button></div>`
+          : '';
+        const qVideoHtml = qVideo
+          ? `<div class="mt-3"><button type="button" data-action="open-question-video" data-vid="${esc(qVideo.openUrl)}" data-caption="${esc(imgCaption)}" class="btn-fx inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">🎬 Xem video câu ${qNum}</button></div>`
           : '';
 
         const explainHtml = revealed && q.explain
@@ -2593,6 +2826,7 @@
           </div>
           <div class="space-y-2.5 quiz-q-text text-slate-800 break-words">${renderParagraphs(q.text)}</div>
           ${imgHtml}
+          ${qVideoHtml}
           ${bodyHtml}
           ${explainHtml}
         </article>`;
@@ -2752,6 +2986,7 @@
         const prevIdx = pos > 0 ? items[pos - 1].idx : '';
         const nextIdx = pos < items.length - 1 ? items[pos + 1].idx : '';
         const isEditing = state.editingDeckId === d.id;
+        const { noteText: cleanNote, videoUrl: deckVidUrl, videoInfo: deckVidInfo } = parseDeckNoteAndVideo(d.note);
         return `<div draggable="${isEditing ? 'false' : 'true'}" data-drag-type="deck" data-drag-idx="${idx}" class="rounded-xl border ${isEditing ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white cursor-grab active:cursor-grabbing'} p-3 space-y-3 ${d.hidden ? 'opacity-75' : ''}">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
@@ -2761,6 +2996,8 @@
                 <span class="text-xs font-semibold text-indigo-600">${esc(d.subject)}</span>
                 ${d.group ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">${esc(d.group)}</span>` : ''}
                 ${d.subGroup ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-medium">📁 ${esc(d.subGroup)}</span>` : ''}
+                ${deckVidInfo ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-semibold">🎬 Video</span>` : ''}
+                ${!d.sheetUrl && !deckVidInfo ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px] font-medium">Chưa gắn link</span>` : ''}
                 ${d.hidden ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold">Đang ẩn</span>` : ''}
               </div>
               <div class="text-sm font-bold text-slate-800 break-words mt-0.5">${esc(d.title)}</div>
@@ -2798,12 +3035,16 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Link Google Sheet bài tập</label>
-              <input id="editUrl-${esc(d.id)}" type="url" value="${esc(d.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
+              <input id="editUrl-${esc(d.id)}" type="text" inputmode="url" value="${esc(d.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
+              <input id="editVideo-${esc(d.id)}" type="text" inputmode="url" value="${esc(deckVidUrl || '')}" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú (Note dưới bài tập)</label>
-              <textarea id="editNote-${esc(d.id)}" rows="2" placeholder="Nhập ghi chú cho bài tập này..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">${esc(d.note || '')}</textarea>
+              <textarea id="editNote-${esc(d.id)}" rows="2" placeholder="Nhập ghi chú cho bài tập này..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">${esc(cleanNote || '')}</textarea>
             </div>
             <div class="flex justify-end gap-2">
               <button data-action="cancel-edit-deck" class="btn-fx px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Đóng</button>
@@ -2832,6 +3073,7 @@
     }
 
     function switchView(view) {
+      if (view !== 'detail') resetDetailVideoPlayer();
       state.view = view;
       $('appHeader')?.classList.toggle('hidden', view === 'quiz');
       $('appFooter')?.classList.toggle('hidden', view === 'quiz');
@@ -3013,23 +3255,37 @@
         const title = $(`editTitle-${id}`)?.value.trim();
         const grp = $(`editGroup-${id}`)?.value || '';
         const subGrp = $(`editSubGroup-${id}`)?.value.trim() || '';
-        const url = $(`editUrl-${id}`)?.value.trim();
-        const note = $(`editNote-${id}`)?.value.trim() || '';
-        if (!sub || !title || !url) {
-          showToast('Vui lòng nhập đủ Môn, Tên bài và Link Sheet');
+        let url = $(`editUrl-${id}`)?.value.trim() || '';
+        let videoUrl = $(`editVideo-${id}`)?.value.trim() || '';
+        const noteText = $(`editNote-${id}`)?.value.trim() || '';
+        if (url && !videoUrl && getVideoInfo(url)) {
+          videoUrl = url;
+          url = '';
+        }
+        if (url) url = normalizeHttpUrl(url) || url;
+        if (!sub || !title) {
+          showToast('Vui lòng nhập đầy đủ Môn học và Tên bài');
+          return;
+        }
+        if (videoUrl && !getVideoInfo(videoUrl)) {
+          showToast('Link Video chưa đúng định dạng (hỗ trợ YouTube hoặc Google Drive)');
           return;
         }
         deck.subject = sub;
         deck.title = title;
         deck.group = grp;
         deck.subGroup = subGrp;
+        if (deck.sheetUrl !== url) {
+          deck.questions = [];
+          deck._missingSheet = false;
+        }
         deck.sheetUrl = url;
-        deck.note = note;
+        deck.note = composeDeckNoteAndVideo(noteText, videoUrl);
         state.editingDeckId = null;
         if (!await syncDecksToAdminSheet()) return;
         renderAdminModal();
         renderLobby();
-        showToast('Đã lưu thay đổi bài tập');
+        showToast('Đã lưu thay đổi');
       } else if (act === 'move-deck') {
         const idx = Number(btn.dataset.idx);
         const target = btn.dataset.target !== '' ? Number(btn.dataset.target) : -1;
@@ -3098,7 +3354,25 @@
       } else if (act === 'open-detail') {
         const deck = state.decks.find(d => d.id === btn.dataset.id);
         if (!deck) return;
+        const { noteText, videoInfo } = parseDeckNoteAndVideo(deck.note);
+        const hasSheet = Boolean(deck.sheetUrl || (deck.locked && !deck._missingSheet));
+        if (!hasSheet) {
+          if (videoInfo) {
+            openVideoPlayer({ title: deck.title, subtitle: deck.subject, noteText, videoInfo });
+          } else {
+            showToast('Bài này hiện chưa có link bài tập hay video nào, vui lòng quay lại sau!');
+          }
+          return;
+        }
         await loadDeckQuestions(deck);
+        if (deck._missingSheet) {
+          if (videoInfo) {
+            openVideoPlayer({ title: deck.title, subtitle: deck.subject, noteText, videoInfo });
+          } else {
+            showToast('Bài này hiện chưa có link bài tập hay video nào, vui lòng quay lại sau!');
+          }
+          return;
+        }
         state.activeDeck = deck;
         state.selectedTypes = [];
         state.selectedParts = [];
@@ -3457,9 +3731,16 @@
         renderLobby();
         showToast(deck.hidden ? `Đã ẩn "${deck.title}" khỏi Sảnh` : `Đã hiện "${deck.title}" lên Sảnh`);
       } else if (act === 'check-sheet-url') {
-        const url = $('inpSheetUrl').value.trim();
+        const rawUrl = $('inpSheetUrl').value.trim();
+        const url = normalizeHttpUrl(rawUrl) || rawUrl;
         const resBox = $('checkSheetResult');
         if (!url) { showToast('Vui lòng nhập link Google Sheet trước'); return; }
+        if (getVideoInfo(url)) {
+          resBox.className = 'mt-2 text-xs rounded-lg px-3 py-2 border bg-indigo-50 border-indigo-200 text-indigo-700';
+          resBox.textContent = '🎬 Đây là link Video (YouTube / Google Drive) — bạn có thể dán vào ô Link Video bên dưới hoặc bấm Xuất bài để hệ thống tự nhận diện.';
+          resBox.classList.remove('hidden');
+          return;
+        }
         btn.disabled = true;
         btn.textContent = 'Đang kiểm tra...';
         resBox.className = 'mt-2 text-xs rounded-lg px-3 py-2 border bg-slate-50 border-slate-200 text-slate-600';
@@ -3634,6 +3915,45 @@
         toggleImageZoomScale();
       } else if (act === 'close-image-zoom') {
         $('imageZoomModal')?.close();
+      } else if (act === 'open-video-deck') {
+        const deck = state.decks.find(d => d.id === btn.dataset.id);
+        if (!deck) return;
+        const { noteText, videoInfo } = parseDeckNoteAndVideo(deck.note);
+        if (!videoInfo) { showToast('Không tìm thấy link Video hợp lệ'); return; }
+        openVideoPlayer({ title: deck.title, subtitle: deck.subject, noteText, videoInfo });
+      } else if (act === 'open-active-video') {
+        const deck = state.activeDeck;
+        if (!deck) return;
+        const { noteText, videoInfo } = parseDeckNoteAndVideo(deck.note);
+        if (!videoInfo) return;
+        openVideoPlayer({ title: deck.title, subtitle: deck.subject, noteText, videoInfo });
+      } else if (act === 'toggle-detail-video') {
+        const deck = state.activeDeck;
+        if (!deck) return;
+        const { videoInfo } = parseDeckNoteAndVideo(deck.note);
+        if (!videoInfo) return;
+        const wrap = $('detailVideoPlayerWrap');
+        const frame = $('detailVideoFrame');
+        const toggleBtn = $('btnToggleDetailVideo');
+        if (!wrap || !frame) return;
+        const isHidden = wrap.classList.contains('hidden');
+        if (isHidden) {
+          frame.src = videoInfo.embedUrl;
+          wrap.classList.remove('hidden');
+          if (toggleBtn) toggleBtn.textContent = '✕ Thu gọn video';
+        } else {
+          resetDetailVideoPlayer();
+        }
+      } else if (act === 'open-question-video') {
+        const videoInfo = getVideoInfo(btn.dataset.vid);
+        if (!videoInfo) { showToast('Link Video chưa hợp lệ'); return; }
+        openVideoPlayer({
+          title: btn.dataset.caption || 'Video minh họa câu hỏi',
+          subtitle: state.activeDeck ? `${state.activeDeck.subject} • ${state.activeDeck.title}` : '',
+          videoInfo
+        });
+      } else if (act === 'close-video-player') {
+        closeVideoPlayer();
       }
     });
 
@@ -3781,9 +4101,19 @@
       const title = $('inpTitle').value.trim();
       const group = $('inpGroup').value || '';
       const subGroup = $('inpSubGroup').value.trim();
-      const sheetUrl = $('inpSheetUrl').value.trim();
-      const note = $('inpNote').value.trim();
-      if (!subject || !title || !sheetUrl) return;
+      let sheetUrl = $('inpSheetUrl').value.trim();
+      let videoUrl = $('inpVideoUrl')?.value.trim() || '';
+      const noteText = $('inpNote').value.trim();
+      if (!videoUrl && sheetUrl && getVideoInfo(sheetUrl)) {
+        videoUrl = sheetUrl;
+        sheetUrl = '';
+      }
+      if (sheetUrl) sheetUrl = normalizeHttpUrl(sheetUrl) || sheetUrl;
+      if (!subject || !title) return;
+      if (videoUrl && !getVideoInfo(videoUrl)) {
+        showToast('Link Video chưa đúng định dạng (hỗ trợ YouTube hoặc Google Drive)');
+        return;
+      }
       const btn = $('btnCreateDeck');
       btn.disabled = true;
       state.decks.push({
@@ -3793,7 +4123,7 @@
         group,
         subGroup,
         sheetUrl,
-        note,
+        note: composeDeckNoteAndVideo(noteText, videoUrl),
         questions: []
       });
       const ok = await syncDecksToAdminSheet();
@@ -4149,6 +4479,13 @@
     });
     $('imageZoomModal')?.addEventListener('click', e => {
       if (e.target === $('imageZoomModal')) $('imageZoomModal').close();
+    });
+    $('videoPlayerModal')?.addEventListener('click', e => {
+      if (e.target === $('videoPlayerModal')) closeVideoPlayer();
+    });
+    $('videoPlayerModal')?.addEventListener('close', () => {
+      const frame = $('videoPlayerFrame');
+      if (frame && frame.src !== 'about:blank') frame.src = 'about:blank';
     });
 
     // Inline PNG Icon for browser home-screen shortcuts (link shortcut only, no standalone app install)
