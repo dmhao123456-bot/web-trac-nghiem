@@ -571,67 +571,89 @@
         <button type="button" data-action="close-login" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">✕</button>
       </div>
       <p class="text-xs text-slate-500">Chỉ Admin mới có quyền tạo nhóm thẻ, tạo bài, gắn link Google Sheet bài tập và quản lý hệ thống.</p>
-      <input id="inpAdminPass" type="password" required placeholder="Nhập mật khẩu Admin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <div class="space-y-1.5">
+        <div class="relative">
+          <input id="inpAdminPass" type="password" required placeholder="Nhập mật khẩu Admin..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button type="button" data-action="toggle-password" data-target="inpAdminPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="adminLoginAttemptInfo" class="text-slate-500 font-medium">Còn lại 5/5 lần nhập</span>
+        </div>
+        <p id="adminLoginErr" class="hidden text-xs text-rose-600 font-medium"></p>
+      </div>
       <div class="flex justify-end gap-2">
         <button type="button" data-action="close-login" class="btn-fx px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Hủy</button>
-        <button type="submit" class="btn-fx px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold">Đăng nhập</button>
+        <button id="btnAdminLoginSubmit" type="submit" class="btn-fx px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-semibold">Đăng nhập</button>
       </div>
     </form>
   </dialog>
 
   <!-- MODAL QUẢN TRỊ ADMIN (2 PHẦN CHUYỂN QUA LẠI) -->
-  <dialog id="manageModal" class="rounded-2xl p-0 backdrop:bg-slate-900/40 max-w-2xl w-[94%] shadow-xl border border-slate-200">
-    <div class="p-4 sm:p-5 space-y-4 max-h-[90dvh] overflow-y-auto overscroll-contain">
-      <div class="flex items-start sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="font-bold text-slate-900 text-base">Bảng quản trị Admin</h3>
-          <p class="text-xs text-slate-500">Quản lý nhóm thẻ, bài tập, link Google Sheets và bảo mật</p>
+  <dialog id="manageModal" class="rounded-2xl p-0 backdrop:bg-slate-900/45 max-w-5xl w-[96%] sm:w-[94%] shadow-2xl border border-slate-200">
+    <div class="flex flex-col max-h-[92dvh]">
+      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 space-y-3.5 shrink-0">
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-lg sm:text-xl">Bảng quản trị Admin</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quản lý nhóm thẻ, hộp con, bài tập, video, tài liệu và bảo mật</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-action="admin-logout" class="btn-fx px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold">Đăng xuất</button>
+            <button data-action="close-manage" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-1.5">✕</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button data-action="admin-logout" class="btn-fx px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Đăng xuất</button>
-          <button data-action="close-manage" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">✕</button>
+
+        <!-- THANH CHUYỂN 2 PHẦN -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <button id="tabBtnCreate" data-action="switch-admin-tab" data-tab="create" class="btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
+            Tạo bài & Nhóm
+          </button>
+          <button id="tabBtnList" data-action="switch-admin-tab" data-tab="list" class="btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
+            Tổng bài tập (<span id="adminListCount">0</span>)
+          </button>
         </div>
       </div>
 
-      <!-- THANH CHUYỂN 2 PHẦN -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
-        <button id="tabBtnCreate" data-action="switch-admin-tab" data-tab="create" class="btn-fx py-2 rounded-lg text-xs sm:text-sm font-semibold">
-          Tạo bài & Nhóm
-        </button>
-        <button id="tabBtnList" data-action="switch-admin-tab" data-tab="list" class="btn-fx py-2 rounded-lg text-xs sm:text-sm font-semibold">
-          Tổng bài tập (<span id="adminListCount">0</span>)
-        </button>
-      </div>
+      <div class="p-4 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
 
       <!-- PHẦN 1: TẠO NHÓM THẺ, TẠO BÀI TẬP & ĐỔI MẬT KHẨU -->
-      <div id="adminPanelCreate" class="space-y-4">
-        <div class="space-y-2.5 bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Quản lý nhóm thẻ</div>
-          <form id="createGroupForm" class="flex flex-col sm:flex-row gap-2">
-            <input id="inpGroupName" type="text" required placeholder="Tên nhóm thẻ mới..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <input id="inpGroupPass" type="text" placeholder="Mật khẩu thẻ (nếu khóa)..." class="sm:w-48 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <button id="btnCreateGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">
-              + Tạo nhóm
-            </button>
-          </form>
-          <div id="adminGroupChips" class="flex flex-wrap gap-1.5"></div>
+      <div id="adminPanelCreate" class="space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Quản lý nhóm thẻ</div>
+            <form id="createGroupForm" class="flex flex-col sm:flex-row gap-2">
+              <input id="inpGroupName" type="text" required placeholder="Tên nhóm thẻ mới..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <div class="relative sm:w-44 shrink-0">
+                <input id="inpGroupPass" type="password" placeholder="Mật khẩu (nếu khóa)..." class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="button" data-action="toggle-password" data-target="inpGroupPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                  <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <button id="btnCreateGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">
+                + Tạo nhóm
+              </button>
+            </form>
+            <div id="adminGroupChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-3 bg-amber-50/50 p-4 sm:p-5 rounded-xl border border-amber-200/80">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Quản lý Hộp con (Mục con trong thẻ)</div>
+            <form id="createSubGroupForm" class="flex flex-col sm:flex-row gap-2">
+              <select id="inpParentGroupForSub" class="sm:w-40 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <input id="inpNewSubGroup" type="text" required placeholder="Tên hộp con mới (VD: Chương 1)..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button id="btnCreateSubGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold">
+                + Tạo hộp con
+              </button>
+            </form>
+            <div id="adminSubGroupChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
         </div>
 
-        <div class="space-y-2.5 bg-amber-50/50 p-3.5 sm:p-4 rounded-xl border border-amber-200/80">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Quản lý Hộp con (Mục con trong thẻ)</div>
-          <form id="createSubGroupForm" class="flex flex-col sm:flex-row gap-2">
-            <select id="inpParentGroupForSub" class="sm:w-44 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            <input id="inpNewSubGroup" type="text" required placeholder="Tên hộp con mới (VD: Chương 1)..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <button id="btnCreateSubGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold">
-              + Tạo hộp con
-            </button>
-          </form>
-          <div id="adminSubGroupChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <form id="createDeckForm" class="space-y-3 bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200">
+        <form id="createDeckForm" class="space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Tạo & Xuất bài tập mới</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Môn học (tự nhập)</label>
               <input id="inpSubject" type="text" required placeholder="Nhập tên môn học..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -640,10 +662,8 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tên bài tập / Chuyên đề</label>
               <input id="inpTitle" type="text" required placeholder="VD: Đề ôn tập chương 1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm thẻ (1 bài chỉ thuộc tối đa 1 nhóm)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm thẻ (tối đa 1 nhóm)</label>
               <select id="inpGroup" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             </div>
             <div>
@@ -655,49 +675,66 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="inpSheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <button id="btnCheckSheet" type="button" data-action="check-sheet-url" class="btn-fx shrink-0 px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Kiểm tra Sheet</button>
+              <button id="btnCheckSheet" type="button" data-action="check-sheet-url" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Kiểm tra Sheet</button>
             </div>
             <div id="checkSheetResult" class="hidden mt-2 text-xs rounded-lg px-3 py-2 border"></div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
-            <input id="inpVideoUrl" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ link <strong>YouTube</strong> (nên để chế độ <em>Không công khai</em>) hoặc <strong>Google Drive</strong> (<em>Bất kỳ ai có đường liên kết</em>).</p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Tài liệu đính kèm (tùy chọn)</label>
-            <input id="inpDocUrl" type="text" inputmode="url" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <p class="text-[11px] text-slate-500 mt-1">Có thể gắn riêng Tài liệu, gắn kèm Bài tập / Video, hoặc để trống tất cả link để tạo bài chờ.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
+              <input id="inpVideoUrl" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ link <strong>YouTube</strong> (<em>Không công khai</em>) hoặc <strong>Google Drive</strong> (<em>Bất kỳ ai có đường liên kết</em>).</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Tài liệu đính kèm (tùy chọn)</label>
+              <input id="inpDocUrl" type="text" inputmode="url" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <p class="text-[11px] text-slate-500 mt-1">Có thể gắn riêng Tài liệu, gắn kèm Bài tập / Video, hoặc để trống tất cả link để tạo bài chờ.</p>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Note hiển thị dưới bài tập - tùy chọn)</label>
             <textarea id="inpNote" rows="2" placeholder="VD: Ôn kỹ phần Trắc nghiệm, hạn nộp thứ 6..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
-          <button id="btnCreateDeck" type="submit" class="btn-fx w-full px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold">
+          <button id="btnCreateDeck" type="submit" class="btn-fx w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm">
             + Xuất bài lên Sảnh
           </button>
         </form>
 
-        <form id="changePassForm" class="space-y-3 bg-amber-50/70 p-3.5 sm:p-4 rounded-xl border border-amber-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Đổi mật khẩu Admin</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="inpOldPass" type="password" required placeholder="Mật khẩu hiện tại" class="px-3 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <input id="inpNewPass" type="password" required minlength="4" placeholder="Mật khẩu mới (>= 4 ký tự)" class="px-3 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <form id="changePassForm" class="space-y-3 bg-amber-50/70 p-4 sm:p-5 rounded-xl border border-amber-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Đổi mật khẩu Admin</div>
+            <span id="changePassAttemptInfo" class="text-xs text-amber-800/80 font-medium">Còn lại 5/5 lần nhập</span>
           </div>
-          <button id="btnChangePass" type="submit" class="btn-fx w-full sm:w-auto px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="relative">
+              <input id="inpOldPass" type="password" required placeholder="Mật khẩu hiện tại" class="w-full pl-3 pr-10 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button type="button" data-action="toggle-password" data-target="inpOldPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="relative">
+              <input id="inpNewPass" type="password" required minlength="4" placeholder="Mật khẩu mới (>= 4 ký tự)" class="w-full pl-3 pr-10 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button type="button" data-action="toggle-password" data-target="inpNewPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <p id="changePassErr" class="hidden text-xs text-rose-600 font-medium"></p>
+          <button id="btnChangePass" type="submit" class="btn-fx w-full sm:w-auto px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
             Cập nhật mật khẩu
           </button>
         </form>
       </div>
 
       <!-- PHẦN 2: TỔNG BÀI TẬP (CHI TIẾT, SỬA, ĐỔI LINK, ĐỔI NHÓM, SẮP XẾP, XÓA) -->
-      <div id="adminPanelList" class="hidden space-y-2.5">
+      <div id="adminPanelList" class="hidden space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-slate-500">Bấm <strong>Chi tiết</strong> để xem/sửa tên, môn, nhóm thẻ, link Sheet; <strong>kéo thả</strong> hoặc bấm <strong>↑ ↓</strong> để đổi vị trí.</span>
+          <span class="text-xs sm:text-sm text-slate-500">Bấm <strong>Chi tiết</strong> để xem/sửa tên, môn, nhóm thẻ, link Sheet, Video, Tài liệu; <strong>kéo thả</strong> hoặc bấm <strong>↑ ↓</strong> để đổi vị trí.</span>
         </div>
         <div id="adminManageFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
         <div id="adminManageSubFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pb-1"></div>
         <div id="manageDeckList" class="space-y-2.5"></div>
+      </div>
       </div>
     </div>
   </dialog>
@@ -758,13 +795,21 @@
         <button type="button" data-action="close-unlock-modal" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-lg">✕</button>
       </div>
       <p class="text-xs text-slate-500">Thẻ này được bảo vệ bằng mật khẩu. Sau khi mở, máy bạn sẽ tự động ghi nhớ trong ngày hôm nay.</p>
-      <div>
-        <input id="inpUnlockGroupPass" type="password" required placeholder="Nhập mật khẩu để mở..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-        <p id="unlockGroupErr" class="hidden text-xs text-rose-600 font-medium mt-1.5">Mật khẩu không đúng, vui lòng thử lại.</p>
+      <div class="space-y-1.5">
+        <div class="relative">
+          <input id="inpUnlockGroupPass" type="password" required placeholder="Nhập mật khẩu để mở..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button type="button" data-action="toggle-password" data-target="inpUnlockGroupPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="unlockGroupAttemptInfo" class="text-slate-500 font-medium">Còn lại 5/5 lần nhập</span>
+        </div>
+        <p id="unlockGroupErr" class="hidden text-xs text-rose-600 font-medium">Mật khẩu không đúng, vui lòng thử lại.</p>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" data-action="close-unlock-modal" class="btn-fx px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
-        <button type="submit" class="btn-fx px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Mở khóa</button>
+        <button id="btnUnlockGroupSubmit" type="submit" class="btn-fx px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-semibold">Mở khóa</button>
       </div>
     </form>
   </dialog>
@@ -777,7 +822,12 @@
         <button type="button" data-action="close-admin-group-pass" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-lg">✕</button>
       </div>
       <p class="text-xs text-slate-500">Nhập mật khẩu để khóa thẻ (ẩn bài khỏi mục Tất cả), hoặc để trống để mở khóa công khai.</p>
-      <input id="inpEditGroupPass" type="text" placeholder="Để trống nếu không dùng mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <div class="relative">
+        <input id="inpEditGroupPass" type="password" placeholder="Để trống nếu không dùng mật khẩu..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <button type="button" data-action="toggle-password" data-target="inpEditGroupPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
       <div class="flex justify-end gap-2">
         <button type="button" data-action="close-admin-group-pass" class="btn-fx px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
         <button type="submit" class="btn-fx px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Lưu mật khẩu</button>
@@ -1248,6 +1298,183 @@
       t.classList.remove('hidden');
       clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    const EYE_SHOW_SVG = '<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_HIDE_SVG = '<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+    function setPasswordFieldVisible(inputId, visible) {
+      const inp = $(inputId);
+      if (!inp) return;
+      const show = Boolean(visible);
+      inp.type = show ? 'text' : 'password';
+      const btn = document.querySelector(`[data-action="toggle-password"][data-target="${inputId}"]`);
+      if (btn) {
+        btn.innerHTML = show ? EYE_HIDE_SVG : EYE_SHOW_SVG;
+        const label = show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+      }
+    }
+    function resetPasswordToggle(...inputIds) {
+      inputIds.forEach(id => setPasswordFieldVisible(id, false));
+    }
+
+    const MAX_AUTH_ATTEMPTS = 5;
+    const AUTH_LOCK_MS = 15 * 60 * 1000;
+    const AUTH_LIMIT_STORAGE_KEY = 'quiz_auth_limit_v1';
+    let authLockTickTimer = null;
+
+    function readAuthLimitStore() {
+      try {
+        const raw = localStorage.getItem(AUTH_LIMIT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+    function writeAuthLimitStore(map) {
+      try { localStorage.setItem(AUTH_LIMIT_STORAGE_KEY, JSON.stringify(map || {})); } catch {}
+    }
+    function getAuthLimitState(scope) {
+      const store = readAuthLimitStore();
+      const rec = store[scope];
+      const now = Date.now();
+      if (!rec || typeof rec !== 'object') {
+        return { count: 0, remaining: MAX_AUTH_ATTEMPTS, locked: false, remainMs: 0 };
+      }
+      if (rec.lockUntil && rec.lockUntil <= now) {
+        delete store[scope];
+        writeAuthLimitStore(store);
+        return { count: 0, remaining: MAX_AUTH_ATTEMPTS, locked: false, remainMs: 0 };
+      }
+      if (rec.lockUntil && rec.lockUntil > now) {
+        return { count: MAX_AUTH_ATTEMPTS, remaining: 0, locked: true, remainMs: rec.lockUntil - now };
+      }
+      const count = Math.max(0, Math.min(MAX_AUTH_ATTEMPTS, Number(rec.count) || 0));
+      return {
+        count,
+        remaining: Math.max(0, MAX_AUTH_ATTEMPTS - count),
+        locked: count >= MAX_AUTH_ATTEMPTS,
+        remainMs: 0
+      };
+    }
+    function recordAuthFailureLocal(scope, forceLock = false) {
+      const store = readAuthLimitStore();
+      const cur = getAuthLimitState(scope);
+      const nextCount = forceLock ? MAX_AUTH_ATTEMPTS : Math.min(MAX_AUTH_ATTEMPTS, cur.count + 1);
+      const locked = forceLock || nextCount >= MAX_AUTH_ATTEMPTS;
+      store[scope] = {
+        count: nextCount,
+        lockUntil: locked ? (Date.now() + AUTH_LOCK_MS) : 0
+      };
+      writeAuthLimitStore(store);
+      ensureAuthLockTicker();
+      return getAuthLimitState(scope);
+    }
+    function clearAuthLimitLocal(scope) {
+      const store = readAuthLimitStore();
+      if (store[scope]) {
+        delete store[scope];
+        writeAuthLimitStore(store);
+      }
+    }
+    function formatLockCountdown(ms) {
+      const totalSec = Math.max(1, Math.ceil((Number(ms) || 0) / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    function syncPasswordAttemptUI(scope, { infoEl, errEl, inputEls = [], submitBtn, clearErrIfUnlocked = false, errMessage = '' }) {
+      const st = getAuthLimitState(scope);
+      if (infoEl) {
+        if (st.locked) {
+          infoEl.textContent = `Còn lại 0/${MAX_AUTH_ATTEMPTS} lần • Tạm khóa ${formatLockCountdown(st.remainMs)}`;
+          infoEl.className = 'text-xs text-rose-600 font-semibold';
+        } else if (st.remaining <= 2) {
+          infoEl.textContent = `Còn lại ${st.remaining}/${MAX_AUTH_ATTEMPTS} lần nhập`;
+          infoEl.className = 'text-xs text-amber-700 font-semibold';
+        } else {
+          infoEl.textContent = `Còn lại ${st.remaining}/${MAX_AUTH_ATTEMPTS} lần nhập`;
+          infoEl.className = 'text-xs text-slate-500 font-medium';
+        }
+      }
+      inputEls.forEach(inp => {
+        if (inp) inp.disabled = st.locked;
+      });
+      if (submitBtn && !submitBtn.dataset.busy) {
+        submitBtn.disabled = st.locked;
+      }
+      if (errEl) {
+        if (st.locked) {
+          errEl.textContent = `Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng thử lại sau ${formatLockCountdown(st.remainMs)}.`;
+          errEl.classList.remove('hidden');
+        } else if (errMessage) {
+          errEl.textContent = errMessage;
+          errEl.classList.remove('hidden');
+        } else if (clearErrIfUnlocked) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+      if (st.locked) ensureAuthLockTicker();
+      return st;
+    }
+    function syncAdminLoginAttemptUI(opts = {}) {
+      return syncPasswordAttemptUI('admin', {
+        infoEl: $('adminLoginAttemptInfo'),
+        errEl: $('adminLoginErr'),
+        inputEls: [$('inpAdminPass')],
+        submitBtn: $('btnAdminLoginSubmit'),
+        ...opts
+      });
+    }
+    function syncGroupUnlockAttemptUI(groupName, opts = {}) {
+      const g = groupName || state.pendingUnlockGroup;
+      if (!g) return { count: 0, remaining: MAX_AUTH_ATTEMPTS, locked: false, remainMs: 0 };
+      return syncPasswordAttemptUI('group:' + g, {
+        infoEl: $('unlockGroupAttemptInfo'),
+        errEl: $('unlockGroupErr'),
+        inputEls: [$('inpUnlockGroupPass')],
+        submitBtn: $('btnUnlockGroupSubmit'),
+        ...opts
+      });
+    }
+    function syncChangePassAttemptUI(opts = {}) {
+      return syncPasswordAttemptUI('admin_change', {
+        infoEl: $('changePassAttemptInfo'),
+        errEl: $('changePassErr'),
+        inputEls: [$('inpOldPass'), $('inpNewPass')],
+        submitBtn: $('btnChangePass'),
+        ...opts
+      });
+    }
+    function ensureAuthLockTicker() {
+      if (authLockTickTimer) return;
+      authLockTickTimer = setInterval(() => {
+        let anyLocked = false;
+        if ($('adminLoginModal')?.open) {
+          const st = syncAdminLoginAttemptUI({ clearErrIfUnlocked: true });
+          if (st.locked) anyLocked = true;
+        }
+        if ($('groupUnlockModal')?.open && state.pendingUnlockGroup) {
+          const st = syncGroupUnlockAttemptUI(state.pendingUnlockGroup, { clearErrIfUnlocked: true });
+          if (st.locked) anyLocked = true;
+        }
+        if ($('manageModal')?.open && state.adminTab === 'create') {
+          const st = syncChangePassAttemptUI({ clearErrIfUnlocked: true });
+          if (st.locked) anyLocked = true;
+        }
+        const store = readAuthLimitStore();
+        const now = Date.now();
+        Object.values(store).forEach(rec => {
+          if (rec && rec.lockUntil && rec.lockUntil > now) anyLocked = true;
+        });
+        if (!anyLocked) {
+          clearInterval(authLockTickTimer);
+          authLockTickTimer = null;
+        }
+      }, 1000);
     }
 
     function setGlobalLoading(show, text = 'Đang tải về...') {
@@ -3255,11 +3482,15 @@
       $('adminPanelCreate').classList.toggle('hidden', !isCreate);
       $('adminPanelList').classList.toggle('hidden', isCreate);
 
-      $('tabBtnCreate').className = `btn-fx py-2 rounded-lg text-xs sm:text-sm font-semibold ${isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
-      $('tabBtnList').className = `btn-fx py-2 rounded-lg text-xs sm:text-sm font-semibold ${!isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      $('tabBtnCreate').className = `btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      $('tabBtnList').className = `btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${!isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
 
-      if (isCreate) renderAdminGroups();
-      else renderManageList();
+      if (isCreate) {
+        renderAdminGroups();
+        syncChangePassAttemptUI({ clearErrIfUnlocked: true });
+      } else {
+        renderManageList();
+      }
     }
 
     function renderManageList() {
@@ -3334,8 +3565,8 @@
             </div>
           </div>
 
-          ${isEditing ? `<div class="pt-3 border-t border-indigo-200 space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${isEditing ? `<div class="pt-3 border-t border-indigo-200 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Môn học</label>
                 <input id="editSub-${esc(d.id)}" type="text" value="${esc(d.subject)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -3344,10 +3575,8 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tên bài tập</label>
                 <input id="editTitle-${esc(d.id)}" type="text" value="${esc(d.title)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm thẻ (chỉ 1 nhóm & Tất cả)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm thẻ (1 nhóm & Tất cả)</label>
                 <select id="editGroup-${esc(d.id)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   ${buildGroupOptions(d.group || '')}
                 </select>
@@ -3361,13 +3590,15 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
               <input id="editUrl-${esc(d.id)}" type="text" inputmode="url" value="${esc(d.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
-              <input id="editVideo-${esc(d.id)}" type="text" inputmode="url" value="${esc(deckVidUrl || '')}" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Link Tài liệu đính kèm (tùy chọn)</label>
-              <input id="editDoc-${esc(d.id)}" type="text" inputmode="url" value="${esc(deckDocUrl || '')}" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
+                <input id="editVideo-${esc(d.id)}" type="text" inputmode="url" value="${esc(deckVidUrl || '')}" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Link Tài liệu đính kèm (tùy chọn)</label>
+                <input id="editDoc-${esc(d.id)}" type="text" inputmode="url" value="${esc(deckDocUrl || '')}" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú (Note dưới bài tập)</label>
@@ -3486,7 +3717,8 @@
           state.pendingUnlockGroup = g;
           $('groupUnlockTitle').textContent = `🔒 Mở khóa "${g}"`;
           $('inpUnlockGroupPass').value = '';
-          $('unlockGroupErr').classList.add('hidden');
+          resetPasswordToggle('inpUnlockGroupPass');
+          syncGroupUnlockAttemptUI(g, { clearErrIfUnlocked: true });
           $('groupUnlockModal').showModal();
           return;
         }
@@ -3584,6 +3816,7 @@
         state.editingPassGroup = g;
         $('adminGroupPassTitle').textContent = `Mật khẩu thẻ "${g}"`;
         $('inpEditGroupPass').value = state.groupPasswords[g] || '';
+        resetPasswordToggle('inpEditGroupPass');
         $('adminGroupPassModal').showModal();
       } else if (act === 'close-admin-group-pass') {
         state.editingPassGroup = null;
@@ -3600,11 +3833,14 @@
       } else if (act === 'open-admin') {
         if (state.isAdmin) {
           state.editingDeckId = null;
+          resetPasswordToggle('inpGroupPass', 'inpOldPass', 'inpNewPass');
           renderAdminModal();
           $('manageModal').showModal();
           autoLoadSheets(true);
         } else {
           $('inpAdminPass').value = '';
+          resetPasswordToggle('inpAdminPass');
+          syncAdminLoginAttemptUI({ clearErrIfUnlocked: true });
           $('adminLoginModal').showModal();
         }
       } else if (act === 'close-login') {
@@ -4470,19 +4706,41 @@
         closeVideoPlayer();
       } else if (act === 'close-doc-access') {
         closeDocAccessModal();
+      } else if (act === 'toggle-password') {
+        const targetId = btn.dataset.target;
+        const inp = $(targetId);
+        if (inp) setPasswordFieldVisible(targetId, inp.type === 'password');
       }
     });
 
     $('adminLoginForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const pre = syncAdminLoginAttemptUI();
+      if (pre.locked) {
+        showToast(`Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng đợi ${formatLockCountdown(pre.remainMs)}.`);
+        return;
+      }
       const pw = $('inpAdminPass').value;
       if (!pw) { showToast('Vui lòng nhập mật khẩu Admin'); return; }
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Đang xác thực...'; }
+      const submitBtn = $('btnAdminLoginSubmit') || e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.dataset.busy = '1'; submitBtn.disabled = true; submitBtn.textContent = 'Đang xác thực...'; }
       try {
         if (!GAS_API_URL) throw new Error('Chưa kết nối Google Apps Script');
         const res = await callGas({ action: 'verifyAdmin', password: pw });
-        if (!res?.ok) throw new Error(res?.error || 'Mật khẩu Admin không đúng');
+        if (!res?.ok) {
+          const serverMsg = String(res?.error || 'Mật khẩu Admin không đúng');
+          const serverLocked = /quá nhiều lần/i.test(serverMsg);
+          const after = recordAuthFailureLocal('admin', serverLocked);
+          const msg = after.locked
+            ? `Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng thử lại sau ${formatLockCountdown(after.remainMs)}.`
+            : `${serverMsg} (còn ${after.remaining}/${MAX_AUTH_ATTEMPTS} lần thử).`;
+          syncAdminLoginAttemptUI({ errMessage: msg });
+          showToast(msg);
+          return;
+        }
+        clearAuthLimitLocal('admin');
+        syncAdminLoginAttemptUI({ clearErrIfUnlocked: true });
+        resetPasswordToggle('inpAdminPass', 'inpGroupPass', 'inpOldPass', 'inpNewPass');
         state.isAdmin = true;
         state.adminPassword = pw;
         if (Array.isArray(res.decks)) applyLobbyData(res);
@@ -4497,9 +4755,15 @@
           ? 'Đang dùng mật khẩu mặc định — hãy đổi mật khẩu Admin mạnh hơn!'
           : 'Đăng nhập Admin thành công');
       } catch (err) {
-        showToast(err.message || 'Mật khẩu Admin không đúng');
+        const msg = err.message || 'Không thể kết nối máy chủ xác thực';
+        syncAdminLoginAttemptUI({ errMessage: msg });
+        showToast(msg);
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Đăng nhập'; }
+        if (submitBtn) {
+          delete submitBtn.dataset.busy;
+          submitBtn.textContent = 'Đăng nhập';
+          syncAdminLoginAttemptUI();
+        }
       }
     });
 
@@ -4536,6 +4800,7 @@
       if (gp) { state.groupPasswords[name] = gp; state.lockedGroups[name] = true; }
       if (!await syncGroupsToAdminSheet()) return;
       e.target.reset();
+      resetPasswordToggle('inpGroupPass');
       renderAdminGroups();
       renderLobby();
       showToast(`Đã tạo nhóm "${name}"`);
@@ -4545,12 +4810,29 @@
       e.preventDefault();
       const g = state.pendingUnlockGroup;
       if (!g) return;
+      const pre = syncGroupUnlockAttemptUI(g);
+      if (pre.locked) {
+        showToast(`Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng đợi ${formatLockCountdown(pre.remainMs)}.`);
+        return;
+      }
       const inputPw = $('inpUnlockGroupPass').value;
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Đang kiểm tra...'; }
+      const submitBtn = $('btnUnlockGroupSubmit') || e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.dataset.busy = '1'; submitBtn.disabled = true; submitBtn.textContent = 'Đang kiểm tra...'; }
       try {
         const res = await callGas({ action: 'unlockGroup', group: g, password: inputPw });
-        if (!res?.ok) throw new Error(res?.error || 'Mật khẩu không đúng');
+        if (!res?.ok) {
+          const serverMsg = String(res?.error || 'Mật khẩu không đúng');
+          const serverLocked = /quá nhiều lần/i.test(serverMsg);
+          const after = recordAuthFailureLocal('group:' + g, serverLocked);
+          const msg = after.locked
+            ? `Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng thử lại sau ${formatLockCountdown(after.remainMs)}.`
+            : `${serverMsg} (còn ${after.remaining}/${MAX_AUTH_ATTEMPTS} lần thử).`;
+          syncGroupUnlockAttemptUI(g, { errMessage: msg });
+          return;
+        }
+        clearAuthLimitLocal('group:' + g);
+        syncGroupUnlockAttemptUI(g, { clearErrIfUnlocked: true });
+        resetPasswordToggle('inpUnlockGroupPass');
         markGroupUnlockedToday(g, inputPw);
         state.pendingUnlockGroup = null;
         $('groupUnlockModal').close();
@@ -4558,10 +4840,14 @@
         state.activeSubGroup = null;
         renderLobby();
         showToast(`Đã mở khóa "${g}" trong hôm nay`);
-      } catch {
-        $('unlockGroupErr').classList.remove('hidden');
+      } catch (err) {
+        syncGroupUnlockAttemptUI(g, { errMessage: err.message || 'Không thể kết nối để kiểm tra mật khẩu.' });
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Mở khóa'; }
+        if (submitBtn) {
+          delete submitBtn.dataset.busy;
+          submitBtn.textContent = 'Mở khóa';
+          syncGroupUnlockAttemptUI(g);
+        }
       }
     });
 
@@ -4573,6 +4859,7 @@
       if (pw) { state.groupPasswords[g] = pw; state.lockedGroups[g] = true; }
       else { delete state.groupPasswords[g]; delete state.lockedGroups[g]; }
       state.editingPassGroup = null;
+      resetPasswordToggle('inpEditGroupPass');
       $('adminGroupPassModal').close();
       if (!await syncGroupsToAdminSheet()) return;
       renderAdminGroups();
@@ -4582,32 +4869,66 @@
 
     $('changePassForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const pre = syncChangePassAttemptUI();
+      if (pre.locked) {
+        showToast(`Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng đợi ${formatLockCountdown(pre.remainMs)}.`);
+        return;
+      }
       const oldPw = $('inpOldPass').value;
       const newPw = $('inpNewPass').value.trim();
       if (oldPw !== state.adminPassword) {
-        showToast('Mật khẩu hiện tại không đúng');
+        const after = recordAuthFailureLocal('admin_change', false);
+        const msg = after.locked
+          ? `Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng thử lại sau ${formatLockCountdown(after.remainMs)}.`
+          : `Mật khẩu hiện tại không đúng (còn ${after.remaining}/${MAX_AUTH_ATTEMPTS} lần thử).`;
+        syncChangePassAttemptUI({ errMessage: msg });
+        showToast(msg);
         return;
       }
       if (newPw.length < 4) {
+        syncChangePassAttemptUI({ errMessage: 'Mật khẩu mới cần ít nhất 4 ký tự.' });
         showToast('Mật khẩu mới cần ít nhất 4 ký tự');
         return;
       }
       const btn = $('btnChangePass');
+      btn.dataset.busy = '1';
       btn.disabled = true;
       const signal = GAS_API_URL ? beginAdminSync('Đang đổi mật khẩu Admin...') : null;
       try {
         if (GAS_API_URL) {
           const res = await callGas({ action: 'changePassword', oldPassword: oldPw, newPassword: newPw }, signal);
-          if (!res?.ok) throw new Error(res?.error || 'Lỗi đổi mật khẩu');
+          if (!res?.ok) {
+            const serverMsg = String(res?.error || 'Lỗi đổi mật khẩu');
+            const serverLocked = /quá nhiều lần/i.test(serverMsg);
+            const isAuthErr = serverLocked || /sai mật khẩu/i.test(serverMsg);
+            if (isAuthErr) {
+              const after = recordAuthFailureLocal('admin_change', serverLocked);
+              const msg = after.locked
+                ? `Bạn đã nhập sai quá ${MAX_AUTH_ATTEMPTS} lần. Vui lòng thử lại sau ${formatLockCountdown(after.remainMs)}.`
+                : `${serverMsg} (còn ${after.remaining}/${MAX_AUTH_ATTEMPTS} lần thử).`;
+              syncChangePassAttemptUI({ errMessage: msg });
+              showToast(msg);
+              return;
+            }
+            throw new Error(serverMsg);
+          }
         }
+        clearAuthLimitLocal('admin_change');
         state.adminPassword = newPw;
         e.target.reset();
+        resetPasswordToggle('inpOldPass', 'inpNewPass');
+        syncChangePassAttemptUI({ clearErrIfUnlocked: true });
         showToast('Đã đổi mật khẩu Admin thành công');
       } catch (err) {
-        if (err.name !== 'AbortError') showToast(err.message || 'Không thể đổi mật khẩu');
+        if (err.name !== 'AbortError') {
+          const msg = err.message || 'Không thể đổi mật khẩu';
+          syncChangePassAttemptUI({ errMessage: msg });
+          showToast(msg);
+        }
       } finally {
         endAdminSync();
-        btn.disabled = false;
+        delete btn.dataset.busy;
+        syncChangePassAttemptUI();
       }
     });
 
