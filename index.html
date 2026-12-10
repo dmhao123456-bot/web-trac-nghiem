@@ -361,10 +361,15 @@
     input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
     /* Tăng độ tương phản rõ nét ở giao diện Sáng (tránh chìm chữ / chìm nền) */
     html:not(.dark) .card-box { background: rgba(255, 255, 255, 0.96); border-color: rgba(99, 102, 241, 0.24); }
+    html:not(.dark) #featuredDeckSection { background: rgba(254, 243, 199, 0.75) !important; border-color: rgba(245, 158, 11, 0.55) !important; }
+    html.dark #featuredDeckSection { background: rgba(245, 158, 11, 0.12) !important; border-color: rgba(245, 158, 11, 0.42) !important; }
     html:not(.dark) .text-slate-400 { color: #64748b !important; }
     html:not(.dark) .text-slate-500 { color: #475569 !important; }
     html:not(.dark) input::placeholder, html:not(.dark) textarea::placeholder { color: #64748b !important; opacity: 1; }
-    html:not(.dark) .btn-fx:disabled { opacity: 0.58 !important; }
+    html:not(.dark) .btn-fx:disabled:not([data-action="pick-mcq"]):not([data-action="pick-tf"]) { opacity: 0.62 !important; }
+    [data-action="pick-mcq"]:disabled, [data-action="pick-tf"]:disabled { opacity: 1 !important; cursor: default; }
+    [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover,
+    html.dark [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover { background-color: transparent !important; }
     html:not(.dark) #appFooter > span { background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(203, 213, 225, 0.85); color: #334155; padding: 0.35rem 0.75rem; border-radius: 0.75rem; backdrop-filter: blur(8px); }
     html:not(.dark) #btnAdmin { background: rgba(255, 255, 255, 0.9) !important; color: #334155 !important; border-color: rgba(148, 163, 184, 0.45) !important; }
     html:not(.dark) #btnAdmin:hover { background: #ffffff !important; color: #0f172a !important; }
@@ -641,12 +646,21 @@
       </div>
 
       <div id="lobbyResumeBar" class="hidden"></div>
+      <section id="featuredDeckSection" class="hidden card-box p-3.5 sm:p-4 bg-amber-50/75 border-amber-300 space-y-3">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-sm">⭐ Nổi bật</span>
+            <span id="featuredDeckCount" class="text-xs font-semibold text-amber-900/80"></span>
+          </div>
+        </div>
+        <div id="featuredDeckGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5"></div>
+      </section>
       <div id="subGroupBar" class="hidden space-y-2.5"></div>
-      <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
     </section>
 
     <!-- MÀN HÌNH 2: CHI TIẾT & TÙY CHỌN GÓI ÔN TẬP -->
-    <section id="viewDetail" class="hidden space-y-4 sm:space-y-5 max-w-4xl mx-auto pb-8">
+    <section id="viewDetail" class="hidden space-y-4 sm:space-y-5 max-w-4xl mx-auto pb-24 sm:pb-20">
       <div class="card-box p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button data-action="go-home" class="btn-fx shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-medium text-slate-700">
@@ -663,6 +677,7 @@
           <div id="detailTotalBadge" class="text-xs font-semibold px-3 py-1 rounded-xl bg-slate-100 text-slate-600"></div>
         </div>
       </div>
+      <div id="detailNoteBox" class="hidden card-box p-3.5 sm:p-4 bg-amber-50/70 border-amber-200/80 text-xs sm:text-sm text-amber-900 whitespace-pre-line break-words"></div>
       <div id="detailVideoBox" class="hidden card-box p-3.5 sm:p-4 bg-rose-50/70 border-rose-200 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="min-w-0">
@@ -984,9 +999,13 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Note hiển thị dưới bài tập - tùy chọn)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Note hiển thị trong Chi tiết - tùy chọn)</label>
             <textarea id="inpNote" rows="2" placeholder="VD: Ôn kỹ phần Trắc nghiệm, hạn nộp thứ 6..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-800 cursor-pointer select-none">
+            <input id="inpCreateFeatured" type="checkbox" class="w-4 h-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
+            <span>⭐ Ghim bài này vào mục Nổi bật ở đầu Sảnh</span>
+          </label>
           <button id="btnCreateDeck" type="submit" class="btn-fx w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm">
             + Xuất bài lên Sảnh
           </button>
@@ -2279,6 +2298,7 @@ function jsonOut(obj) {
     }
     const DECK_VIDEO_TAG_RE = /\[\[VIDEO:([^\]]+)\]\]/i;
     const DECK_DOC_TAG_RE = /\[\[DOC:([^\]]+)\]\]/i;
+    const DECK_FEATURED_TAG_RE = /\[\[FEATURED\]\]/i;
     function encodeDeckMetaTagUrl(rawUrl) {
       return String(rawUrl ?? '').replace(/\[/g, '%5B').replace(/\]/g, '%5D');
     }
@@ -2289,17 +2309,20 @@ function jsonOut(obj) {
       const md = s.match(DECK_DOC_TAG_RE);
       const rawDoc = md ? md[1].trim() : '';
       const docUrl = rawDoc ? normalizeHttpUrl(rawDoc) : '';
+      const isFeatured = DECK_FEATURED_TAG_RE.test(s);
       const noteText = s
         .replace(/\s*\[\[VIDEO:[^\]]+\]\]\s*/gi, '\n')
         .replace(/\s*\[\[DOC:[^\]]+\]\]\s*/gi, '\n')
+        .replace(/\s*\[\[FEATURED\]\]\s*/gi, '\n')
         .trim();
       const videoInfo = getVideoInfo(videoUrl);
-      return { noteText, videoUrl: videoInfo ? videoInfo.openUrl : videoUrl, videoInfo, docUrl };
+      return { noteText, videoUrl: videoInfo ? videoInfo.openUrl : videoUrl, videoInfo, docUrl, isFeatured };
     }
-    function composeDeckNoteAndVideo(noteText, videoUrl, docUrl = '') {
+    function composeDeckNoteAndVideo(noteText, videoUrl, docUrl = '', isFeatured = false) {
       const cleanNote = String(noteText ?? '')
         .replace(/\s*\[\[VIDEO:[^\]]+\]\]\s*/gi, '\n')
         .replace(/\s*\[\[DOC:[^\]]+\]\]\s*/gi, '\n')
+        .replace(/\s*\[\[FEATURED\]\]\s*/gi, '\n')
         .trim();
       const info = getVideoInfo(videoUrl);
       const safeDoc = docUrl ? normalizeHttpUrl(docUrl) : '';
@@ -2307,6 +2330,7 @@ function jsonOut(obj) {
       if (cleanNote) parts.push(cleanNote);
       if (info) parts.push(`[[VIDEO:${encodeDeckMetaTagUrl(info.openUrl)}]]`);
       if (safeDoc) parts.push(`[[DOC:${encodeDeckMetaTagUrl(safeDoc)}]]`);
+      if (isFeatured) parts.push('[[FEATURED]]');
       return parts.join('\n');
     }
     function getQuestionVideoInfo(q) {
@@ -2517,6 +2541,25 @@ function jsonOut(obj) {
         return { icon: ic, ...theme };
       }
       return { icon: '', ...ICON_COLOR_THEMES.indigo };
+    }
+
+    function getDeckVisualTheme(deck) {
+      const groupName = String(deck?.group || '').trim();
+      const rawSubject = String(deck?.subject || '').trim();
+      const groupIcon = groupName ? extractLeadingIcon(groupName) : '';
+      const subjIcon = extractLeadingIcon(rawSubject);
+      const activeIcon = groupIcon || subjIcon;
+      const theme = (activeIcon && ICON_MAP[activeIcon])
+        ? (ICON_COLOR_THEMES[ICON_MAP[activeIcon]] || ICON_COLOR_THEMES.indigo)
+        : ICON_COLOR_THEMES.indigo;
+      let displaySubject = rawSubject;
+      if (groupIcon) {
+        const stripped = (subjIcon && rawSubject.startsWith(subjIcon))
+          ? rawSubject.slice(subjIcon.length).trimStart()
+          : rawSubject;
+        displaySubject = stripped ? `${groupIcon} ${stripped}` : groupIcon;
+      }
+      return { icon: activeIcon, displaySubject, ...theme };
     }
 
     const PINNED_ICONS_KEY = 'quiz_pinned_icons_v1';
@@ -4421,80 +4464,80 @@ function jsonOut(obj) {
       }
 
       if (!state.decks.length) {
+        $('featuredDeckSection')?.classList.add('hidden');
         $('deckGrid').innerHTML = `<div class="col-span-full card-box p-8 sm:p-10 text-center text-slate-400 text-sm">Chưa có bài tập nào. Admin vui lòng đăng nhập để thêm bài tập.</div>`;
         return;
       }
 
-      $('deckGrid').innerHTML = filtered.length ? filtered.map(d => {
-        const types = getDeckTypes(d);
-        const parts = getDeckParts(d);
-        const qCount = d.questions?.length || 0;
-        const { noteText, videoInfo, docUrl } = parseDeckNoteAndVideo(d.note);
+      const renderLobbyDeckCard = (d, showFeaturedPill = false) => {
+        const { videoInfo, docUrl, isFeatured } = parseDeckNoteAndVideo(d.note);
         const hasSheet = Boolean(d.sheetUrl || (d.locked && !d._missingSheet));
         const hasVideo = Boolean(videoInfo);
         const hasDoc = Boolean(docUrl);
-        const isVideoOnly = !hasSheet && hasVideo && !hasDoc;
         const isDocOnly = !hasSheet && !hasVideo && hasDoc;
-        const isEmptyDeck = !hasSheet && !hasVideo && !hasDoc;
-        const subjTheme = getSubjectTheme(d.subject);
+        const subjTheme = getDeckVisualTheme(d);
         const progMeta = hasSheet ? getDeckProgressMeta(d) : null;
         const histSum = hasSheet && !progMeta ? getDeckHistorySummary(d.id) : null;
         const statusBadge = progMeta
           ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${esc(progMeta.badgeText)}</span>`
           : (histSum
-            ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Cao nhất ${histSum.bestPct}%</span>`
+            ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${histSum.bestPct}%</span>`
             : '');
         const progPct = progMeta && progMeta.total > 0
           ? Math.max(4, Math.min(100, Math.round((progMeta.done / progMeta.total) * 100)))
           : (histSum ? Math.max(0, Math.min(100, Number(histSum.bestPct) || 0)) : null);
         const progBarHtml = progPct !== null
-          ? `<div class="space-y-1">
-              <div class="deck-progress-track"><div class="h-full rounded-full ${progMeta ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${progPct}%"></div></div>
-            </div>`
+          ? `<div class="deck-progress-track"><div class="h-full rounded-full ${progMeta ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${progPct}%"></div></div>`
           : '';
-        const statusCaption = !hasSheet
-          ? (hasVideo && hasDoc ? 'Video & Tài liệu' : (isVideoOnly ? 'Chiếu trực tiếp trên web' : (isDocOnly ? 'Mở liên kết tài liệu' : 'Đang cập nhật nội dung')))
-          : (qCount ? `${parts.length} phần • ${qCount} câu` : 'Kết nối Sheet bài tập');
         return `<article class="card-box flex flex-col justify-between min-w-0">
           <div class="h-1 w-full bg-gradient-to-r ${subjTheme.barCls}"></div>
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
-            <div class="space-y-2.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${subjTheme.badgeCls}">${esc(d.subject)}</span>
-                ${d.group ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">${esc(d.group)}</span>` : ''}
-                ${d.subGroup ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">📁 ${esc(d.subGroup)}</span>` : ''}
-                ${hasVideo ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🎬 Video</span>` : ''}
-                ${hasDoc ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">📄 Tài liệu</span>` : ''}
-                ${statusBadge}
+          <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+            <div class="space-y-2 min-w-0">
+              <div class="flex items-center justify-between gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold border ${subjTheme.badgeCls}">${esc(subjTheme.displaySubject)}</span>
+                  ${showFeaturedPill && isFeatured ? `<span class="inline-block px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">⭐</span>` : ''}
+                </div>
+                ${statusBadge ? `<div class="shrink-0">${statusBadge}</div>` : ''}
               </div>
-              <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${esc(d.title)}</h3>
-              <div class="flex flex-wrap gap-1.5">
-                ${!hasSheet
-                  ? (isEmptyDeck
-                    ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">Chưa có đề bài tập, video hay tài liệu</span>'
-                    : `${hasVideo ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-medium">${videoInfo.provider === 'youtube' ? '🎬 Video bài giảng YouTube' : '🎬 Video bài giảng Google Drive'}</span>` : ''}${hasDoc ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-medium">📄 Tài liệu học tập đính kèm</span>` : ''}`)
-                  : (types.length ? types.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${esc(TYPE_LABELS[t] || t)}</span>`).join('') : '<span class="text-xs text-indigo-600">Tự động tải Sheet khi mở</span>')}
-              </div>
+              <h3 class="font-bold text-slate-900 text-[15px] sm:text-base leading-snug break-words">${esc(d.title)}</h3>
               ${progBarHtml}
             </div>
-            <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
-              <div class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
-                <span class="truncate">${statusCaption}</span>
-              </div>
-              <div class="flex flex-wrap items-center justify-end gap-1.5">
-                ${hasVideo && hasSheet ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" title="Xem video bài giảng" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">▶ Video</button>` : ''}
-                ${hasDoc && !isDocOnly ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" title="Mở tài liệu đính kèm" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">📄 Tài liệu</a>` : ''}
-                ${!hasSheet && hasVideo
-                  ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">▶ Xem video</button>`
-                  : (isDocOnly
-                    ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold">📄 Mở tài liệu ↗</a>`
-                    : `<button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">Chi tiết →</button>`)}
-              </div>
-              ${noteText ? `<div class="px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 whitespace-pre-line break-words">📝 ${chemHtml(noteText)}</div>` : ''}
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-1.5">
+              ${hasVideo && hasSheet ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" title="Xem video bài giảng" class="btn-fx px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">▶ Video</button>` : ''}
+              ${hasDoc && !isDocOnly ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" title="Mở tài liệu đính kèm" class="btn-fx px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">📄 Tài liệu</a>` : ''}
+              ${!hasSheet && hasVideo
+                ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">▶ Xem video</button>`
+                : (isDocOnly
+                  ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn-fx shrink-0 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold">📄 Mở tài liệu ↗</a>`
+                  : `<button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">Chi tiết →</button>`)}
             </div>
           </div>
         </article>`;
-      }).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
+      };
+
+      const featSection = $('featuredDeckSection');
+      const featGrid = $('featuredDeckGrid');
+      const featCountEl = $('featuredDeckCount');
+      if (featSection && featGrid) {
+        const showFeaturedSection = state.activeGroup === 'Tất cả' && !state.activeSubGroup && !q && state.lobbyTypeFilter === 'all';
+        const featuredDecks = showFeaturedSection
+          ? visibleDecks.filter(d => {
+              const isLockedDeck = Boolean(d.locked || (d.group && isGroupLocked(d.group)));
+              return !isLockedDeck && parseDeckNoteAndVideo(d.note).isFeatured;
+            })
+          : [];
+        if (featuredDecks.length) {
+          featSection.classList.remove('hidden');
+          if (featCountEl) featCountEl.textContent = `(${featuredDecks.length} bài)`;
+          featGrid.innerHTML = featuredDecks.map(d => renderLobbyDeckCard(d, true)).join('');
+        } else {
+          featSection.classList.add('hidden');
+          featGrid.innerHTML = '';
+        }
+      }
+
+      $('deckGrid').innerHTML = filtered.length ? filtered.map(d => renderLobbyDeckCard(d, false)).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
     }
 
     function renderDetail() {
@@ -4505,7 +4548,17 @@ function jsonOut(obj) {
       $('detailSubject').textContent = deck.subject;
       $('detailTitle').textContent = deck.title;
       $('detailTotalBadge').textContent = `${qs.length} câu hỏi`;
-      const { videoInfo: deckVideo, docUrl: deckDoc } = parseDeckNoteAndVideo(deck.note);
+      const { noteText: deckNoteText, videoInfo: deckVideo, docUrl: deckDoc } = parseDeckNoteAndVideo(deck.note);
+      const noteBox = $('detailNoteBox');
+      if (noteBox) {
+        if (deckNoteText) {
+          noteBox.innerHTML = `📝 ${chemHtml(deckNoteText)}`;
+          noteBox.classList.remove('hidden');
+        } else {
+          noteBox.innerHTML = '';
+          noteBox.classList.add('hidden');
+        }
+      }
       const vidBox = $('detailVideoBox');
       if (vidBox) {
         if (deckVideo) {
@@ -5243,17 +5296,18 @@ function jsonOut(obj) {
 
     function renderManageList() {
       const hasUngrouped = state.decks.some(d => !d.group);
-      const filterOpts = ['Tất cả', ...state.groups, ...(hasUngrouped ? ['Chưa phân nhóm'] : [])];
+      const hasFeatured = state.decks.some(d => parseDeckNoteAndVideo(d.note).isFeatured);
+      const filterOpts = ['Tất cả', ...(hasFeatured ? ['⭐ Nổi bật'] : []), ...state.groups, ...(hasUngrouped ? ['Chưa phân nhóm'] : [])];
       if (!filterOpts.includes(state.adminGroupFilter)) state.adminGroupFilter = 'Tất cả';
       $('adminManageFilterBar').innerHTML = filterOpts.map(g => {
         const active = state.adminGroupFilter === g;
-        const dropAttr = g === 'Tất cả' ? '' : `data-drop-group="${g === 'Chưa phân nhóm' ? '' : esc(g)}"`;
+        const dropAttr = (g === 'Tất cả' || g === '⭐ Nổi bật') ? '' : `data-drop-group="${g === 'Chưa phân nhóm' ? '' : esc(g)}"`;
         return `<button data-action="admin-filter-group" data-group="${esc(g)}" ${dropAttr} class="btn-fx px-2.5 py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${esc(g)}</button>`;
       }).join('');
 
       const subBar = $('adminManageSubFilterBar');
       const groupDecks = state.decks.filter(d => d.group === state.adminGroupFilter);
-      const subNames = (state.adminGroupFilter !== 'Tất cả' && state.adminGroupFilter !== 'Chưa phân nhóm')
+      const subNames = (state.adminGroupFilter !== 'Tất cả' && state.adminGroupFilter !== '⭐ Nổi bật' && state.adminGroupFilter !== 'Chưa phân nhóm')
         ? getSubGroupsFor(state.adminGroupFilter)
         : [];
       if (subNames.length) {
@@ -5274,6 +5328,7 @@ function jsonOut(obj) {
       }
 
       const items = state.decks.map((d, idx) => ({ d, idx })).filter(({ d }) => {
+        if (state.adminGroupFilter === '⭐ Nổi bật') return parseDeckNoteAndVideo(d.note).isFeatured;
         if (state.adminGroupFilter === 'Chưa phân nhóm') return !d.group;
         if (state.adminGroupFilter !== 'Tất cả') {
           if (d.group !== state.adminGroupFilter) return false;
@@ -5287,7 +5342,7 @@ function jsonOut(obj) {
         const prevIdx = pos > 0 ? items[pos - 1].idx : '';
         const nextIdx = pos < items.length - 1 ? items[pos + 1].idx : '';
         const isEditing = state.editingDeckId === d.id;
-        const { noteText: cleanNote, videoUrl: deckVidUrl, videoInfo: deckVidInfo, docUrl: deckDocUrl } = parseDeckNoteAndVideo(d.note);
+        const { noteText: cleanNote, videoUrl: deckVidUrl, videoInfo: deckVidInfo, docUrl: deckDocUrl, isFeatured: deckFeatured } = parseDeckNoteAndVideo(d.note);
         return `<div draggable="${isEditing ? 'false' : 'true'}" data-drag-type="deck" data-drag-idx="${idx}" class="rounded-xl border ${isEditing ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white cursor-grab active:cursor-grabbing'} p-3 space-y-3 ${d.hidden ? 'opacity-75' : ''}">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
@@ -5295,6 +5350,7 @@ function jsonOut(obj) {
                 ${!isEditing ? '<span class="text-slate-400 text-xs select-none" title="Kéo thả để sắp xếp">⋮⋮</span>' : ''}
                 <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
                 <span class="text-xs font-semibold text-indigo-600">${esc(d.subject)}</span>
+                ${deckFeatured ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">⭐ Nổi bật</span>` : ''}
                 ${d.group ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">${esc(d.group)}</span>` : ''}
                 ${d.subGroup ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-medium">📁 ${esc(d.subGroup)}</span>` : ''}
                 ${deckVidInfo ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-semibold">🎬 Video</span>` : ''}
@@ -5305,6 +5361,7 @@ function jsonOut(obj) {
               <div class="text-sm font-bold text-slate-800 break-words mt-0.5">${esc(d.title)}</div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button data-action="toggle-featured-deck" data-id="${esc(d.id)}" title="${deckFeatured ? 'Bỏ khỏi mục Nổi bật' : 'Đưa lên mục Nổi bật đầu Sảnh'}" class="btn-fx px-2.5 py-1.5 rounded-lg ${deckFeatured ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800'} text-xs font-semibold">${deckFeatured ? '⭐ Nổi bật' : '☆ Nổi bật'}</button>
               <button data-action="toggle-hide-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-1.5 rounded-lg ${d.hidden ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-700'} text-xs font-semibold">${d.hidden ? 'Hiện' : 'Ẩn'}</button>
               <button data-action="toggle-edit-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-1.5 rounded-lg ${isEditing ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'} text-xs font-semibold">Chi tiết</button>
               <button data-action="move-deck" data-idx="${idx}" data-target="${prevIdx}" ${pos === 0 ? 'disabled' : ''} class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs font-bold">↑</button>
@@ -5708,7 +5765,8 @@ function jsonOut(obj) {
           deck._missingSheet = false;
         }
         deck.sheetUrl = url;
-        deck.note = composeDeckNoteAndVideo(noteText, videoUrl, docUrl);
+        const prevFeatured = parseDeckNoteAndVideo(deck.note).isFeatured;
+        deck.note = composeDeckNoteAndVideo(noteText, videoUrl, docUrl, prevFeatured);
         state.editingDeckId = null;
         if (!await syncDecksToAdminSheet()) return;
         renderAdminModal();
@@ -5881,6 +5939,17 @@ function jsonOut(obj) {
       } else if (act === 'toggle-group-expand') {
         state.groupBarExpanded = !state.groupBarExpanded;
         syncGroupExpandBtn();
+      } else if (act === 'toggle-featured-deck') {
+        if (state.isAdminSyncing) return;
+        const deck = state.decks.find(d => d.id === btn.dataset.id);
+        if (!deck) return;
+        const parsed = parseDeckNoteAndVideo(deck.note);
+        const nextFeatured = !parsed.isFeatured;
+        deck.note = composeDeckNoteAndVideo(parsed.noteText, parsed.videoUrl, parsed.docUrl, nextFeatured);
+        renderManageList();
+        renderLobby();
+        if (!await syncDecksToAdminSheet()) return;
+        showToast(nextFeatured ? `⭐ Đã ghim "${deck.title}" lên mục Nổi bật` : `Đã bỏ "${deck.title}" khỏi mục Nổi bật`);
       } else if (act === 'toggle-icon-drawer') {
         const tgt = btn.dataset.target;
         openIconPickers[tgt] = !openIconPickers[tgt];
@@ -6755,6 +6824,7 @@ function jsonOut(obj) {
       const rawDocUrl = $('inpDocUrl')?.value.trim() || '';
       const docUrl = rawDocUrl ? normalizeHttpUrl(rawDocUrl) : '';
       const noteText = $('inpNote').value.trim();
+      const isFeatured = Boolean($('inpCreateFeatured')?.checked);
       if (!videoUrl && sheetUrl && getVideoInfo(sheetUrl)) {
         videoUrl = sheetUrl;
         sheetUrl = '';
@@ -6778,7 +6848,7 @@ function jsonOut(obj) {
         group,
         subGroup,
         sheetUrl,
-        note: composeDeckNoteAndVideo(noteText, videoUrl, docUrl),
+        note: composeDeckNoteAndVideo(noteText, videoUrl, docUrl, isFeatured),
         questions: []
       });
       const ok = await syncDecksToAdminSheet();
