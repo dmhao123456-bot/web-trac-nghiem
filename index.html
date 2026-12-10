@@ -2,8 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%234f46e5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate%282.5%2C2.5%29%20scale%280.79%29%22%3E%3Cpath%20d%3D%22M22%2010v6M2%2010l10-5%2010%205-10%205z%22/%3E%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2012v5c3%203%209%203%2012%200v-5%22/%3E%3C/g%3E%3C/svg%3E">
   <title>Kho Đề & Bài Tập Trực Tuyến</title>
@@ -17,12 +20,246 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
-    html, body { overflow-x: clip; overscroll-behavior-y: none; }
-    html { background-color: #dbeeff; }
+    :root {
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    html, body {
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    html { background-color: #dbeeff; scroll-behavior: smooth; }
     html.dark { background-color: #050a18; }
-    .btn-fx { transition: all 0.18s ease; touch-action: manipulation; }
-    .btn-fx:active { transform: scale(0.96); }
-    .card-box { background: #ffffff; border: 1.5px solid rgba(99, 102, 241, 0.28); border-radius: 1rem; box-shadow: 0 4px 14px -2px rgba(30, 41, 59, 0.08); }
+
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+    html.dark ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    /* Header kính mờ hiện đại */
+    #appHeader {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
+      padding-top: env(safe-area-inset-top);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    html.dark #appHeader {
+      background: rgba(15, 23, 42, 0.78);
+      border-bottom-color: rgba(51, 65, 85, 0.65);
+      box-shadow: 0 6px 24px -6px rgba(2, 6, 23, 0.65);
+    }
+
+    /* Nút bấm & tương tác mượt */
+    .btn-fx {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) {
+      .btn-fx:not(:disabled):hover { transform: translateY(-1px); }
+    }
+    .btn-fx:not(:disabled):active { transform: scale(0.96); }
+    .btn-fx:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #6366f1;
+      outline-offset: 2px;
+    }
+
+    /* Thẻ kính mờ hiện đại */
+    .card-box {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 1.2rem;
+      box-shadow: 0 8px 24px -6px rgba(30, 41, 59, 0.07), 0 2px 6px -1px rgba(99, 102, 241, 0.05);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    #deckGrid > .card-box {
+      position: relative;
+      overflow: hidden;
+    }
+    @media (hover: hover) {
+      #deckGrid > .card-box:hover {
+        transform: translateY(-4px);
+        border-color: rgba(99, 102, 241, 0.45);
+        box-shadow: 0 18px 36px -12px rgba(79, 70, 229, 0.18), 0 6px 14px -4px rgba(15, 23, 42, 0.06);
+      }
+      html.dark #deckGrid > .card-box:hover {
+        border-color: rgba(129, 140, 248, 0.55);
+        box-shadow: 0 18px 36px -12px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(129, 140, 248, 0.22);
+      }
+    }
+
+    /* Bộ lọc pill gọn đẹp trên mọi màn hình */
+    #groupFilterBar button, #contentTypeFilterBar button, #subGroupBar button {
+      border-radius: 9999px !important;
+      min-height: 36px;
+    }
+
+    /* Quiz Thumb Nav (Mobile Từng câu) */
+    #mobileQuizNavBar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    html.dark #mobileQuizNavBar {
+      background: rgba(15, 23, 42, 0.9);
+      border-top-color: rgba(51, 65, 85, 0.75);
+      box-shadow: 0 -8px 24px -8px rgba(2, 6, 23, 0.75);
+    }
+
+    /* Bảng chọn ký hiệu dài trong Admin */
+    .icon-picker-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 112px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.75);
+    }
+    html.dark .icon-picker-box {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(51, 65, 85, 0.8);
+    }
+
+    /* Custom Dropdown thay cho select mặc định thô */
+    .cselect-wrap { position: relative; width: 100%; }
+    .cselect-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.65rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .cselect-btn:hover { border-color: #818cf8; }
+    .cselect-btn[aria-expanded="true"] {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+    .cselect-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 60;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 5px;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.22);
+      animation: dialogPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cselect-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #334155;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .cselect-opt:hover { background: #eef2ff; color: #3730a3; }
+    .cselect-opt.is-selected { background: #4f46e5; color: #ffffff; font-weight: 600; }
+    html.dark .cselect-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    html.dark .cselect-btn:hover { border-color: #818cf8; }
+    html.dark .cselect-menu {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(129, 140, 248, 0.35);
+      box-shadow: 0 18px 40px -10px rgba(2, 6, 23, 0.85);
+    }
+    html.dark .cselect-opt { color: #cbd5e1; }
+    html.dark .cselect-opt:hover { background: rgba(79, 70, 229, 0.28); color: #e0e7ff; }
+    html.dark .cselect-opt.is-selected { background: #4f46e5; color: #ffffff; }
+
+    /* Focus Mode khi làm bài */
+    body.quiz-focus-mode #bgScene {
+      opacity: 0.12;
+      transition: opacity 0.35s ease;
+    }
+    body.quiz-focus-mode #quizStickyBar {
+      box-shadow: 0 10px 30px -10px rgba(79, 70, 229, 0.22);
+    }
+
+    /* Thanh tiến độ mini trên thẻ bài tập */
+    .deck-progress-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    html.dark .deck-progress-track {
+      background: rgba(51, 65, 85, 0.65);
+    }
+
+    /* Hero banner trang trí */
+    .hero-banner {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #0ea5e9 100%);
+      position: relative;
+      overflow: hidden;
+      border: 0 !important;
+      box-shadow: 0 18px 38px -14px rgba(79, 70, 229, 0.45);
+    }
+    .hero-banner::before, .hero-banner::after {
+      content: "";
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+    .hero-banner::before {
+      width: 240px;
+      height: 240px;
+      top: -90px;
+      right: -50px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
+    }
+    .hero-banner::after {
+      width: 180px;
+      height: 180px;
+      bottom: -80px;
+      left: 18%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 70%);
+    }
+
     .card-box.detail-step-error, html.dark .card-box.detail-step-error { border: 2px solid #ef4444 !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22) !important; }
     .card-box.qcard-state-idle { border-left: 4px solid #cbd5e1 !important; }
     html.dark .card-box.qcard-state-idle { border-left-color: #475569 !important; }
@@ -35,7 +272,26 @@
     .quiz-q-text { font-size: calc(0.95rem * var(--quiz-fs, 1)); line-height: 1.65; overflow-wrap: anywhere; }
     .quiz-opt-text { font-size: calc(0.875rem * var(--quiz-fs, 1)); line-height: 1.5; overflow-wrap: anywhere; }
     .quiz-explain-text { font-size: calc(0.84rem * var(--quiz-fs, 1)); line-height: 1.6; overflow-wrap: anywhere; }
-    dialog { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+
+    /* Modal hiện đại & animation */
+    dialog {
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: 1.35rem !important;
+    }
+    dialog::backdrop {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    dialog[open] {
+      animation: dialogPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes dialogPop {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
     #btnMobilePalette, #btnScrollTop { bottom: max(1.25rem, env(safe-area-inset-bottom)); }
     @media (min-width: 640px) {
       .quiz-q-text { font-size: calc(1rem * var(--quiz-fs, 1)); }
@@ -92,15 +348,19 @@
       50% { transform: translate3d(9vw, -20vh, 0) scale(0.85); opacity: 0.45; }
       75% { transform: translate3d(15vw, -7vh, 0) scale(1.25); opacity: 0.9; }
     }
-    @media (prefers-reduced-motion: reduce) { .bg-cloud, .bg-star { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-cloud, .bg-star, .bg-firefly, dialog[open] { animation: none !important; }
+      .card-box, .btn-fx { transition: none !important; }
+    }
     input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
     html.dark body { background-color: #050a18; color: #f1f5f9; }
-    html.dark header { background-color: #0f172a; border-color: #1e293b; }
-    html.dark .card-box, html.dark dialog { background-color: #0f172a; border: 1.5px solid rgba(129, 140, 248, 0.34); color: #f1f5f9; box-shadow: 0 6px 20px -4px rgba(2, 6, 23, 0.65); }
-    html.dark .bg-white { background-color: #0f172a !important; }
+    html.dark .card-box, html.dark dialog { background-color: rgba(15, 23, 42, 0.88); border: 1px solid rgba(129, 140, 248, 0.3); color: #f1f5f9; box-shadow: 0 10px 28px -6px rgba(2, 6, 23, 0.72); }
+    html.dark .bg-white, html.dark .bg-white\/60, html.dark .bg-white\/90 { background-color: #0f172a !important; }
     html.dark img.bg-white { background-color: #ffffff !important; }
-    html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
-    html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80, html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80, html.dark .bg-slate-100, html.dark .bg-slate-100\/90 { background-color: #1e293b !important; }
+    html.dark #btnGuide, html.dark #btnTheme, html.dark #btnRefresh, html.dark #btnAdmin { background-color: rgba(30, 41, 59, 0.9) !important; color: #e2e8f0 !important; border-color: rgba(71, 85, 105, 0.8) !important; }
+    html.dark #btnGuide:hover, html.dark #btnTheme:hover, html.dark #btnRefresh:hover, html.dark #btnAdmin:hover { background-color: #334155 !important; color: #f8fafc !important; }
     html.dark .bg-slate-200 { background-color: #334155 !important; }
     html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover, html.dark .hover\:bg-slate-200\/70:hover { background-color: #334155 !important; }
     html.dark .hover\:bg-slate-300:hover { background-color: #475569 !important; }
@@ -117,7 +377,7 @@
     html.dark input.border-rose-500 { border-color: #f43f5e !important; }
     html.dark .bg-indigo-50, html.dark .bg-indigo-50\/70, html.dark .bg-indigo-50\/80, html.dark .bg-indigo-50\/40 { background-color: rgba(79, 70, 229, 0.22) !important; }
     html.dark .hover\:bg-indigo-100:hover, html.dark .hover\:bg-indigo-200\/60:hover { background-color: rgba(79, 70, 229, 0.35) !important; }
-    html.dark .border-indigo-200, html.dark .border-indigo-300 { border-color: rgba(99, 102, 241, 0.45) !important; }
+    html.dark .border-indigo-200, html.dark .border-indigo-200\/70, html.dark .border-indigo-300 { border-color: rgba(99, 102, 241, 0.45) !important; }
     html.dark .text-indigo-900, html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #a5b4fc !important; }
     html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.2) !important; }
     html.dark .text-blue-700, html.dark .text-blue-600 { color: #93c5fd !important; }
@@ -125,9 +385,9 @@
     html.dark .hover\:bg-sky-100:hover { background-color: rgba(14, 165, 233, 0.28) !important; }
     html.dark .border-sky-200 { border-color: rgba(56, 189, 248, 0.4) !important; }
     html.dark .text-sky-900, html.dark .text-sky-700, html.dark .text-sky-600 { color: #7dd3fc !important; }
-    html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.18) !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.18) !important; }
     html.dark .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.3) !important; }
-    html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.4) !important; }
+    html.dark .border-emerald-200, html.dark .border-emerald-200\/70 { border-color: rgba(16, 185, 129, 0.4) !important; }
     html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7 !important; }
     html.dark .bg-rose-50, html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.18) !important; }
     html.dark .hover\:bg-rose-100:hover { background-color: rgba(244, 63, 94, 0.3) !important; }
@@ -303,56 +563,68 @@
   <div id="quizProgressBarWrap" class="hidden fixed top-0 left-0 right-0 z-40 h-[3.5px] bg-slate-200/75 pointer-events-none">
     <div id="quizProgressBarFill" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 transition-[width] duration-300 ease-out"></div>
   </div>
-  <header id="appHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <button type="button" data-action="open-welcome" title="Giới thiệu trang web" class="btn-fx w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm cursor-pointer">
+  <header id="appHeader" class="sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button type="button" data-action="open-welcome" title="Giới thiệu trang web" class="btn-fx w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 cursor-pointer">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         </button>
         <div class="min-w-0 cursor-pointer" data-action="go-home">
-          <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base truncate">Luyện Tập Trực Tuyến</h1>
+          <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base md:text-lg tracking-tight truncate">Luyện Tập Trực Tuyến</h1>
+          <p class="hidden sm:block text-[11px] text-slate-500 font-medium truncate">Kho đề &amp; bài tập thông minh</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="connBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"></span>
-        <button id="btnAdminTop" type="button" data-action="open-admin" class="hidden btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">
+        <button id="btnAdminTop" type="button" data-action="open-admin" class="hidden btn-fx px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
           Admin ✓
         </button>
-        <button id="btnTheme" data-action="toggle-theme" class="btn-fx px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700" title="Chuyển giao diện Sáng / Tối">
+        <button id="btnGuide" type="button" data-action="open-guide" class="btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70 flex items-center gap-1.5" title="Hướng dẫn sử dụng trang web">
+          <span>📖</span><span class="hidden sm:inline">Hướng dẫn</span>
+        </button>
+        <button id="btnTheme" data-action="toggle-theme" class="btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70" title="Chuyển giao diện Sáng / Tối">
           🌙
         </button>
-        <button id="btnRefresh" data-action="refresh-data" class="btn-fx px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700" title="Làm mới dữ liệu">
-          ↻ <span class="hidden sm:inline">Làm mới</span>
+        <button id="btnRefresh" data-action="refresh-data" class="btn-fx h-9 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70 flex items-center gap-1.5" title="Làm mới dữ liệu">
+          <span>↻</span><span class="hidden sm:inline">Làm mới</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
     <!-- MÀN HÌNH 1: SẢNH CHỌN MỤC -->
-    <section id="viewLobby" class="space-y-4 sm:space-y-5">
-      <div class="card-box p-4 sm:p-6 bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-0">
-        <h2 class="text-lg sm:text-2xl font-bold">Chào mừng bạn đến với kho bài tập</h2>
-        <p class="text-indigo-100 text-xs sm:text-sm mt-1">Gõ tên môn học hoặc tên bài để tìm nhanh, sau đó bấm Chi tiết để tự chọn gói ôn tập.</p>
+    <section id="viewLobby" class="space-y-4">
+      <div class="card-box p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Kho Đề &amp; Bài Tập Trực Tuyến</h2>
+            <p class="text-xs text-slate-500 truncate">Tìm nhanh theo môn, nhóm hoặc loại học liệu ngay bên dưới</p>
+          </div>
+          <div id="lobbyStatsWidget" class="flex items-center gap-2 shrink-0"></div>
+        </div>
+
+        <div class="relative group">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-slate-400 group-focus-within:text-indigo-500 transition-colors absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Gõ tên môn học hoặc tên bài tập..." class="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 rounded-xl border border-slate-200/90 bg-white/90 text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-400 transition-all">
+          <button id="btnClearSearch" type="button" data-action="clear-search" title="Xóa từ khóa tìm kiếm" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div id="groupFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+        <div id="contentTypeFilterCard" class="hidden pt-1 border-t border-slate-100">
+          <div id="contentTypeFilterBar" class="hidden flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+        </div>
       </div>
 
       <div id="lobbyResumeBar" class="hidden"></div>
-
-      <div class="space-y-2.5 sm:space-y-3">
-        <div class="relative">
-          <input id="searchInput" type="search" placeholder="Gõ tên môn học hoặc tên bài tập..." class="w-full pl-3.5 sm:pl-4 pr-10 py-2.5 sm:py-3 rounded-xl border border-slate-300 bg-white text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <button id="btnClearSearch" type="button" data-action="clear-search" title="Xóa từ khóa tìm kiếm" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold">✕</button>
-        </div>
-        <div id="groupFilterBar" class="flex flex-wrap gap-2"></div>
-        <div id="contentTypeFilterBar" class="hidden flex flex-wrap items-center gap-1.5"></div>
-      </div>
-
       <div id="subGroupBar" class="hidden space-y-2.5"></div>
-      <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+      <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
     </section>
 
     <!-- MÀN HÌNH 2: CHI TIẾT & TÙY CHỌN GÓI ÔN TẬP -->
@@ -520,9 +792,9 @@
           </div>
           <div class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0">
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btnQuizVideo" type="button" data-action="open-active-video" title="Mở video bài giảng của đề này" class="hidden btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">🎬 Video</button>
               <a id="btnQuizDoc" href="#" target="_blank" rel="noopener noreferrer" title="Mở tài liệu đính kèm của bài này" class="hidden btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 whitespace-nowrap">📄 Tài liệu</a>
               <button id="btnQuizViewMode" type="button" data-action="toggle-quiz-view-mode" title="Chuyển chế độ xem: Từng câu một / Cuộn tất cả" class="btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 whitespace-nowrap">📄 Từng câu</button>
+              <button id="btnFocusMode" type="button" data-action="toggle-focus-mode" title="Chế độ tập trung (làm mờ hình nền)" class="btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 whitespace-nowrap">🎯 <span class="hidden sm:inline">Tập trung</span></button>
               <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0" title="Tăng / giảm cỡ chữ câu hỏi">
                 <button id="btnFontDec" type="button" data-action="font-dec" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-35">A-</button>
                 <button id="btnFontInc" type="button" data-action="font-inc" class="btn-fx px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 border-l border-slate-200 disabled:opacity-35">A+</button>
@@ -556,9 +828,9 @@
     </section>
   </main>
 
-  <footer id="appFooter" class="relative z-10 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-16 flex items-center justify-between gap-2 text-xs text-slate-600">
-    <span class="truncate font-medium">Kho Đề & Bài Tập Trực Tuyến</span>
-    <button id="btnAdmin" type="button" data-action="open-admin" class="btn-fx px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors">
+  <footer id="appFooter" class="relative z-10 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pr-16 sm:pr-20 pt-5 pb-20 flex items-center justify-between gap-2 text-xs text-slate-600">
+    <span class="truncate font-medium">Kho Đề &amp; Bài Tập Trực Tuyến</span>
+    <button id="btnAdmin" type="button" data-action="open-admin" class="btn-fx px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 bg-white/60 hover:bg-white/90 border border-slate-200/70 backdrop-blur-sm transition-colors">
       ⚙️ Quản trị
     </button>
   </footer>
@@ -635,6 +907,7 @@
                 + Tạo nhóm
               </button>
             </form>
+            <div id="groupIconPicker" class="space-y-1.5"></div>
             <div id="adminGroupChips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
@@ -655,7 +928,7 @@
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Tạo & Xuất bài tập mới</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Môn học (tự nhập)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Môn học (tự nhập hoặc chọn ký hiệu bên dưới)</label>
               <input id="inpSubject" type="text" required placeholder="Nhập tên môn học..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
@@ -671,6 +944,7 @@
               <select id="inpSubGroup" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             </div>
           </div>
+          <div id="subjectIconPicker" class="space-y-1.5"></div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
             <div class="flex flex-col sm:flex-row gap-2">
@@ -833,6 +1107,102 @@
         <button type="submit" class="btn-fx px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Lưu mật khẩu</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- MODAL SỬA TÊN & KÝ HIỆU NHÓM THẺ (ADMIN) -->
+  <dialog id="adminRenameGroupModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-md w-[92%] shadow-xl border border-slate-200">
+    <form id="adminRenameGroupForm" class="p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="adminRenameGroupTitle" class="font-bold text-slate-900 text-base">Sửa tên &amp; ký hiệu nhóm thẻ</h3>
+        <button type="button" data-action="close-rename-group" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Đổi tên hoặc gắn ký hiệu cho nhóm thẻ đã tạo. Tất cả bài tập và hộp con trong nhóm sẽ tự động cập nhật theo.</p>
+      <div class="space-y-2.5">
+        <input id="inpRenameGroup" type="text" required placeholder="Nhập tên nhóm thẻ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div id="renameGroupIconPicker" class="space-y-1.5"></div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-action="close-rename-group" class="btn-fx px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
+        <button type="submit" class="btn-fx px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL HƯỚNG DẪN SỬ DỤNG CHO NGƯỜI DÙNG -->
+  <dialog id="guideModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-2xl w-[94%] shadow-2xl border border-slate-200">
+    <div class="flex flex-col max-h-[90dvh]">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">📖</div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg truncate">Hướng dẫn sử dụng</h3>
+            <p class="text-xs text-slate-500 truncate">Giải thích chi tiết toàn bộ chức năng &amp; nút bấm trên trang web</p>
+          </div>
+        </div>
+        <button type="button" data-action="close-guide" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-xl font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <h4 class="font-bold text-indigo-900 text-sm">1. Thanh công cụ trên cùng</h4>
+          <ul class="space-y-1.5 text-xs sm:text-[13px]">
+            <li><strong>🎓 Biểu tượng mũ tốt nghiệp:</strong> Mở lại bảng giới thiệu trang web.</li>
+            <li><strong>Tiêu đề "Luyện Tập Trực Tuyến":</strong> Bấm vào bất kỳ lúc nào để quay về Sảnh chính.</li>
+            <li><strong>📖 Hướng dẫn:</strong> Mở bảng hướng dẫn chi tiết này.</li>
+            <li><strong>🌙 / ☀️ Giao diện:</strong> Chuyển đổi giữa chế độ <strong>Sáng</strong> (nền bầu trời ban ngày) và <strong>Tối</strong> (nền đêm dịu mắt).</li>
+            <li><strong>↻ Làm mới:</strong> Tải lại danh sách bài tập mới nhất từ hệ thống.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="font-bold text-slate-900 text-sm">2. Tìm kiếm &amp; Chọn bài ở Sảnh chính</h4>
+          <ul class="space-y-1.5 text-xs sm:text-[13px]">
+            <li><strong>Ô tìm kiếm:</strong> Gõ tên môn học hoặc tên bài tập để lọc ngay lập tức (bấm <strong>✕</strong> bên phải để xóa nhanh).</li>
+            <li><strong>Hàng nút Nhóm thẻ / Môn học:</strong> Bấm vào từng mục để xem bài trong nhóm đó. Nhóm có dấu <strong>🔒</strong> là nhóm riêng tư, cần nhập mật khẩu để mở (máy sẽ tự nhớ trong ngày hôm đó).</li>
+            <li><strong>Bộ lọc Loại học liệu:</strong> Lọc nhanh theo <em>Tất cả</em>, <em>📝 Bài tập</em>, <em>🎬 Video</em>, hoặc <em>📄 Tài liệu</em>.</li>
+            <li><strong>⏳ Tiếp tục bài đang làm dở:</strong> Nếu bạn thoát giữa chừng, thanh màu vàng sẽ hiện ở trên cùng để bạn bấm <strong>Làm tiếp ngay →</strong> mà không mất câu đã chọn.</li>
+            <li><strong>Trên mỗi thẻ bài tập:</strong>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li><strong>▶ Video:</strong> Mở xem video bài giảng trực tiếp trên web.</li>
+                <li><strong>📄 Tài liệu:</strong> Mở tài liệu đính kèm (PDF, Docs, Slide...).</li>
+                <li><strong>Chi tiết →:</strong> Vào màn hình tùy chọn gói ôn tập trước khi làm bài.</li>
+                <li><strong>Thanh tiến độ / ✓ Cao nhất:</strong> Hiển thị phần trăm bạn đang làm dở hoặc điểm cao nhất từng đạt được.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <h4 class="font-bold text-emerald-900 text-sm">3. Màn hình Chi tiết (Chọn gói ôn tập)</h4>
+          <ul class="space-y-1.5 text-xs sm:text-[13px]">
+            <li><strong>⚡ Ôn nhanh toàn bộ đề →:</strong> Bấm 1 nút để vào làm ngay toàn bộ câu hỏi của chuyên đề mà không cần chọn từng bước.</li>
+            <li><strong>Bước 1 &amp; Bước 2:</strong> Tự chọn dạng câu hỏi (<em>Trắc nghiệm</em>, <em>Đúng / Sai</em>, <em>Trả lời ngắn</em>) và chọn từng phần/chương bạn muốn ôn.</li>
+            <li><strong>Bước 3 (Tùy chỉnh thêm):</strong> Bật <strong>Đảo câu &amp; đáp án</strong> để trộn đề; bật <strong>Chấm ngay từng câu</strong> để xem đáp án + lời giải ngay sau mỗi câu; hoặc chọn <strong>Chia nhỏ cụm</strong> (10, 20, 30 câu...) để học dần từng phần.</li>
+            <li><strong>📜 Lịch sử:</strong> Xem lại điểm số của 10 lượt làm gần nhất cho chuyên đề này.</li>
+            <li><strong>🔄 Tải lại đề:</strong> Cập nhật câu hỏi mới nhất nếu giáo viên vừa sửa đề.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+          <h4 class="font-bold text-amber-900 text-sm">4. Trong không gian Làm bài</h4>
+          <ul class="space-y-1.5 text-xs sm:text-[13px]">
+            <li><strong>← Đổi gói:</strong> Quay lại màn hình chọn gói ôn tập (tiến độ câu đã làm vẫn được lưu tạm).</li>
+            <li><strong>📄 Từng câu / Cuộn tất cả:</strong> Chuyển giữa chế độ xem <em>từng câu một</em> (trên điện thoại có thanh <strong>‹ Trước • 📋 • Sau ›</strong> ở đáy màn hình; trên máy tính dùng phím mũi tên <code>←</code> <code>→</code>, phím <code>A–D</code>/<code>1–4</code> để chọn, <code>F</code> để đánh dấu) hoặc xem <em>cuộn toàn bộ danh sách</em>.</li>
+            <li><strong>🎯 Tập trung:</strong> Làm mờ hình nền chuyển động xung quanh để tập trung tối đa vào câu hỏi.</li>
+            <li><strong>A- / A+:</strong> Thu nhỏ hoặc phóng to cỡ chữ câu hỏi và đáp án cho dễ đọc.</li>
+            <li><strong>⚑ Xem lại (Đánh dấu):</strong> Gắn cờ những câu còn phân vân để lát nữa kiểm tra lại nhanh.</li>
+            <li><strong>Danh sách câu hỏi (Bảng số câu):</strong> Ở bên phải trên máy tính, hoặc bấm nút <strong>📋</strong> dưới góc trái trên điện thoại để nhảy nhanh đến bất kỳ câu nào (màu xanh = đã làm, vàng = đang làm dở / gắn cờ).</li>
+            <li><strong>Nộp bài &amp; Xem lại:</strong> Sau khi nộp, bạn có thể lọc xem riêng <em>Câu sai</em>, đọc <strong>💡 Lời giải chi tiết</strong>, bấm phóng to hình minh họa, và bấm <strong>↺ Làm lại các câu sai</strong> để luyện lại phần mình chưa vững.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-3.5 sm:p-4 border-t border-slate-100 flex justify-end shrink-0">
+        <button type="button" data-action="close-guide" class="btn-fx px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+          Đã hiểu, bắt đầu thôi!
+        </button>
+      </div>
+    </div>
   </dialog>
 
   <!-- MODAL LOADING KHI ADMIN ĐANG CẬP NHẬT -->
@@ -1015,6 +1385,15 @@
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
   </button>
 
+  <!-- THANH ĐIỀU HƯỚNG NGÓN CÁI (MOBILE CHẾ ĐỘ TỪNG CÂU) -->
+  <div id="mobileQuizNavBar" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 px-3 pt-2">
+    <div class="flex items-center justify-between gap-2 max-w-md mx-auto">
+      <button id="btnMobileQuizPrev" type="button" data-action="focus-prev" class="btn-fx flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-35 text-slate-800 text-xs font-bold">‹ Trước</button>
+      <button id="btnMobileQuizPalette" type="button" data-action="open-mobile-palette" class="btn-fx py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0">📋 1/1</button>
+      <button id="btnMobileQuizNext" type="button" data-action="focus-next" class="btn-fx flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-35 text-white text-xs font-bold shadow-sm">Sau ›</button>
+    </div>
+  </div>
+
   <!-- MỤC ĐANG TẢI VỀ (HIỂN THỊ TRÊN CẢ MÁY TÍNH & ĐIỆN THOẠI) -->
   <div id="loadingOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/25 backdrop-blur-[1px] flex items-center justify-center px-4">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-xl px-6 py-4 flex items-center gap-3.5 max-w-xs w-full justify-center">
@@ -1025,10 +1404,772 @@
 
   <div id="toast" class="fixed bottom-[4.5rem] sm:bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm text-center sm:text-left shadow-lg transition-all"></div>
 
+  <script type="text/plain" id="codeGsSource">
+const SHEET_DECKS = 'Bai_Tap';
+const SHEET_CONFIG = 'Cau_Hinh';
+const SHEET_GROUPS = 'Nhom_The';
+const SHEET_SUBGROUPS = 'Hop_Con';
+const DEFAULT_PASS = 'admin123';
+
+const CACHE_TTL_SEC = 21600; // 6 giờ (tối đa của CacheService)
+const DECKS_CACHE_KEY = 'decks_public_v4';
+const CHUNK_SIZE = 85000; // < 100KB giới hạn mỗi key của CacheService
+const MAX_AUTH_ATTEMPTS = 5;
+const AUTH_LOCK_SEC = 900; // Khóa tạm 15 phút nếu nhập sai quá 5 lần
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getDecks';
+  try {
+    if (action === 'getDecks') {
+      const cache = CacheService.getScriptCache();
+      const cached = cache.get(DECKS_CACHE_KEY);
+      if (cached) {
+        return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
+      }
+      const payload = buildPublicDecksPayload_();
+      const json = JSON.stringify(payload);
+      try { cache.put(DECKS_CACHE_KEY, json, CACHE_TTL_SEC); } catch (err) {}
+      return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === 'getQuestions') {
+      const sheetUrl = (e && e.parameter && e.parameter.sheetUrl) ? String(e.parameter.sheetUrl).trim() : '';
+      const deckId = (e && e.parameter && e.parameter.deckId) ? String(e.parameter.deckId).trim() : '';
+      const forceRefresh = e && e.parameter && e.parameter.forceRefresh === '1';
+      return jsonOut({ ok: true, questions: handleGetQuestions_(sheetUrl, deckId, '', '', forceRefresh) });
+    }
+    return jsonOut({ ok: false, error: 'Action không hợp lệ' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message || String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const action = body.action || '';
+
+    // Đọc câu hỏi không cần LockService để nhiều học sinh vào cùng lúc không bị xếp hàng chờ nhau
+    if (action === 'getQuestions') {
+      const sheetUrl = String(body.sheetUrl || '').trim();
+      const deckId = String(body.deckId || '').trim();
+      const groupPassword = String(body.groupPassword || '');
+      const adminPassword = String(body.adminPassword || '');
+      return jsonOut({
+        ok: true,
+        questions: handleGetQuestions_(sheetUrl, deckId, groupPassword, adminPassword, Boolean(body.forceRefresh))
+      });
+    }
+
+    if (action === 'verifyAdmin') {
+      verifyPass_(body.password);
+      const isDefault = String(body.password || '') === DEFAULT_PASS;
+      return jsonOut(buildAdminDecksPayload_(isDefault));
+    }
+
+    if (action === 'unlockGroup') {
+      const g = String(body.group || '').trim();
+      const pw = String(body.password || '');
+      const scope = 'group:' + g;
+      assertAuthAllowed_(scope);
+      const groupData = readGroups_();
+      const expected = groupData.groupPasswords[g] || '';
+      if (!expected) return jsonOut({ ok: true });
+      if (!safeEqual_(pw, expected)) {
+        recordAuthFailure_(scope);
+        return jsonOut({ ok: false, error: 'Mật khẩu nhóm không đúng' });
+      }
+      clearAuthFailures_(scope);
+      return jsonOut({ ok: true });
+    }
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      if (action === 'saveDecks') {
+        verifyPass_(body.password);
+        writeDecks_(Array.isArray(body.decks) ? body.decks : []);
+        invalidateDecksCache_();
+        return jsonOut({ ok: true });
+      }
+
+      if (action === 'saveGroups') {
+        verifyPass_(body.password);
+        writeGroups_(
+          Array.isArray(body.groups) ? body.groups : [],
+          (body.groupPasswords && typeof body.groupPasswords === 'object') ? body.groupPasswords : {}
+        );
+        invalidateDecksCache_();
+        return jsonOut({ ok: true });
+      }
+
+      if (action === 'saveSubGroups') {
+        verifyPass_(body.password);
+        writeSubGroups_((body.subGroups && typeof body.subGroups === 'object') ? body.subGroups : {});
+        invalidateDecksCache_();
+        return jsonOut({ ok: true });
+      }
+
+      if (action === 'changePassword') {
+        verifyPass_(body.oldPassword);
+        const newPass = String(body.newPassword || '').trim();
+        if (newPass.length < 4) throw new Error('Mật khẩu mới phải có ít nhất 4 ký tự');
+        setAdminPassword_(newPass);
+        invalidateDecksCache_();
+        return jsonOut({ ok: true });
+      }
+
+      return jsonOut({ ok: false, error: 'Action POST không hợp lệ' });
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message || String(err) });
+  }
+}
+
+function buildPublicDecksPayload_() {
+  const decks = readDecks_();
+  const groupData = readGroups_();
+  const lockedGroups = {};
+  Object.keys(groupData.groupPasswords).forEach(function(g) {
+    if (groupData.groupPasswords[g]) lockedGroups[g] = true;
+  });
+
+  // Lọc bỏ hẳn các bài đang ẩn và giấu link Sheet của nhóm khóa mật khẩu khỏi dữ liệu công khai
+  const publicDecks = decks
+    .filter(function(d) { return !d.hidden; })
+    .map(function(d) {
+      const isLocked = Boolean(d.group && lockedGroups[d.group]);
+      return {
+        id: d.id,
+        subject: d.subject,
+        title: d.title,
+        sheetUrl: isLocked ? '' : d.sheetUrl,
+        order: d.order,
+        group: d.group,
+        subGroup: d.subGroup,
+        note: d.note,
+        hidden: false,
+        locked: isLocked
+      };
+    });
+
+  return {
+    ok: true,
+    decks: publicDecks,
+    groups: groupData.groups,
+    lockedGroups: lockedGroups,
+    subGroups: readSubGroups_()
+  };
+}
+
+function buildAdminDecksPayload_(isDefaultAdminPassword) {
+  const groupData = readGroups_();
+  const lockedGroups = {};
+  Object.keys(groupData.groupPasswords).forEach(function(g) {
+    if (groupData.groupPasswords[g]) lockedGroups[g] = true;
+  });
+  return {
+    ok: true,
+    decks: readDecks_(),
+    groups: groupData.groups,
+    groupPasswords: groupData.groupPasswords,
+    lockedGroups: lockedGroups,
+    subGroups: readSubGroups_(),
+    isDefaultAdminPassword: Boolean(isDefaultAdminPassword)
+  };
+}
+
+function handleGetQuestions_(sheetUrl, deckId, groupPassword, adminPassword, forceRefresh) {
+  const decks = readDecks_();
+  const groupData = readGroups_();
+  const isAdmin = isAdminPasswordValid_(adminPassword);
+  const matchedDeck = deckId
+    ? decks.find(function(d) { return d.id === deckId; })
+    : (sheetUrl ? decks.find(function(d) { return d.sheetUrl && d.sheetUrl === sheetUrl; }) : null);
+
+  let targetUrl = '';
+  if (matchedDeck) {
+    if (matchedDeck.hidden && !isAdmin) {
+      throw new Error('Bài tập này hiện đang bị ẩn');
+    }
+    const expectedPw = matchedDeck.group ? (groupData.groupPasswords[matchedDeck.group] || '') : '';
+    if (expectedPw && !isAdmin) {
+      const scope = 'group:' + matchedDeck.group;
+      assertAuthAllowed_(scope);
+      if (!safeEqual_(String(groupPassword || ''), expectedPw)) {
+        if (groupPassword) recordAuthFailure_(scope);
+        throw new Error('Nhóm bài tập này đã bị khóa mật khẩu');
+      }
+      clearAuthFailures_(scope);
+    }
+    targetUrl = matchedDeck.sheetUrl;
+  } else {
+    if (!isAdmin) {
+      throw new Error('Không tìm thấy bài tập hợp lệ hoặc bạn không có quyền đọc Sheet này');
+    }
+    targetUrl = sheetUrl;
+  }
+  if (!targetUrl) throw new Error('Thiếu link Google Sheet bài tập');
+  return getQuestionsCached_(targetUrl, forceRefresh);
+}
+
+function getCacheKeyForSheet_(sheetUrl) {
+  const url = String(sheetUrl || '');
+  const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  const gidMatch = url.match(/[?#&]gid=(\d+)/);
+  const gidPart = gidMatch ? ('_g' + gidMatch[1]) : '';
+  return 'qcache_v3_' + (match ? (match[1] + gidPart) : Utilities.base64EncodeWebSafe(url).slice(0, 40));
+}
+
+function readChunkedCache_(key) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const metaRaw = cache.get(key + '_meta');
+    if (!metaRaw) return null;
+    const meta = JSON.parse(metaRaw);
+    const parts = [];
+    for (let i = 0; i < meta.count; i++) {
+      const part = cache.get(key + '_p' + i);
+      if (part === null) return null;
+      parts.push(part);
+    }
+    return JSON.parse(parts.join(''));
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeChunkedCache_(key, data) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const json = JSON.stringify(data);
+    const count = Math.ceil(json.length / CHUNK_SIZE);
+    const batch = {};
+    for (let i = 0; i < count; i++) {
+      batch[key + '_p' + i] = json.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+    }
+    batch[key + '_meta'] = JSON.stringify({ count: count });
+    cache.putAll(batch, CACHE_TTL_SEC);
+  } catch (e) {}
+}
+
+function invalidateDecksCache_() {
+  try {
+    CacheService.getScriptCache().remove(DECKS_CACHE_KEY);
+  } catch (e) {}
+}
+
+function getQuestionsCached_(sheetUrl, forceRefresh) {
+  const cKey = getCacheKeyForSheet_(sheetUrl);
+  if (!forceRefresh) {
+    const cached = readChunkedCache_(cKey);
+    if (cached && Array.isArray(cached) && cached.length) return cached;
+  }
+  const questions = readQuizFromUrl_(sheetUrl);
+  if (questions && questions.length) {
+    writeChunkedCache_(cKey, questions);
+  }
+  return questions;
+}
+
+function getOrCreateSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+  } else if (headers && headers.length && sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+  return sh;
+}
+
+function safeEqual_(a, b) {
+  const s1 = String(a || '');
+  const s2 = String(b || '');
+  const maxLen = Math.max(s1.length, s2.length);
+  let diff = s1.length ^ s2.length;
+  for (let i = 0; i < maxLen; i++) {
+    const c1 = i < s1.length ? s1.charCodeAt(i) : 0;
+    const c2 = i < s2.length ? s2.charCodeAt(i) : 0;
+    diff |= (c1 ^ c2);
+  }
+  return diff === 0;
+}
+
+function bytesToHex_(bytes) {
+  return bytes.map(function(b) {
+    const v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+function randomSalt_() {
+  return Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+}
+
+function hashPassword_(plainPass, salt) {
+  const digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(salt) + ':' + String(plainPass || ''),
+    Utilities.Charset.UTF_8
+  );
+  return 'sha256$' + salt + '$' + bytesToHex_(digest);
+}
+
+function verifyStoredPassword_(inputPass, storedVal) {
+  const input = String(inputPass || '');
+  const stored = String(storedVal || '');
+  if (!stored) return false;
+  if (stored.indexOf('sha256$') === 0) {
+    const parts = stored.split('$');
+    if (parts.length !== 3 || !parts[1] || !parts[2]) return false;
+    const candidate = hashPassword_(input, parts[1]);
+    return safeEqual_(candidate, stored);
+  }
+  return safeEqual_(input, stored);
+}
+
+function getAuthFailCacheKey_(scope) {
+  return 'auth_fail_v1_' + Utilities.base64EncodeWebSafe(String(scope || 'global')).slice(0, 40);
+}
+
+function assertAuthAllowed_(scope) {
+  try {
+    const raw = CacheService.getScriptCache().get(getAuthFailCacheKey_(scope));
+    const count = Number(raw) || 0;
+    if (count >= MAX_AUTH_ATTEMPTS) {
+      throw new Error('Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.');
+    }
+  } catch (err) {
+    if (err && err.message && err.message.indexOf('quá nhiều lần') >= 0) throw err;
+  }
+}
+
+function recordAuthFailure_(scope) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const key = getAuthFailCacheKey_(scope);
+    const next = (Number(cache.get(key)) || 0) + 1;
+    cache.put(key, String(next), AUTH_LOCK_SEC);
+  } catch (e) {}
+}
+
+function clearAuthFailures_(scope) {
+  try {
+    CacheService.getScriptCache().remove(getAuthFailCacheKey_(scope));
+  } catch (e) {}
+}
+
+function getAdminPassword_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = getOrCreateSheet_(ss, SHEET_CONFIG, ['Key', 'Value']);
+  const rows = sh.getDataRange().getDisplayValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'adminPassword' && String(rows[i][1]).trim()) {
+      return String(rows[i][1]).trim();
+    }
+  }
+  const hashedDefault = hashPassword_(DEFAULT_PASS, randomSalt_());
+  sh.appendRow(['adminPassword', hashedDefault]);
+  return hashedDefault;
+}
+
+function setAdminPassword_(newPass) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = getOrCreateSheet_(ss, SHEET_CONFIG, ['Key', 'Value']);
+  const rows = sh.getDataRange().getDisplayValues();
+  const hashed = hashPassword_(String(newPass || ''), randomSalt_());
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'adminPassword') {
+      sh.getRange(i + 1, 2).setValue(hashed);
+      return;
+    }
+  }
+  sh.appendRow(['adminPassword', hashed]);
+}
+
+function isAdminPasswordValid_(inputPass) {
+  const pw = String(inputPass || '');
+  if (!pw) return false;
+  assertAuthAllowed_('admin');
+  const stored = getAdminPassword_();
+  if (!verifyStoredPassword_(pw, stored)) {
+    recordAuthFailure_('admin');
+    return false;
+  }
+  clearAuthFailures_('admin');
+  if (stored.indexOf('sha256$') !== 0) {
+    try { setAdminPassword_(pw); } catch (e) {}
+  }
+  return true;
+}
+
+function verifyPass_(inputPass) {
+  assertAuthAllowed_('admin');
+  const pw = String(inputPass || '');
+  const stored = getAdminPassword_();
+  if (!verifyStoredPassword_(pw, stored)) {
+    recordAuthFailure_('admin');
+    throw new Error('Sai mật khẩu Admin');
+  }
+  clearAuthFailures_('admin');
+  if (stored.indexOf('sha256$') !== 0) {
+    try { setAdminPassword_(pw); } catch (e) {}
+  }
+}
+
+function readDecks_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['ID', 'Mon_Hoc', 'Ten_Bai', 'Link_Sheet', 'Thu_Tu', 'Nhom_The', 'Ghi_Chu', 'An', 'Hop_Con'];
+  const sh = getOrCreateSheet_(ss, SHEET_DECKS, headers);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  const lastCol = Math.max(sh.getLastColumn(), 9);
+  const rows = sh.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+  const decks = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const id = String(r[0] || '').trim();
+    const subject = String(r[1] || '').trim();
+    const title = String(r[2] || '').trim();
+    const sheetUrl = String(r[3] || '').trim();
+    const order = Number(r[4]) || (i + 1);
+    const group = String(r[5] || '').trim();
+    const note = String(r[6] || '').trim();
+    const hiddenRaw = String(r[7] || '').trim().toUpperCase();
+    const hidden = hiddenRaw === 'TRUE' || hiddenRaw === '1' || hiddenRaw === 'AN';
+    const subGroup = String(r[8] || '').trim();
+    if (!title && !sheetUrl) continue;
+    decks.push({
+      id: id || ('deck-' + (i + 1)),
+      subject: subject || 'Chung',
+      title: title || 'Bài tập chưa đặt tên',
+      sheetUrl: sheetUrl,
+      order: order,
+      group: group,
+      subGroup: subGroup,
+      note: note,
+      hidden: hidden
+    });
+  }
+  decks.sort(function(a, b) { return a.order - b.order; });
+  return decks;
+}
+
+function writeDecks_(decks) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['ID', 'Mon_Hoc', 'Ten_Bai', 'Link_Sheet', 'Thu_Tu', 'Nhom_The', 'Ghi_Chu', 'An', 'Hop_Con'];
+  const sh = getOrCreateSheet_(ss, SHEET_DECKS, headers);
+  sh.clearContents();
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  if (!decks.length) return;
+  const rows = decks.map(function(d, idx) {
+    return [
+      String(d.id || ('deck-' + (idx + 1))),
+      String(d.subject || ''),
+      String(d.title || ''),
+      String(d.sheetUrl || ''),
+      idx + 1,
+      String(d.group || ''),
+      String(d.note || ''),
+      d.hidden ? 'TRUE' : 'FALSE',
+      String(d.subGroup || '')
+    ];
+  });
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function readGroups_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['Ten_Nhom', 'Mat_Khau'];
+  const sh = getOrCreateSheet_(ss, SHEET_GROUPS, headers);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return { groups: [], groupPasswords: {} };
+  const lastCol = Math.max(sh.getLastColumn(), 2);
+  const rows = sh.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+  const out = [];
+  const passwords = {};
+  const seen = {};
+  for (let i = 0; i < rows.length; i++) {
+    const g = String(rows[i][0] || '').trim();
+    const pw = String(rows[i][1] || '').trim();
+    if (g && !seen[g]) {
+      seen[g] = true;
+      out.push(g);
+      if (pw) passwords[g] = pw;
+    }
+  }
+  return { groups: out, groupPasswords: passwords };
+}
+
+function writeGroups_(groups, groupPasswords) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['Ten_Nhom', 'Mat_Khau'];
+  const sh = getOrCreateSheet_(ss, SHEET_GROUPS, headers);
+  sh.clearContents();
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  const clean = [];
+  const seen = {};
+  for (let i = 0; i < groups.length; i++) {
+    const g = String(groups[i] || '').trim();
+    if (g && !seen[g]) {
+      seen[g] = true;
+      const pw = (groupPasswords && groupPasswords[g]) ? String(groupPasswords[g]).trim() : '';
+      clean.push([g, pw]);
+    }
+  }
+  if (clean.length) {
+    sh.getRange(2, 1, clean.length, headers.length).setValues(clean);
+  }
+}
+
+function readSubGroups_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['Nhom_The', 'Ten_Hop', 'Thu_Tu'];
+  const sh = getOrCreateSheet_(ss, SHEET_SUBGROUPS, headers);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return {};
+  const rows = sh.getRange(2, 1, lastRow - 1, 3).getDisplayValues();
+  const items = [];
+  for (let i = 0; i < rows.length; i++) {
+    const g = String(rows[i][0] || '').trim();
+    const sg = String(rows[i][1] || '').trim();
+    const ord = Number(rows[i][2]) || (i + 1);
+    if (g && sg) items.push({ g: g, sg: sg, ord: ord });
+  }
+  items.sort(function(a, b) { return a.ord - b.ord; });
+  const map = {};
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!map[it.g]) map[it.g] = [];
+    if (map[it.g].indexOf(it.sg) === -1) map[it.g].push(it.sg);
+  }
+  return map;
+}
+
+function writeSubGroups_(subGroups) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['Nhom_The', 'Ten_Hop', 'Thu_Tu'];
+  const sh = getOrCreateSheet_(ss, SHEET_SUBGROUPS, headers);
+  sh.clearContents();
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  const rows = [];
+  let ord = 1;
+  Object.keys(subGroups).forEach(function(g) {
+    const arr = Array.isArray(subGroups[g]) ? subGroups[g] : [];
+    const seen = {};
+    for (let i = 0; i < arr.length; i++) {
+      const sg = String(arr[i] || '').trim();
+      if (sg && !seen[sg]) {
+        seen[sg] = true;
+        rows.push([String(g).trim(), sg, ord++]);
+      }
+    }
+  });
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+}
+
+function normalizeQuestionType_(rawType) {
+  const t = String(rawType || '').trim().toUpperCase();
+  if (t.indexOf('ĐÚNG') >= 0 || t.indexOf('DUNG') >= 0 || t === 'TF') return 'TF';
+  if (t.indexOf('NGẮN') >= 0 || t.indexOf('NGAN') >= 0 || t === 'SHORT') return 'SHORT';
+  return 'MCQ';
+}
+
+function readQuizFromUrl_(sheetUrl) {
+  const url = String(sheetUrl || '');
+  const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  if (!match) throw new Error('Link Google Sheet không hợp lệ');
+  const ss = SpreadsheetApp.openById(match[1]);
+  const gidMatch = url.match(/[?#&]gid=(\d+)/);
+  let sh = null;
+  if (gidMatch) {
+    const targetGid = Number(gidMatch[1]);
+    sh = ss.getSheets().find(function(s) { return s.getSheetId() === targetGid; }) || null;
+  }
+  if (!sh) sh = ss.getSheets()[0];
+  if (!sh) return [];
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  const lastCol = Math.max(sh.getLastColumn(), 10);
+  const rows = sh.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+  const questions = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const part = String(r[0] || '').trim() || 'Phần chung';
+    const type = normalizeQuestionType_(r[1]);
+    const qText = String(r[2] || '').trim();
+    if (!qText) continue;
+
+    const rawOpts = [r[3], r[4], r[5], r[6]].map(function(v) { return String(v || '').trim(); });
+    const ansRaw = String(r[7] || '').trim();
+    const explain = String(r[8] || '').trim();
+    const img = String(r[9] || '').trim();
+
+    const item = {
+      id: 'q-' + (i + 1),
+      part: part,
+      type: type,
+      text: qText,
+      explain: explain,
+      img: img
+    };
+
+    if (type === 'MCQ') {
+      const labels = ['A', 'B', 'C', 'D'];
+      const opts = {};
+      for (let k = 0; k < 4; k++) {
+        if (rawOpts[k] !== '') opts[labels[k]] = rawOpts[k];
+      }
+      item.options = opts;
+      item.answer = ansRaw.toUpperCase();
+    } else if (type === 'TF') {
+      const tfKeys = ['a', 'b', 'c', 'd'];
+      const ansArr = ansRaw.split(/[,;|/\s]+/).map(function(s) {
+        const u = s.trim().toUpperCase();
+        if (!u) return '';
+        return (u === 'Đ' || u === 'D' || u === 'TRUE' || u === 'ĐÚNG' || u === 'DUNG' || u === '1') ? 'Đ' : 'S';
+      }).filter(Boolean);
+      const items = [];
+      for (let k = 0; k < 4; k++) {
+        if (rawOpts[k] !== '') {
+          items.push({
+            key: tfKeys[k],
+            text: rawOpts[k],
+            answer: ansArr[k] || 'S'
+          });
+        }
+      }
+      item.items = items;
+    } else {
+      item.answer = ansRaw;
+    }
+
+    questions.push(item);
+  }
+  return questions;
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+  </script>
+
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwUHAnGUXRFtCYybtmlliLGgIPImElup92oqOdvasclKNQ-oSgX0nNmAi2JE5skV6o2ig/exec';
 
     const $ = id => document.getElementById(id);
+
+    function triggerTextDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { a.remove(); } catch {}
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      return ok;
+    }
+
+    async function getCodeGsContent() {
+      for (const u of ['./Code.gs', './assets/aistudio/sheet_trac_nghiem_cef50256.txt']) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            const txt = (await res.text()).replace(/\r\n/g, '\n');
+            if (txt && !txt.trim().startsWith('<') && txt.includes('function doGet(')) {
+              return txt.endsWith('\n') ? txt : (txt + '\n');
+            }
+          }
+        } catch {}
+      }
+      const embedded = ($('codeGsSource')?.textContent || '').trim();
+      return embedded ? (embedded + '\n') : '';
+    }
+
+    async function buildStandaloneHtmlForDownload(rawCustomGasUrl) {
+      const trimmedCustom = String(rawCustomGasUrl || '').trim();
+      const safeCustom = trimmedCustom ? normalizeHttpUrl(trimmedCustom) : '';
+      if (trimmedCustom && !safeCustom) {
+        throw new Error('Link Web App Apps Script chưa hợp lệ (phải bắt đầu bằng https://)');
+      }
+      let htmlText = '';
+      const urlsToTry = [];
+      try {
+        const here = String(location.href || '').split('#')[0];
+        if (here && /^https?:/i.test(here)) urlsToTry.push(here);
+      } catch {}
+      urlsToTry.push('./index.html');
+      for (const u of urlsToTry) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt && /<!doctype\s+html/i.test(txt) && /<\/html>/i.test(txt)) {
+              htmlText = txt;
+              break;
+            }
+          }
+        } catch {}
+      }
+      if (htmlText) {
+        htmlText = htmlText.replace(/<script\b[^>]*src=["']\/@vite\/client["'][^>]*>\s*<\/script>\s*/gi, '');
+      } else {
+        const clone = document.documentElement.cloneNode(true);
+        clone.classList.remove('dark');
+        clone.querySelectorAll('script[src="/@vite/client"]').forEach(el => el.remove());
+        clone.querySelectorAll('head style').forEach(st => {
+          if (!(st.textContent || '').includes('#bgScene')) st.remove();
+        });
+        clone.querySelectorAll('dialog[open]').forEach(d => d.removeAttribute('open'));
+        ['lobbyGrid', 'quizList', 'partFilterBox', 'typeFilterBox', 'adminGroupChips', 'adminSubGroupChips', 'manageDeckList', 'groupFilterBar', 'subGroupFilterBar'].forEach(cid => {
+          const el = clone.querySelector('#' + cid);
+          if (el) el.innerHTML = '';
+        });
+        htmlText = '<!DOCTYPE html>\n' + clone.outerHTML;
+      }
+      if (safeCustom) {
+        const nextDecl = `const GAS_API_URL = '${safeCustom.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}';`;
+        htmlText = htmlText.replace(
+          /const\s+GAS_API_URL\s*=\s*(['"])(?:\\.|(?!\1).)*\1\s*;/,
+          () => nextDecl
+        );
+      }
+      return htmlText;
+    }
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const safeImageUrl = u => {
       const s = String(u ?? '').trim();
@@ -1195,6 +2336,7 @@
       shuffleEnabled: false,
       instantFeedback: false,
       quizViewMode: localStorage.getItem('quiz_view_mode') === 'single' ? 'single' : 'all',
+      focusMode: localStorage.getItem('quiz_focus_mode') === '1',
       focusIndex: 0,
       holdQidInFilter: null,
       chunkSize: 0,
@@ -1290,6 +2432,210 @@
       document.documentElement.classList.toggle('dark', isDark);
       $('btnTheme').textContent = isDark ? '☀️' : '🌙';
       $('btnTheme').title = isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối';
+    }
+
+    function applyFocusMode() {
+      const active = state.view === 'quiz' && Boolean(state.focusMode);
+      document.body.classList.toggle('quiz-focus-mode', active);
+      const btn = $('btnFocusMode');
+      if (btn) {
+        btn.className = active
+          ? 'btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 shadow-sm whitespace-nowrap'
+          : 'btn-fx px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 whitespace-nowrap';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    const ICON_COLOR_THEMES = {
+      indigo: { barCls: 'from-indigo-500 to-violet-600', badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      sky: { barCls: 'from-sky-500 to-blue-600', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      emerald: { barCls: 'from-emerald-500 to-teal-500', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      rose: { barCls: 'from-rose-500 to-pink-500', badgeCls: 'bg-rose-50 text-rose-700 border-rose-200' },
+      amber: { barCls: 'from-amber-500 to-orange-500', badgeCls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      violet: { barCls: 'from-violet-500 to-fuchsia-500', badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      cyan: { barCls: 'from-cyan-500 to-sky-500', badgeCls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      slate: { barCls: 'from-slate-500 to-slate-700', badgeCls: 'bg-slate-100 text-slate-700 border-slate-200' }
+    };
+    const ICON_PALETTE = [
+      // Học tập & Sách vở
+      ['📚', 'indigo'], ['📖', 'sky'], ['📘', 'sky'], ['📗', 'emerald'], ['📕', 'rose'], ['📙', 'amber'],
+      ['📝', 'indigo'], ['✏️', 'amber'], ['🖊️', 'sky'], ['🎓', 'violet'], ['🧠', 'rose'], ['💡', 'amber'],
+      // Khoa học & Tự nhiên
+      ['🔬', 'cyan'], ['⚗️', 'emerald'], ['🧪', 'emerald'], ['🧬', 'emerald'], ['🦠', 'emerald'], ['🔭', 'violet'],
+      ['⚡', 'amber'], ['🧲', 'rose'], ['🔋', 'emerald'], ['🌡️', 'rose'], ['🚀', 'indigo'], ['🪐', 'violet'],
+      // Toán & Công nghệ
+      ['📐', 'indigo'], ['📏', 'amber'], ['📊', 'sky'], ['📈', 'emerald'], ['🧮', 'indigo'], ['🔢', 'cyan'],
+      ['💻', 'sky'], ['🖥️', 'cyan'], ['⌨️', 'slate'], ['🌐', 'sky'], ['🤖', 'indigo'], ['⚙️', 'amber'],
+      ['🔧', 'slate'], ['🛠️', 'amber'], ['📡', 'cyan'], ['🔌', 'indigo'],
+      // Xã hội, Ngôn ngữ & Nghệ thuật
+      ['🌍', 'sky'], ['🗺️', 'emerald'], ['🏛️', 'amber'], ['🏺', 'amber'], ['⚖️', 'slate'], ['📜', 'amber'],
+      ['🎨', 'rose'], ['🎭', 'violet'], ['🎵', 'indigo'], ['🎹', 'slate'], ['🎬', 'rose'], ['📷', 'sky'],
+      // Thể thao, Thiên nhiên & Biểu tượng
+      ['⚽', 'emerald'], ['🏀', 'amber'], ['🏃', 'sky'], ['🌱', 'emerald'], ['🌿', 'emerald'], ['🍀', 'emerald'],
+      ['🌸', 'rose'], ['🌻', 'amber'], ['🌞', 'amber'], ['🌙', 'violet'], ['⭐', 'amber'], ['🔥', 'rose'],
+      ['💧', 'sky'], ['❄️', 'cyan'], ['💎', 'cyan'], ['🏆', 'amber'], ['🥇', 'amber'], ['🎯', 'rose'],
+      ['📌', 'rose'], ['🔔', 'amber'], ['❤️', 'rose'], ['💜', 'violet'], ['💙', 'sky'], ['💚', 'emerald'],
+      ['🧡', 'amber'], ['✨', 'indigo']
+    ];
+    const ICON_MAP = Object.fromEntries(ICON_PALETTE);
+    const ICON_LIST_SORTED = [...ICON_PALETTE].map(x => x[0]).sort((a, b) => b.length - a.length);
+
+    function extractLeadingIcon(str) {
+      const s = String(str || '').trimStart();
+      for (const ic of ICON_LIST_SORTED) {
+        if (s.startsWith(ic)) return ic;
+      }
+      for (const ic of ICON_LIST_SORTED) {
+        if (s.includes(ic)) return ic;
+      }
+      return '';
+    }
+
+    function getSubjectTheme(subject) {
+      const ic = extractLeadingIcon(subject);
+      if (ic && ICON_MAP[ic]) {
+        const theme = ICON_COLOR_THEMES[ICON_MAP[ic]] || ICON_COLOR_THEMES.indigo;
+        return { icon: ic, ...theme };
+      }
+      return { icon: '', ...ICON_COLOR_THEMES.indigo };
+    }
+
+    const PINNED_ICONS_KEY = 'quiz_pinned_icons_v1';
+    const DEFAULT_PINNED_ICONS = ['⚗️', '⚡', '💻', '🌍', '📐', '⚙️', '📚', '📝'];
+    function loadPinnedIcons() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PINNED_ICONS_KEY) || 'null');
+        if (Array.isArray(raw)) return raw.filter(ic => Boolean(ICON_MAP[ic]));
+      } catch {}
+      return [...DEFAULT_PINNED_ICONS];
+    }
+    function savePinnedIcons(list) {
+      try { localStorage.setItem(PINNED_ICONS_KEY, JSON.stringify(list)); } catch {}
+    }
+    let pinnedIcons = loadPinnedIcons();
+    const openIconPickers = {};
+    const iconPinMode = {};
+
+    function getIconPickerContainer(targetInputId) {
+      if (targetInputId === 'inpGroupName') return $('groupIconPicker');
+      if (targetInputId === 'inpSubject') return $('subjectIconPicker');
+      if (targetInputId === 'inpRenameGroup') return $('renameGroupIconPicker');
+      if (targetInputId.startsWith('editSub-')) return $('editIconPicker-' + targetInputId.slice('editSub-'.length));
+      return null;
+    }
+
+    function syncCustomSelect(sel) {
+      if (!sel || sel.tagName !== 'SELECT') return;
+      sel.classList.add('hidden');
+      let wrap = sel.nextElementSibling;
+      if (!wrap || !wrap.classList.contains('cselect-wrap')) {
+        wrap = document.createElement('div');
+        wrap.className = sel.id === 'inpParentGroupForSub' ? 'cselect-wrap sm:w-40 shrink-0' : 'cselect-wrap';
+        sel.insertAdjacentElement('afterend', wrap);
+      }
+      const opts = [...sel.options];
+      const selectedOpt = opts.find(o => o.value === sel.value) || opts[0];
+      const labelText = selectedOpt ? selectedOpt.textContent : 'Chọn...';
+      const isOpen = wrap.dataset.open === '1';
+      wrap.innerHTML = `<button type="button" data-cselect-toggle="1" aria-expanded="${isOpen ? 'true' : 'false'}" class="cselect-btn">
+          <span class="truncate">${esc(labelText)}</span>
+          <svg class="w-4 h-4 shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>`
+        + (isOpen ? `<div class="cselect-menu" role="listbox">
+            ${opts.map(o => {
+              const isSel = o.value === sel.value;
+              return `<button type="button" role="option" aria-selected="${isSel ? 'true' : 'false'}" data-cselect-opt="${esc(o.value)}" class="cselect-opt ${isSel ? 'is-selected' : ''}">
+                <span class="truncate">${esc(o.textContent)}</span>
+                ${isSel ? '<span class="shrink-0 text-xs">✓</span>' : ''}
+              </button>`;
+            }).join('')}
+          </div>` : '');
+      wrap._targetSelect = sel;
+    }
+
+    function syncAllCustomSelects() {
+      ['inpParentGroupForSub', 'inpGroup', 'inpSubGroup'].forEach(id => syncCustomSelect($(id)));
+      document.querySelectorAll('select[id^="editGroup-"], select[id^="editSubGroup-"]').forEach(syncCustomSelect);
+    }
+
+    function closeAllCustomSelects(exceptWrap = null) {
+      document.querySelectorAll('.cselect-wrap[data-open="1"]').forEach(w => {
+        if (w !== exceptWrap) {
+          w.dataset.open = '0';
+          if (w._targetSelect) syncCustomSelect(w._targetSelect);
+        }
+      });
+    }
+
+    function refreshIconPicker(targetInputId) {
+      const box = getIconPickerContainer(targetInputId);
+      const inp = $(targetInputId);
+      if (box) box.innerHTML = renderIconPickerHtml(targetInputId, inp ? inp.value : '');
+    }
+
+    function renderIconPickerHtml(targetInputId, currentVal = '') {
+      const activeIc = extractLeadingIcon(currentVal);
+      const isOpen = Boolean(openIconPickers[targetInputId]);
+      const isPinning = Boolean(iconPinMode[targetInputId]);
+
+      const pinnedBar = `<div class="flex flex-wrap items-center gap-1">
+        <span class="text-[11px] font-semibold text-slate-500 mr-0.5">Bộ sẵn:</span>
+        <button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="" class="btn-fx px-2 py-1 rounded-md text-[11px] font-semibold border ${!activeIc ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">Không</button>
+        ${pinnedIcons.map(ic => {
+          const isSel = activeIc === ic;
+          return `<button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="${esc(ic)}" class="btn-fx w-7 h-7 rounded-md text-sm flex items-center justify-center border ${isSel ? 'bg-indigo-600 text-white border-indigo-600 ring-1 ring-indigo-500' : 'bg-white border-slate-200 hover:bg-slate-100'}">${ic}</button>`;
+        }).join('')}
+        <button type="button" data-action="toggle-icon-drawer" data-target="${esc(targetInputId)}" class="btn-fx px-2.5 py-1 rounded-md text-[11px] font-semibold border ${isOpen ? 'bg-indigo-50 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+          ${isOpen ? 'Thu gọn ▴' : 'Kho icon ▾'}
+        </button>
+      </div>`;
+
+      if (!isOpen) return pinnedBar;
+
+      const drawer = `<div class="p-2 rounded-xl border border-slate-200 bg-white/90 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+          <span class="text-[11px] text-slate-500">${isPinning ? 'Bấm icon bên dưới để <strong>Ghim / Bỏ</strong> khỏi Bộ sẵn:' : 'Chọn icon từ kho (màu thẻ đổi theo icon):'}</span>
+          <button type="button" data-action="toggle-icon-pin-mode" data-target="${esc(targetInputId)}" class="btn-fx px-2.5 py-1 rounded-md text-[11px] font-semibold border ${isPinning ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
+            ${isPinning ? '✓ Xong bộ sẵn' : '⭐ Sửa bộ sẵn'}
+          </button>
+        </div>
+        <div class="icon-picker-box border-0 p-0 bg-transparent">
+          ${ICON_PALETTE.map(([ic]) => {
+            const isPinned = pinnedIcons.includes(ic);
+            const isSel = activeIc === ic;
+            const cls = isPinning
+              ? (isPinned ? 'bg-amber-100 border-amber-400 ring-1 ring-amber-400' : 'bg-white border-slate-200/70 opacity-70 hover:opacity-100')
+              : (isSel ? 'bg-indigo-600 text-white border-indigo-600 ring-1 ring-indigo-500' : 'bg-white border-transparent hover:bg-slate-100 hover:border-slate-200');
+            return `<button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="${esc(ic)}" title="${isPinning ? (isPinned ? 'Bỏ khỏi bộ sẵn' : 'Thêm vào bộ sẵn') : 'Chọn ' + ic}" class="btn-fx w-7 h-7 rounded-md text-sm flex items-center justify-center border ${cls}">${ic}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+
+      return pinnedBar + drawer;
+    }
+
+    function applyPickedIcon(targetInputId, icon) {
+      if (icon && iconPinMode[targetInputId]) {
+        if (pinnedIcons.includes(icon)) {
+          pinnedIcons = pinnedIcons.filter(x => x !== icon);
+        } else {
+          pinnedIcons = [...pinnedIcons, icon];
+        }
+        savePinnedIcons(pinnedIcons);
+        refreshIconPicker(targetInputId);
+        return;
+      }
+      const inp = $(targetInputId);
+      if (!inp) return;
+      let val = inp.value.trim();
+      const oldIc = extractLeadingIcon(val);
+      if (oldIc && val.startsWith(oldIc)) {
+        val = val.slice(oldIc.length).trimStart();
+      }
+      inp.value = icon ? (val ? `${icon} ${val}` : `${icon} `) : val;
+      openIconPickers[targetInputId] = false;
+      inp.focus();
+      refreshIconPicker(targetInputId);
     }
 
     function showToast(msg) {
@@ -2064,17 +3410,309 @@
     }
 
     function normalizeText(s) {
-      return String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+      return String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    const SHORT_SUB_ASCII = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-','₍':'(','₎':')' };
+    const SHORT_SUP_ASCII = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
+
+    function cleanShortBase(raw) {
+      return String(raw ?? '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[−–—﹣－]/g, '-')
+        .replace(/[＋﹢]/g, '+')
+        .replace(/[，、﹐،]/g, ',')
+        .replace(/[．。｡·∙•]/g, '.')
+        .replace(/[；﹔]/g, ';')
+        .replace(/[：∶]/g, ':')
+        .replace(/[／∕÷]/g, '/')
+        .replace(/[’‘`´′]/g, "'")
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋₍₎]/g, ch => SHORT_SUB_ASCII[ch] || ch)
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, ch => SHORT_SUP_ASCII[ch] || ch)
+        .trim();
+    }
+
+    function parseStrictShortNumber(raw) {
+      let s = cleanShortBase(raw);
+      if (!s) return null;
+      s = s.replace(/^([+-])\s+/, '$1').replace(/\s*%\s*$/, '');
+      if (!s) return null;
+      const frac = s.match(/^([+-]?\s*\d+(?:\s*[.,]\s*\d+)?)\s*\/\s*([+-]?\s*\d+(?:\s*[.,]\s*\d+)?)$/);
+      if (frac) {
+        const n = Number(frac[1].replace(/\s+/g, '').replace(',', '.'));
+        const d = Number(frac[2].replace(/\s+/g, '').replace(',', '.'));
+        if (Number.isFinite(n) && Number.isFinite(d) && d !== 0) return n / d;
+        return null;
+      }
+      // VN/EN thousands + decimal: 1.250,5 or 1,250.5
+      if (/^[+-]?\d{1,3}(?:\.\d{3})+,\d+$/.test(s)) {
+        const v = Number(s.replace(/\./g, '').replace(',', '.'));
+        return Number.isFinite(v) ? v : null;
+      }
+      if (/^[+-]?\d{1,3}(?:,\d{3})+\.\d+$/.test(s)) {
+        const v = Number(s.replace(/,/g, ''));
+        return Number.isFinite(v) ? v : null;
+      }
+      // Multiple thousands groups: 1.000.000 or 1,000,000 or 1 000 000
+      if (/^[+-]?\d{1,3}(?:\.\d{3}){2,}$/.test(s) || /^[+-]?\d{1,3}(?:,\d{3}){2,}$/.test(s) || /^[+-]?\d{1,3}(?:\s+\d{3})+$/.test(s)) {
+        const v = Number(s.replace(/[.,\s]/g, ''));
+        return Number.isFinite(v) ? v : null;
+      }
+      // Standard single integer/decimal (no internal space between separate numbers like "1 2")
+      const compactDec = s.replace(/\s*([.,])\s*/g, '$1');
+      if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(compactDec.replace(',', '.'))) {
+        const v = Number(compactDec.replace(',', '.'));
+        return Number.isFinite(v) ? v : null;
+      }
+      return null;
+    }
+
+    function getUserNumericCandidates(raw, targetNum, targetHasPercent = false) {
+      const out = [];
+      const push = v => { if (Number.isFinite(v)) out.push(v); };
+      let s = cleanShortBase(raw);
+      if (!s) return out;
+      // Strip stray trailing period/comma/semicolon (e.g. "2,5." or "124,")
+      s = s.replace(/[.,;:\s]+$/, '').trim();
+      if (!s) return out;
+      const userHasPercent = /%$/.test(s);
+      s = s.replace(/\s*%$/, '').trim();
+      s = s.replace(/^([+-])\s+/, '$1');
+      if (!s) return out;
+
+      // 1. Fraction (e.g. 1/2, 1 / 2, -3/4)
+      const frac = s.match(/^([+-]?\s*\d+(?:\s*[.,;:'<>_]\s*\d+)?)\s*\/\s*([+-]?\s*\d+(?:\s*[.,;:'<>_]\s*\d+)?)$/);
+      if (frac) {
+        const n = Number(frac[1].replace(/\s+/g, '').replace(/[;:'<>_,]/g, '.'));
+        const d = Number(frac[2].replace(/\s+/g, '').replace(/[;:'<>_,]/g, '.'));
+        if (Number.isFinite(n) && Number.isFinite(d) && d !== 0) push(n / d);
+      }
+
+      // 2. Thousands + decimal mixed (1.250,5 / 1,250.5 / 1 250,5 / 1 250.5)
+      if (/^[+-]?\d{1,3}(?:\.\d{3})+[,;:'<>_]\d+$/.test(s)) {
+        push(Number(s.replace(/\./g, '').replace(/[,;:'<>_]/g, '.')));
+      }
+      if (/^[+-]?\d{1,3}(?:,\d{3})+\.\d+$/.test(s)) {
+        push(Number(s.replace(/,/g, '')));
+      }
+      if (/^[+-]?\d{1,3}(?:\s+\d{3})+\s*[.,;:'<>_]\s*\d+$/.test(s)) {
+        const idx = s.search(/[.,;:'<>_]/);
+        const intPart = s.slice(0, idx).replace(/\s+/g, '');
+        const decPart = s.slice(idx + 1).replace(/\s+/g, '');
+        push(Number(intPart + '.' + decPart));
+      }
+
+      // 3. Direct standard number or scientific notation (spaces around . , allowed)
+      const std = s.replace(/\s*([.,])\s*/g, '$1').replace(',', '.');
+      if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(std)) {
+        push(Number(std));
+      }
+
+      // 4. Decimal separator typo & accidental spaces inside single decimal (e.g. 2;5, 2:5, 2'5, 2,,5, 1 2,5, 0, 2 5, ;5)
+      const fuzzyDec = s.match(/^([+-]?\d[\d\s]*)\s*[.,;:'<>_]+\s*(\d[\d\s]*)$/);
+      if (fuzzyDec) {
+        push(Number(fuzzyDec[1].replace(/\s+/g, '') + '.' + fuzzyDec[2].replace(/\s+/g, '')));
+      }
+      const leadFuzzy = s.match(/^([+-]?)\s*[.,;:'<>_]+\s*(\d[\d\s]*)$/);
+      if (leadFuzzy) {
+        push(Number(leadFuzzy[1] + '0.' + leadFuzzy[2].replace(/\s+/g, '')));
+      }
+
+      // 5. Space-separated digits (e.g. "1 250", "1 2 4", "12 34")
+      if (/^[+-]?\d+(?:\s+\d+)+$/.test(s)) {
+        push(Number(s.replace(/\s+/g, '')));
+      }
+
+      // 6. Thousands separator for integer answers >= 1000 (e.g. "1.250" or "1,250" or "1.000.000")
+      if (Number.isInteger(targetNum) && Math.abs(targetNum) >= 1000) {
+        if (/^[+-]?\d{1,3}(?:\.\d{3})+$/.test(s) || /^[+-]?\d{1,3}(?:,\d{3})+$/.test(s)) {
+          push(Number(s.replace(/[.,]/g, '')));
+        }
+      }
+
+      // 7. Bidirectional % conversion only when exactly one side has % (prevents 8000% matching 80%)
+      if (out.length && userHasPercent !== targetHasPercent) {
+        const snapshot = [...out];
+        if (userHasPercent && !targetHasPercent) {
+          snapshot.forEach(v => push(v / 100));
+        } else if (!userHasPercent && targetHasPercent) {
+          snapshot.forEach(v => push(v * 100));
+        }
+      }
+      return out;
+    }
+
+    function stripOuterBrackets(s) {
+      let cur = s.trim();
+      const pairs = [['(', ')'], ['[', ']'], ['{', '}']];
+      for (const [open, close] of pairs) {
+        if (cur.startsWith(open) && cur.endsWith(close) && cur.length >= 2) {
+          cur = cur.slice(1, -1).trim();
+        }
+      }
+      return cur;
+    }
+
+    function splitShortList(raw, aggressive = false) {
+      let s = stripOuterBrackets(cleanShortBase(raw)).replace(/[.,;:\s]+$/, '').trim();
+      if (!s) return null;
+      s = s.replace(/\s+(?:và|&)\s+/gi, ', ').replace(/\s*&\s*/g, ', ');
+
+      // Explicit semicolon / pipe
+      if (/[;|]/.test(s)) {
+        const parts = s.split(/\s*[;|]\s*/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // In aggressive mode (when target is already known to be a multi-item list)
+      if (aggressive) {
+        const marked = s.replace(/([0-9a-zA-Z])\s*-\s*(?=[0-9a-zA-Z])/g, '$1\u0001');
+        const parts = marked.split(/\s*(?:[,.;:/|_\u0001]+)\s*|\s+/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // Comma with space: if non-spaced decimal commas also exist (e.g. "-1,5, -2,5"), split only on comma+space
+      if (/,\s+/.test(s)) {
+        const parts = /,\S/.test(s)
+          ? s.split(/\s*,\s+/).filter(Boolean)
+          : s.split(/\s*,\s*/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+      // 2+ commas without spaces ("1,2,4") — excluding space-separated decimals like "1,5 2,5"
+      if ((s.match(/,/g) || []).length >= 2 && !/\d,\d+\s+[+-]?\d/.test(s)) {
+        const parts = s.split(/\s*,\s*/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // Space-separated numeric tokens (e.g. "-1.5 2.5", "1,5 2,5", "1 2 4") before dot-splitting
+      const normSign = s.replace(/^([+-])\s+/, '$1');
+      if (!/^[+-]?\d+\s*[.,;:'<>_]\s*\d+$/.test(normSign) && /\s+/.test(normSign)) {
+        const wsParts = normSign.split(/\s+/).filter(Boolean);
+        if (wsParts.length >= 2 && wsParts.every(p => /^[+-]?(?:\d+(?:[.,]\d+)?|\.\d+|,\d+)$/.test(p))) {
+          return wsParts;
+        }
+      }
+
+      // 2+ dots ("1.2.4") — excluding thousands groups like 1.000.000
+      if ((s.match(/\./g) || []).length >= 2 && !/^[+-]?\d{1,3}(?:\.\d{3})+$/.test(s)) {
+        const parts = s.split(/\s*\.\s*/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // Mixed separators with >= 2 separator hits (e.g. "1,2.4" or "1. 2, 4" or "1-2-4" or "1/2/4")
+      const markedHyphen = s.replace(/(\d)\s*-\s*(?=\d)/g, '$1\u0001');
+      const sepCount = (markedHyphen.match(/[,.;:/|_\u0001]/g) || []).length;
+      if (sepCount >= 2 && !/^[+-]?\d{1,3}(?:\.\d{3})+,\d+$/.test(s) && !/^[+-]?\d{1,3}(?:,\d{3})+\.\d+$/.test(s)) {
+        const parts = markedHyphen.split(/\s*(?:[,.;:/|_\u0001]+)\s*|\s+/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // Positive hyphenated sequence like "1-4" or "1-2-4" (not starting with negative sign)
+      if (/^\d+(?:\s*-\s*\d+)+$/.test(s)) {
+        const parts = s.split(/\s*-\s*/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      // General space-separated tokens
+      if (!/^[+-]?\d+\s*[.,;:'<>_]\s*\d+$/.test(normSign) && /\s+/.test(normSign)) {
+        const parts = normSign.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return parts;
+      }
+
+      return null;
+    }
+
+    function normalizeFormulaText(raw) {
+      return cleanShortBase(raw)
+        .replace(/[.,;:\s]+$/, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([+\-*/=(),;:])\s*/g, '$1')
+        .trim();
+    }
+
+    function matchSingleShortAnswer(userVal, correctVal) {
+      const uClean = cleanShortBase(userVal);
+      const cClean = cleanShortBase(correctVal);
+      if (!uClean || !cClean) return false;
+
+      // 1. Check multi-item list answers (e.g. "1, 2, 4", "1; 2; 4", "(-1,5; 2,5)")
+      const cList = splitShortList(cClean, false);
+      if (cList && cList.length >= 2) {
+        const uListStrict = splitShortList(uClean, false);
+        if (uListStrict && uListStrict.length === cList.length) {
+          if (cList.every((cItem, i) => matchSingleShortAnswer(uListStrict[i], cItem))) return true;
+        }
+        const uListAggr = splitShortList(uClean, true);
+        if (uListAggr && uListAggr.length === cList.length) {
+          if (cList.every((cItem, i) => matchSingleShortAnswer(uListAggr[i], cItem))) return true;
+        }
+        // Single-digit or single-letter list stuck together (e.g. target "1, 2, 4" vs user "124", "A, C, D" vs "ACD")
+        if (cList.every(x => /^[0-9a-z]$/i.test(x))) {
+          const uCompact = stripOuterBrackets(uClean).replace(/[\s,.;:/|_'-]+/g, '').toLowerCase();
+          if (uCompact && uCompact === cList.join('').toLowerCase()) return true;
+        }
+      }
+
+      // 2. Single numeric target (handles decimal comma typos, spaces, fractions, thousands, %)
+      const cNum = parseStrictShortNumber(cClean);
+      if (cNum !== null) {
+        const cHasPercent = /%\s*$/.test(cClean);
+        const candidates = getUserNumericCandidates(uClean, cNum, cHasPercent);
+        if (candidates.some(v => Math.abs(v - cNum) < 1e-9)) return true;
+
+        // VN thousands target ending in 0 (e.g. teacher wrote "1.250" or "2.000", student wrote "1250" or "1 250")
+        if (/^[+-]?[1-9]\d{0,2}\.\d{2}0$/.test(cClean)) {
+          const altThousands = Number(cClean.replace(/\./g, ''));
+          const altCands = getUserNumericCandidates(uClean, altThousands, cHasPercent);
+          if (altCands.some(v => Math.abs(v - altThousands) < 1e-9)) return true;
+        }
+
+        // Digit-code integer target (e.g. "124", "1345", "14") when student separates digits ("1, 2, 4", "1;4", "1-2-4", "1.2.4", "1 2 4")
+        // Note: intentionally rejects single decimal like "1,4" or "1.4" for "14" (splitShortList returns null for single decimal)
+        if (/^\d{2,}$/.test(cClean)) {
+          const uList = splitShortList(uClean, false);
+          if (uList && uList.length >= 2 && uList.every(x => /^\d+$/.test(x)) && uList.join('') === cClean) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // 3. Uppercase letter-code target (e.g. "ACD" vs user "A, C, D", "A C D", "a-c-d")
+      if (/^[A-H]{2,6}$/.test(cClean)) {
+        const uLetters = splitShortList(uClean, true);
+        if (uLetters && uLetters.length === cClean.length && uLetters.every(x => /^[a-z]$/i.test(x))) {
+          if (uLetters.join('').toUpperCase() === cClean) return true;
+        }
+      }
+
+      // 4. Text / chemical formula / math expression fallback
+      if (normalizeText(uClean) === normalizeText(cClean)) return true;
+      const uFormula = normalizeFormulaText(uClean);
+      const cFormula = normalizeFormulaText(cClean);
+      return Boolean(uFormula && uFormula === cFormula);
     }
 
     function isShortCorrect(userVal, correctVal) {
-      const uRaw = String(userVal ?? '').replace(/\s+/g, '').replace(',', '.');
-      const cRaw = String(correctVal ?? '').replace(/\s+/g, '').replace(',', '.');
-      if (uRaw !== '' && cRaw !== '' && !Number.isNaN(Number(uRaw)) && !Number.isNaN(Number(cRaw))) {
-        return Math.abs(Number(uRaw) - Number(cRaw)) < 1e-9;
+      const uRaw = cleanShortBase(userVal);
+      const cRaw = cleanShortBase(correctVal);
+      if (!uRaw || !cRaw) return false;
+      // Direct match against whole string first
+      if (matchSingleShortAnswer(uRaw, cRaw)) return true;
+      // Support multiple acceptable answers in Sheet separated by "||", " | ", "|", or " hoặc "
+      const variants = cRaw.split(/\s*\|\|\s*|\s+\|\s+|\s+hoặc\s+/i).map(v => v.trim()).filter(Boolean);
+      if (variants.length > 1) {
+        return variants.some(v => matchSingleShortAnswer(uRaw, v));
       }
-      const uText = normalizeText(userVal);
-      return uText !== '' && uText === normalizeText(correctVal);
+      if (cRaw.includes('|') && !/^\|[^|]+\|$/.test(cRaw)) {
+        const pipeParts = cRaw.split('|').map(v => v.trim()).filter(Boolean);
+        if (pipeParts.length > 1) return pipeParts.some(v => matchSingleShortAnswer(uRaw, v));
+      }
+      return false;
     }
 
     function getCurrentQuizPage() {
@@ -2581,6 +4219,20 @@
       return null;
     }
 
+    function renderLobbyStats() {
+      const box = $('lobbyStatsWidget');
+      if (!box) return;
+      const history = readQuizHistory();
+      const totalAttempts = history.length;
+      const avgPct = totalAttempts
+        ? Math.round(history.reduce((sum, h) => sum + (Number(h.pct) || 0), 0) / totalAttempts)
+        : 0;
+      const publicCount = state.decks.filter(d => !d.hidden && !(d.locked || (d.group && isGroupLocked(d.group)))).length;
+      box.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${publicCount} bài</span>
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-semibold">${totalAttempts} lượt làm</span>
+        ${totalAttempts ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">TB ${avgPct}%</span>` : ''}`;
+    }
+
     function renderLobby() {
       const clearBtn = $('btnClearSearch');
       if (clearBtn) clearBtn.classList.toggle('hidden', !state.search);
@@ -2594,6 +4246,8 @@
         const prefix = locked ? (unlocked ? '🔓 ' : '🔒 ') : '';
         return `<button data-action="filter-group" data-group="${esc(g)}" class="btn-fx px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${prefix}${esc(g)}</button>`;
       }).join('');
+
+      renderLobbyStats();
 
       const resumeBar = $('lobbyResumeBar');
       const visibleDecks = state.decks.filter(d => !d.hidden);
@@ -2626,6 +4280,7 @@
 
       if (state.loading && !state.decks.length) {
         $('contentTypeFilterBar')?.classList.add('hidden');
+        $('contentTypeFilterCard')?.classList.add('hidden');
         $('deckGrid').innerHTML = `<div class="col-span-full card-box p-8 sm:p-10 flex flex-col items-center justify-center gap-3 text-slate-600 text-sm">
           <span class="w-7 h-7 rounded-full border-[3px] border-indigo-600 border-t-transparent animate-spin"></span>
           <span class="font-semibold">Đang tải dữ liệu về...</span>
@@ -2665,9 +4320,11 @@
             return `<button type="button" data-action="filter-lobby-type" data-type="${t.key}" class="btn-fx px-3 py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${t.label}</button>`;
           }).join('');
           typeBar.classList.remove('hidden');
+          $('contentTypeFilterCard')?.classList.remove('hidden');
         } else {
           if (state.lobbyTypeFilter !== 'all') state.lobbyTypeFilter = 'all';
           typeBar.classList.add('hidden');
+          $('contentTypeFilterCard')?.classList.add('hidden');
           typeBar.innerHTML = '';
         }
       }
@@ -2742,6 +4399,7 @@
         const isVideoOnly = !hasSheet && hasVideo && !hasDoc;
         const isDocOnly = !hasSheet && !hasVideo && hasDoc;
         const isEmptyDeck = !hasSheet && !hasVideo && !hasDoc;
+        const subjTheme = getSubjectTheme(d.subject);
         const progMeta = hasSheet ? getDeckProgressMeta(d) : null;
         const histSum = hasSheet && !progMeta ? getDeckHistorySummary(d.id) : null;
         const statusBadge = progMeta
@@ -2749,38 +4407,55 @@
           : (histSum
             ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Cao nhất ${histSum.bestPct}%</span>`
             : '');
-        return `<article class="card-box p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-indigo-300 transition-colors min-w-0">
-          <div class="space-y-2 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700">${esc(d.subject)}</span>
-              ${d.group ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">${esc(d.group)}</span>` : ''}
-              ${d.subGroup ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">📁 ${esc(d.subGroup)}</span>` : ''}
-              ${hasVideo ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🎬 Video</span>` : ''}
-              ${hasDoc ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">📄 Tài liệu</span>` : ''}
-              ${statusBadge}
+        const progPct = progMeta && progMeta.total > 0
+          ? Math.max(4, Math.min(100, Math.round((progMeta.done / progMeta.total) * 100)))
+          : (histSum ? Math.max(0, Math.min(100, Number(histSum.bestPct) || 0)) : null);
+        const progBarHtml = progPct !== null
+          ? `<div class="space-y-1">
+              <div class="deck-progress-track"><div class="h-full rounded-full ${progMeta ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${progPct}%"></div></div>
+            </div>`
+          : '';
+        const statusCaption = !hasSheet
+          ? (hasVideo && hasDoc ? 'Video & Tài liệu' : (isVideoOnly ? 'Chiếu trực tiếp trên web' : (isDocOnly ? 'Mở liên kết tài liệu' : 'Đang cập nhật nội dung')))
+          : (qCount ? `${parts.length} phần • ${qCount} câu` : 'Kết nối Sheet bài tập');
+        return `<article class="card-box flex flex-col justify-between min-w-0">
+          <div class="h-1 w-full bg-gradient-to-r ${subjTheme.barCls}"></div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
+            <div class="space-y-2.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${subjTheme.badgeCls}">${esc(d.subject)}</span>
+                ${d.group ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">${esc(d.group)}</span>` : ''}
+                ${d.subGroup ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">📁 ${esc(d.subGroup)}</span>` : ''}
+                ${hasVideo ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🎬 Video</span>` : ''}
+                ${hasDoc ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">📄 Tài liệu</span>` : ''}
+                ${statusBadge}
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${esc(d.title)}</h3>
+              <div class="flex flex-wrap gap-1.5">
+                ${!hasSheet
+                  ? (isEmptyDeck
+                    ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">Chưa có đề bài tập, video hay tài liệu</span>'
+                    : `${hasVideo ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-medium">${videoInfo.provider === 'youtube' ? '🎬 Video bài giảng YouTube' : '🎬 Video bài giảng Google Drive'}</span>` : ''}${hasDoc ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-medium">📄 Tài liệu học tập đính kèm</span>` : ''}`)
+                  : (types.length ? types.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${esc(TYPE_LABELS[t] || t)}</span>`).join('') : '<span class="text-xs text-indigo-600">Tự động tải Sheet khi mở</span>')}
+              </div>
+              ${progBarHtml}
             </div>
-            <h3 class="font-bold text-slate-900 text-base leading-snug break-words">${esc(d.title)}</h3>
-            <div class="flex flex-wrap gap-1.5">
-              ${!hasSheet
-                ? (isEmptyDeck
-                  ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">Chưa có đề bài tập, video hay tài liệu</span>'
-                  : `${hasVideo ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-medium">${videoInfo.provider === 'youtube' ? '🎬 Video bài giảng YouTube' : '🎬 Video bài giảng Google Drive'}</span>` : ''}${hasDoc ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-medium">📄 Tài liệu học tập đính kèm</span>` : ''}`)
-                : (types.length ? types.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${esc(TYPE_LABELS[t] || t)}</span>`).join('') : '<span class="text-xs text-indigo-600">Tự động tải Sheet khi mở</span>')}
+            <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+              <div class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
+                <span class="truncate">${statusCaption}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                ${hasVideo && hasSheet ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" title="Xem video bài giảng" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">▶ Video</button>` : ''}
+                ${hasDoc && !isDocOnly ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" title="Mở tài liệu đính kèm" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">📄 Tài liệu</a>` : ''}
+                ${!hasSheet && hasVideo
+                  ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">▶ Xem video</button>`
+                  : (isDocOnly
+                    ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold">📄 Mở tài liệu ↗</a>`
+                    : `<button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">Chi tiết →</button>`)}
+              </div>
+              ${noteText ? `<div class="px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 whitespace-pre-line break-words">📝 ${chemHtml(noteText)}</div>` : ''}
             </div>
           </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-slate-500">${!hasSheet ? (hasVideo && hasDoc ? 'Video & Tài liệu' : (isVideoOnly ? 'Chiếu trực tiếp trên web' : (isDocOnly ? 'Mở liên kết tài liệu' : 'Đang cập nhật nội dung'))) : (qCount ? `${parts.length} phần • ${qCount} câu` : 'Kết nối Sheet bài tập')}</span>
-            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
-              ${hasVideo && hasSheet ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" title="Xem video bài giảng" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">▶ Video</button>` : ''}
-              ${hasDoc && !isDocOnly ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" title="Mở tài liệu đính kèm" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">📄 Tài liệu</a>` : ''}
-              ${!hasSheet && hasVideo
-                ? `<button type="button" data-action="open-video-deck" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">▶ Xem video</button>`
-                : (isDocOnly
-                  ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold">📄 Mở tài liệu ↗</a>`
-                  : `<button data-action="open-detail" data-id="${esc(d.id)}" class="btn-fx shrink-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">Chi tiết →</button>`)}
-            </div>
-          </div>
-          ${noteText ? `<div class="px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 whitespace-pre-line break-words">📝 ${chemHtml(noteText)}</div>` : ''}
         </article>`;
       }).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
     }
@@ -3091,8 +4766,7 @@
       const list = state.quizQuestions;
       if (!deck) return;
       $('quizTitle').textContent = deck.title;
-      const { videoInfo: activeQuizVideo, docUrl: activeQuizDoc } = parseDeckNoteAndVideo(deck.note);
-      $('btnQuizVideo')?.classList.toggle('hidden', !activeQuizVideo);
+      const { docUrl: activeQuizDoc } = parseDeckNoteAndVideo(deck.note);
       const quizDocBtn = $('btnQuizDoc');
       if (quizDocBtn) {
         if (activeQuizDoc) {
@@ -3286,12 +4960,15 @@
           const checkBtnHtml = (!state.submitted && state.instantFeedback && !revealed)
             ? `<button type="button" data-action="check-short-instant" data-qid="${esc(q.id)}" class="btn-fx px-3.5 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm shrink-0">Kiểm tra</button>`
             : '';
+          const rawUserTrim = String(userAns || '').trim();
+          const rawAnsTrim = String(q.answer || '').trim();
+          const showNormalizedNote = shortOk && rawUserTrim && rawAnsTrim && rawUserTrim !== rawAnsTrim;
           bodyHtml = `<div class="mt-3">
             <div class="flex flex-wrap items-center gap-2">
-              <input ${shortLocked ? 'disabled' : ''} data-action="input-short" data-qid="${esc(q.id)}" type="text" value="${esc(userAns || '')}" placeholder="Nhập đáp án ngắn..." class="min-w-[160px] flex-1 sm:flex-none sm:w-72 lg:w-80 px-3.5 py-2.5 sm:py-2 lg:py-2.5 rounded-xl border quiz-opt-text focus:outline-none focus:ring-2 focus:ring-indigo-500 ${inputCls}">
+              <input ${shortLocked ? 'disabled' : ''} data-action="input-short" data-qid="${esc(q.id)}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(userAns || '')}" placeholder="Nhập đáp án ngắn (tự hiểu dấu . , và khoảng trắng)..." class="min-w-[160px] flex-1 sm:flex-none sm:w-80 lg:w-96 px-3.5 py-2.5 sm:py-2 lg:py-2.5 rounded-xl border quiz-opt-text focus:outline-none focus:ring-2 focus:ring-indigo-500 ${inputCls}">
               ${checkBtnHtml}
             </div>
-            ${revealed ? `<p class="text-xs font-semibold ${shortOk ? 'text-emerald-700' : 'text-rose-700'} mt-2">${shortOk ? '✓ Chính xác!' : `✕ Đáp án chuẩn: ${chemHtml(q.answer)}`}</p>` : ''}
+            ${revealed ? `<p class="text-xs font-semibold ${shortOk ? 'text-emerald-700' : 'text-rose-700'} mt-2">${shortOk ? (showNormalizedNote ? `✓ Chính xác! (Đáp án chuẩn: ${chemHtml(q.answer)})` : '✓ Chính xác!') : `✕ Đáp án chuẩn: ${chemHtml(q.answer)}`}</p>` : ''}
           </div>`;
         }
 
@@ -3412,6 +5089,32 @@
       $('questionArea').innerHTML = cardsHtml ? (pageBarHtml + cardsHtml + pageBarHtml + bottomActionHtml) : `<div class="card-box p-8 text-center text-sm text-slate-500">Không có câu hỏi nào trong mục này.</div>`;
       renderMath($('questionArea'));
       renderQuizPalette();
+      const mobNav = $('mobileQuizNavBar');
+      if (mobNav) {
+        const showMobNav = state.view === 'quiz' && isSingleMode && filteredEntries.length > 0;
+        mobNav.classList.toggle('hidden', !showMobNav);
+        if (showMobNav) {
+          const isFirst = state.focusIndex <= 0;
+          const isLast = state.focusIndex >= filteredEntries.length - 1;
+          if ($('btnMobileQuizPrev')) $('btnMobileQuizPrev').disabled = isFirst;
+          if ($('btnMobileQuizPalette')) $('btnMobileQuizPalette').textContent = `📋 ${state.focusIndex + 1}/${filteredEntries.length}`;
+          const nextBtn = $('btnMobileQuizNext');
+          if (nextBtn) {
+            if (isLast && !state.submitted) {
+              nextBtn.dataset.action = 'ask-submit';
+              nextBtn.disabled = false;
+              nextBtn.textContent = 'Nộp bài →';
+              nextBtn.className = 'btn-fx flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm';
+            } else {
+              nextBtn.dataset.action = 'focus-next';
+              nextBtn.disabled = isLast;
+              nextBtn.textContent = 'Sau ›';
+              nextBtn.className = 'btn-fx flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-35 text-white text-xs font-bold shadow-sm';
+            }
+          }
+        }
+        $('btnMobilePalette')?.classList.toggle('hidden', state.view !== 'quiz' || showMobNav);
+      }
       requestAnimationFrame(syncQuizPaletteTop);
     }
 
@@ -3435,6 +5138,7 @@
       const g = groupName !== undefined ? groupName : ($('inpGroup')?.value || '');
       const cur = sel.value;
       sel.innerHTML = buildSubGroupOptions(g, cur);
+      syncCustomSelect(sel);
     }
 
     function renderAdminSubGroups() {
@@ -3444,11 +5148,13 @@
       const curParent = parentSel.value;
       if (!state.groups.length) {
         parentSel.innerHTML = `<option value="">Chưa có nhóm thẻ</option>`;
+        syncCustomSelect(parentSel);
         chipsEl.innerHTML = `<span class="text-xs text-slate-400">Hãy tạo ít nhất 1 nhóm thẻ ở trên trước khi tạo hộp con.</span>`;
         return;
       }
       const selectedParent = state.groups.includes(curParent) ? curParent : state.groups[0];
       parentSel.innerHTML = state.groups.map(g => `<option value="${esc(g)}" ${g === selectedParent ? 'selected' : ''}>${esc(g)}</option>`).join('');
+      syncCustomSelect(parentSel);
       const subs = getSubGroupsFor(selectedParent);
       chipsEl.innerHTML = subs.length
         ? subs.map((sg, idx) => `<span draggable="true" data-drag-type="subgroup" data-drag-idx="${idx}" data-parent-group="${esc(selectedParent)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
@@ -3465,6 +5171,7 @@
         ? state.groups.map((g, idx) => `<span draggable="true" data-drag-type="group" data-drag-idx="${idx}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
             <button type="button" data-action="move-group" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="px-1 rounded hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang trái">←</button>
             <span>${state.groupPasswords[g] ? '🔒 ' : ''}${esc(g)}</span>
+            <button type="button" data-action="rename-group" data-group="${esc(g)}" class="px-1 rounded hover:bg-indigo-200/60 text-[11px]" title="Sửa tên & gắn ký hiệu nhóm">✏️</button>
             <button type="button" data-action="edit-group-pass" data-group="${esc(g)}" class="px-1 rounded hover:bg-indigo-200/60 text-[11px]" title="${state.groupPasswords[g] ? 'Đổi/Xóa mật khẩu nhóm' : 'Đặt mật khẩu nhóm'}">🔑</button>
             <button type="button" data-action="move-group" data-idx="${idx}" data-dir="1" ${idx === state.groups.length - 1 ? 'disabled' : ''} class="px-1 rounded hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang phải">→</button>
             <button type="button" data-action="del-group" data-group="${esc(g)}" class="ml-0.5 hover:text-rose-600 font-bold" title="Xóa nhóm">×</button>
@@ -3472,11 +5179,13 @@
         : `<span class="text-xs text-slate-400">Chưa có nhóm thẻ nào (tất cả bài đang nằm chung ở Tất cả).</span>`;
       const curVal = $('inpGroup').value;
       $('inpGroup').innerHTML = buildGroupOptions(curVal);
+      syncCustomSelect($('inpGroup'));
       refreshSubGroupSuggest($('inpGroup').value);
       renderAdminSubGroups();
     }
 
     function renderAdminModal() {
+      closeAllCustomSelects();
       $('adminListCount').textContent = state.decks.length;
       const isCreate = state.adminTab === 'create';
       $('adminPanelCreate').classList.toggle('hidden', !isCreate);
@@ -3487,6 +5196,8 @@
 
       if (isCreate) {
         renderAdminGroups();
+        if ($('groupIconPicker')) $('groupIconPicker').innerHTML = renderIconPickerHtml('inpGroupName', $('inpGroupName')?.value || '');
+        if ($('subjectIconPicker')) $('subjectIconPicker').innerHTML = renderIconPickerHtml('inpSubject', $('inpSubject')?.value || '');
         syncChangePassAttemptUI({ clearErrIfUnlocked: true });
       } else {
         renderManageList();
@@ -3586,6 +5297,7 @@
                 <select id="editSubGroup-${esc(d.id)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">${buildSubGroupOptions(d.group || '', d.subGroup || '')}</select>
               </div>
             </div>
+            <div id="editIconPicker-${esc(d.id)}" class="space-y-1.5">${renderIconPickerHtml('editSub-' + d.id, d.subject)}</div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
               <input id="editUrl-${esc(d.id)}" type="text" inputmode="url" value="${esc(d.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -3611,6 +5323,7 @@
           </div>` : ''}
         </div>`;
       }).join('') : `<div class="text-center py-8 text-sm text-slate-400">Chưa có bài tập nào trong kho.</div>`;
+      syncAllCustomSelects();
     }
 
     function updateAdminBtn() {
@@ -3638,7 +5351,9 @@
       $('viewLobby').classList.toggle('hidden', view !== 'lobby');
       $('viewDetail').classList.toggle('hidden', view !== 'detail');
       $('viewQuiz').classList.toggle('hidden', view !== 'quiz');
+      if (view !== 'quiz') $('mobileQuizNavBar')?.classList.add('hidden');
       $('btnMobilePalette')?.classList.toggle('hidden', view !== 'quiz');
+      applyFocusMode();
       updateQuizProgressBar();
       if (view === 'lobby') renderLobby();
       else if (view === 'detail') {
@@ -3830,6 +5545,22 @@
       } else if (act === 'close-welcome') {
         try { localStorage.setItem('quiz_welcome_seen_v1', '1'); } catch {}
         $('welcomeModal')?.close();
+      } else if (act === 'open-guide') {
+        $('guideModal')?.showModal();
+      } else if (act === 'close-guide') {
+        $('guideModal')?.close();
+      } else if (act === 'rename-group') {
+        const g = btn.dataset.group;
+        if (!g) return;
+        state.editingRenameGroup = g;
+        $('inpRenameGroup').value = g;
+        openIconPickers['inpRenameGroup'] = false;
+        iconPinMode['inpRenameGroup'] = false;
+        refreshIconPicker('inpRenameGroup');
+        $('adminRenameGroupModal')?.showModal();
+      } else if (act === 'close-rename-group') {
+        state.editingRenameGroup = null;
+        $('adminRenameGroupModal')?.close();
       } else if (act === 'open-admin') {
         if (state.isAdmin) {
           state.editingDeckId = null;
@@ -4103,6 +5834,22 @@
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(state.quizViewMode === 'single' ? 'Chế độ xem: Từng câu một' : 'Chế độ xem: Cuộn tất cả');
+      } else if (act === 'toggle-focus-mode') {
+        state.focusMode = !state.focusMode;
+        try { localStorage.setItem('quiz_focus_mode', state.focusMode ? '1' : '0'); } catch {}
+        applyFocusMode();
+        showToast(state.focusMode ? '🎯 Đã bật chế độ Tập trung' : 'Đã tắt chế độ Tập trung');
+      } else if (act === 'pick-icon') {
+        applyPickedIcon(btn.dataset.target, btn.dataset.icon || '');
+      } else if (act === 'toggle-icon-drawer') {
+        const tgt = btn.dataset.target;
+        openIconPickers[tgt] = !openIconPickers[tgt];
+        if (!openIconPickers[tgt]) iconPinMode[tgt] = false;
+        refreshIconPicker(tgt);
+      } else if (act === 'toggle-icon-pin-mode') {
+        const tgt = btn.dataset.target;
+        iconPinMode[tgt] = !iconPinMode[tgt];
+        refreshIconPicker(tgt);
       } else if (act === 'focus-prev') {
         state.holdQidInFilter = null;
         if (state.focusIndex > 0) {
@@ -4710,6 +6457,31 @@
         const targetId = btn.dataset.target;
         const inp = $(targetId);
         if (inp) setPasswordFieldVisible(targetId, inp.type === 'password');
+      } else if (act === 'download-html') {
+        const prevTxt = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Đang tạo file HTML...';
+        try {
+          const customGas = $('inpExportGasUrl')?.value || '';
+          const htmlOut = await buildStandaloneHtmlForDownload(customGas);
+          triggerTextDownload('index.html', htmlOut, 'text/html;charset=utf-8');
+          showToast('Đã tải xuống file index.html');
+        } catch (err) {
+          showToast(err.message || 'Không thể tạo file HTML');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prevTxt;
+        }
+      } else if (act === 'download-gs') {
+        const gsOut = await getCodeGsContent();
+        if (!gsOut) { showToast('Không tìm thấy mã nguồn Code.gs'); return; }
+        triggerTextDownload('Code.gs', gsOut, 'text/plain;charset=utf-8');
+        showToast('Đã tải xuống file Code.gs');
+      } else if (act === 'copy-gs') {
+        const gsOut = await getCodeGsContent();
+        if (!gsOut) { showToast('Không tìm thấy mã nguồn Code.gs'); return; }
+        const ok = await copyTextToClipboard(gsOut);
+        showToast(ok ? 'Đã sao chép toàn bộ Code.gs' : 'Không thể tự động sao chép, vui lòng dùng nút Tải file Code.gs');
       }
     });
 
@@ -4979,13 +6751,88 @@
       showToast(`Đã xuất "${title}" (${subject})`);
     });
 
+    $('adminRenameGroupForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const oldName = state.editingRenameGroup;
+      const newName = $('inpRenameGroup').value.trim();
+      if (!oldName || !newName) return;
+      if (oldName !== newName && state.groups.includes(newName)) {
+        showToast('Tên nhóm thẻ này đã tồn tại');
+        return;
+      }
+      $('adminRenameGroupModal')?.close();
+      state.editingRenameGroup = null;
+      if (oldName === newName) return;
+
+      state.groups = state.groups.map(g => g === oldName ? newName : g);
+      if (state.groupPasswords[oldName] !== undefined) {
+        state.groupPasswords[newName] = state.groupPasswords[oldName];
+        delete state.groupPasswords[oldName];
+      }
+      if (state.lockedGroups[oldName] !== undefined) {
+        state.lockedGroups[newName] = state.lockedGroups[oldName];
+        delete state.lockedGroups[oldName];
+      }
+      let changedSubs = false;
+      if (state.subGroups[oldName] !== undefined) {
+        state.subGroups[newName] = state.subGroups[oldName];
+        delete state.subGroups[oldName];
+        changedSubs = true;
+      }
+      let changedDecks = false;
+      state.decks.forEach(d => {
+        if (d.group === oldName) { d.group = newName; changedDecks = true; }
+      });
+      if (state.activeGroup === oldName) state.activeGroup = newName;
+      if (state.adminGroupFilter === oldName) state.adminGroupFilter = newName;
+
+      if (!await syncGroupsToAdminSheet(changedSubs || changedDecks)) return;
+      if (changedSubs && !await syncSubGroupsToAdminSheet(changedDecks)) return;
+      if (changedDecks && !await syncDecksToAdminSheet()) return;
+      renderAdminGroups();
+      renderManageList();
+      renderLobby();
+      showToast(`Đã cập nhật nhóm "${newName}"`);
+    });
+
+    document.addEventListener('click', e => {
+      const cToggle = e.target.closest('[data-cselect-toggle]');
+      if (cToggle) {
+        const wrap = cToggle.closest('.cselect-wrap');
+        const wasOpen = wrap?.dataset.open === '1';
+        closeAllCustomSelects(wrap);
+        if (wrap) {
+          wrap.dataset.open = wasOpen ? '0' : '1';
+          if (wrap._targetSelect) syncCustomSelect(wrap._targetSelect);
+        }
+        return;
+      }
+      const cOpt = e.target.closest('[data-cselect-opt]');
+      if (cOpt) {
+        const wrap = cOpt.closest('.cselect-wrap');
+        const sel = wrap?._targetSelect;
+        if (sel) {
+          sel.value = cOpt.dataset.cselectOpt ?? '';
+          wrap.dataset.open = '0';
+          syncCustomSelect(sel);
+          sel.dispatchEvent(new Event('input', { bubbles: true }));
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return;
+      }
+      if (!e.target.closest('.cselect-wrap')) closeAllCustomSelects();
+    });
+
     document.addEventListener('input', e => {
       if (e.target.id === 'inpGroup') { refreshSubGroupSuggest(e.target.value); }
       else if (e.target.id === 'inpParentGroupForSub') { renderAdminSubGroups(); }
       else if (e.target.id && e.target.id.startsWith('editGroup-')) {
         const did = e.target.id.slice('editGroup-'.length);
         const subSel = $(`editSubGroup-${did}`);
-        if (subSel) subSel.innerHTML = buildSubGroupOptions(e.target.value, '');
+        if (subSel) {
+          subSel.innerHTML = buildSubGroupOptions(e.target.value, '');
+          syncCustomSelect(subSel);
+        }
       }
       else if (e.target.id === 'inpCustomChunk') {
         const val = parseInt(e.target.value, 10);
