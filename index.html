@@ -1289,7 +1289,14 @@
 
   <!-- MODAL GỬI BÁO LỖI / GÓP Ý -->
   <dialog id="feedbackModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-lg w-[94%] shadow-2xl border border-slate-200">
-    <form id="feedbackForm" class="flex flex-col max-h-[90dvh]">
+    <form id="feedbackForm" class="relative flex flex-col max-h-[90dvh]">
+      <div id="fbSendingOverlay" class="hidden absolute inset-0 z-20 bg-white/95 rounded-2xl flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <span class="w-10 h-10 rounded-full border-[3px] border-indigo-600 border-t-transparent animate-spin"></span>
+        <div class="space-y-1">
+          <p class="text-sm font-bold text-slate-900">Đang gửi phản hồi...</p>
+          <p class="text-xs text-slate-500">Vui lòng chờ trong giây lát</p>
+        </div>
+      </div>
       <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">💬</div>
@@ -1326,7 +1333,7 @@
 
       <div class="p-3.5 sm:p-4 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
         <button type="button" data-action="close-feedback" class="btn-fx px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">Hủy</button>
-        <button id="btnSubmitFeedback" type="submit" class="btn-fx px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm">
+        <button id="btnSubmitFeedback" type="submit" class="btn-fx px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm inline-flex items-center gap-2">
           Gửi phản hồi
         </button>
       </div>
@@ -1351,8 +1358,8 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-action="refresh-admin-inbox" class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Tải lại hòm thư">↻ Tải lại</button>
-            <button id="btnMarkAllFbRead" type="button" data-action="mark-all-fb-read" class="btn-fx px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Đã đọc hết</button>
+            <button id="btnRefreshAdminInbox" type="button" data-action="refresh-admin-inbox" class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5" title="Tải lại hòm thư">↻ Tải lại</button>
+            <button id="btnMarkAllFbRead" type="button" data-action="mark-all-fb-read" class="btn-fx px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5">Đã đọc hết</button>
             <button type="button" data-action="close-admin-inbox" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
           </div>
         </div>
@@ -1367,7 +1374,7 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" data-action="filter-admin-inbox" data-filter="all" class="inbox-filter-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-semibold border">Tất cả (<span id="fbCountAll">0</span>)</button>
           <button type="button" data-action="filter-admin-inbox" data-filter="new" class="inbox-filter-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-semibold border">Chưa đọc (<span id="fbCountUnread">0</span>)</button>
-          <button type="button" data-action="filter-admin-inbox" data-filter="done" class="inbox-filter-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-semibold border">Đã xử lý (<span id="fbCountDone">0</span>)</button>
+          <button type="button" data-action="filter-admin-inbox" data-filter="read" class="inbox-filter-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-semibold border">Đã đọc (<span id="fbCountRead">0</span>)</button>
         </div>
       </div>
 
@@ -1588,6 +1595,8 @@ const CHUNK_SIZE = 85000; // < 100KB giới hạn mỗi key của CacheService
 const MAX_AUTH_ATTEMPTS = 5;
 const AUTH_LOCK_SEC = 900; // Khóa tạm 15 phút nếu nhập sai quá 5 lần
 const MAX_FEEDBACK_ROWS = 500;
+const FEEDBACK_RETENTION_DAYS = 90;
+const FEEDBACK_RETENTION_MS = FEEDBACK_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getDecks';
@@ -1655,6 +1664,12 @@ function doPost(e) {
       return jsonOut({ ok: true });
     }
 
+    if (action === 'getFeedbacks') {
+      verifyPass_(body.password);
+      const items = readFeedbacks_(true);
+      return jsonOut({ ok: true, feedbacks: items });
+    }
+
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
     try {
@@ -1696,26 +1711,20 @@ function doPost(e) {
         return jsonOut({ ok: true, feedback: saved });
       }
 
-      if (action === 'getFeedbacks') {
-        verifyPass_(body.password);
-        const items = readFeedbacks_();
-        return jsonOut({ ok: true, feedbacks: items });
-      }
-
       if (action === 'updateFeedbackStatus') {
         verifyPass_(body.password);
         const id = String(body.id || '').trim();
         const status = String(body.status || '').trim();
         const markAll = Boolean(body.markAll);
-        const items = updateFeedbackStatus_(id, status, markAll);
-        return jsonOut({ ok: true, feedbacks: items });
+        const result = updateFeedbackStatus_(id, status, markAll);
+        return jsonOut({ ok: true, status: result.status, updated: result.updated });
       }
 
       if (action === 'deleteFeedback') {
         verifyPass_(body.password);
         const id = String(body.id || '').trim();
-        const items = deleteFeedbackById_(id);
-        return jsonOut({ ok: true, feedbacks: items });
+        const deleted = deleteFeedbackById_(id);
+        return jsonOut({ ok: true, id: id, deleted: deleted });
       }
 
       return jsonOut({ ok: false, error: 'Action POST không hợp lệ' });
@@ -2271,24 +2280,39 @@ function sanitizeSheetCell_(val) {
   return s;
 }
 
-function readFeedbacks_() {
+function isFeedbackExpired_(createdAt, nowMs) {
+  if (!createdAt) return false;
+  const ts = Date.parse(String(createdAt));
+  if (isNaN(ts)) return false;
+  return (nowMs - ts) > FEEDBACK_RETENTION_MS;
+}
+
+function readFeedbacks_(autoPrune) {
+  const shouldPrune = autoPrune !== false;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const headers = ['ID', 'Thoi_Gian', 'Loai', 'Nguoi_Gui', 'Ngu_Canh', 'Noi_Dung', 'Trang_Thai'];
   const sh = getOrCreateSheet_(ss, SHEET_FEEDBACK, headers);
   const lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
   const rows = sh.getRange(2, 1, lastRow - 1, headers.length).getDisplayValues();
+  const nowMs = Date.now();
   const items = [];
+  let hadExpired = false;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const id = String(r[0] || '').trim();
     const message = String(r[5] || '').trim();
     if (!id && !message) continue;
+    const createdAt = String(r[1] || '').trim();
+    if (isFeedbackExpired_(createdAt, nowMs)) {
+      hadExpired = true;
+      continue;
+    }
     const rawStatus = String(r[6] || 'new').trim().toLowerCase();
-    const status = (rawStatus === 'done' || rawStatus === 'read') ? rawStatus : 'new';
+    const status = (rawStatus === 'read' || rawStatus === 'done') ? 'read' : 'new';
     items.push({
       id: id || ('fb-row-' + (i + 2)),
-      createdAt: String(r[1] || '').trim(),
+      createdAt: createdAt,
       category: String(r[2] || 'Khác').trim(),
       sender: String(r[3] || '').trim(),
       context: String(r[4] || '').trim(),
@@ -2297,20 +2321,30 @@ function readFeedbacks_() {
     });
   }
   items.reverse();
-  return items;
+  if (shouldPrune && (hadExpired || items.length > MAX_FEEDBACK_ROWS)) {
+    const pruneLock = LockService.getScriptLock();
+    if (pruneLock.tryLock(3000)) {
+      try { writeFeedbacks_(items); } finally { pruneLock.releaseLock(); }
+    }
+  }
+  return items.slice(0, MAX_FEEDBACK_ROWS);
 }
 
 function writeFeedbacks_(items) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const headers = ['ID', 'Thoi_Gian', 'Loai', 'Nguoi_Gui', 'Ngu_Canh', 'Noi_Dung', 'Trang_Thai'];
   const sh = getOrCreateSheet_(ss, SHEET_FEEDBACK, headers);
+  const nowMs = Date.now();
+  const valid = (items || []).filter(function(it) {
+    return !isFeedbackExpired_(it && it.createdAt, nowMs);
+  });
   sh.clearContents();
   sh.getRange(1, 1, 1, headers.length).setValues([headers]);
-  const ordered = (items || []).slice(0, MAX_FEEDBACK_ROWS).reverse();
+  const ordered = valid.slice(0, MAX_FEEDBACK_ROWS).reverse();
   if (!ordered.length) return;
   const rows = ordered.map(function(it) {
     const rawSt = String(it.status || 'new').trim().toLowerCase();
-    const status = (rawSt === 'done' || rawSt === 'read') ? rawSt : 'new';
+    const status = (rawSt === 'read' || rawSt === 'done') ? 'read' : 'new';
     return [
       sanitizeSheetCell_(it.id || ('fb-' + Date.now())),
       sanitizeSheetCell_(it.createdAt || new Date().toISOString()),
@@ -2353,39 +2387,76 @@ function appendFeedback_(body) {
     message: message,
     status: 'new'
   };
-  const existing = readFeedbacks_();
-  existing.unshift(item);
-  writeFeedbacks_(existing);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['ID', 'Thoi_Gian', 'Loai', 'Nguoi_Gui', 'Ngu_Canh', 'Noi_Dung', 'Trang_Thai'];
+  const sh = getOrCreateSheet_(ss, SHEET_FEEDBACK, headers);
+  sh.appendRow([
+    sanitizeSheetCell_(item.id),
+    sanitizeSheetCell_(item.createdAt),
+    sanitizeSheetCell_(item.category),
+    sanitizeSheetCell_(item.sender),
+    sanitizeSheetCell_(item.context),
+    sanitizeSheetCell_(item.message),
+    item.status
+  ]);
+  // Dọn các thư quá hạn 90 ngày hoặc vượt quá giới hạn tối đa nếu cần
+  if (sh.getLastRow() > MAX_FEEDBACK_ROWS + 1) {
+    readFeedbacks_(true);
+  }
   return item;
 }
 
 function updateFeedbackStatus_(id, status, markAll) {
-  const allowedStatus = ['new', 'read', 'done'];
-  const nextStatus = allowedStatus.indexOf(status) >= 0 ? status : 'done';
-  const items = readFeedbacks_();
-  let changed = false;
-  for (let i = 0; i < items.length; i++) {
-    if (markAll) {
-      if (items[i].status === 'new') {
-        items[i].status = nextStatus;
-        changed = true;
+  const nextStatus = (status === 'new') ? 'new' : 'read';
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['ID', 'Thoi_Gian', 'Loai', 'Nguoi_Gui', 'Ngu_Canh', 'Noi_Dung', 'Trang_Thai'];
+  const sh = getOrCreateSheet_(ss, SHEET_FEEDBACK, headers);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return { status: nextStatus, updated: 0 };
+
+  if (markAll) {
+    const statusRange = sh.getRange(2, 7, lastRow - 1, 1);
+    const vals = statusRange.getDisplayValues();
+    let updated = 0;
+    for (let i = 0; i < vals.length; i++) {
+      const cur = String(vals[i][0] || 'new').trim().toLowerCase();
+      if (cur !== 'read' && cur !== 'done') {
+        vals[i][0] = 'read';
+        updated++;
+      } else if (cur === 'done') {
+        vals[i][0] = 'read';
       }
-    } else if (items[i].id === id) {
-      items[i].status = nextStatus;
-      changed = true;
-      break;
+    }
+    if (updated > 0) statusRange.setValues(vals);
+    return { status: 'read', updated: updated };
+  }
+
+  if (!id) throw new Error('Thiếu mã phản hồi cần cập nhật');
+  const ids = sh.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0] || '').trim() === id) {
+      sh.getRange(i + 2, 7).setValue(nextStatus);
+      return { status: nextStatus, updated: 1 };
     }
   }
-  if (changed) writeFeedbacks_(items);
-  return items;
+  return { status: nextStatus, updated: 0 };
 }
 
 function deleteFeedbackById_(id) {
   if (!id) throw new Error('Thiếu mã phản hồi cần xóa');
-  const items = readFeedbacks_();
-  const next = items.filter(function(it) { return it.id !== id; });
-  if (next.length !== items.length) writeFeedbacks_(next);
-  return next;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers = ['ID', 'Thoi_Gian', 'Loai', 'Nguoi_Gui', 'Ngu_Canh', 'Noi_Dung', 'Trang_Thai'];
+  const sh = getOrCreateSheet_(ss, SHEET_FEEDBACK, headers);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return false;
+  const ids = sh.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0] || '').trim() === id) {
+      sh.deleteRow(i + 2);
+      return true;
+    }
+  }
+  return false;
 }
 
 function jsonOut(obj) {
@@ -5911,18 +5982,44 @@ function jsonOut(obj) {
     }
 
     const FEEDBACK_LOCAL_KEY = 'quiz_feedback_local_v1';
-    const FEEDBACK_SENDER_KEY = 'quiz_feedback_sender_v1';
     const FEEDBACK_COOLDOWN_MS = 15000;
+    const FEEDBACK_RETENTION_DAYS = 90;
+    const FEEDBACK_RETENTION_MS = FEEDBACK_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const MINI_SPINNER_HTML = '<span class="inline-block w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0"></span>';
+    const busyFeedbackActions = new Map();
+    let busyMarkAllFb = false;
+    let feedbackSubmitting = false;
 
     function isUnsupportedFeedbackAction(errMsg) {
       return /action.*không hợp lệ|không hỗ trợ/i.test(String(errMsg || ''));
+    }
+
+    function normalizeFeedbackItem(item) {
+      const st = String(item?.status || 'new').trim().toLowerCase();
+      return {
+        ...item,
+        status: (st === 'read' || st === 'done') ? 'read' : 'new'
+      };
+    }
+
+    function pruneExpiredFeedbackList(list) {
+      const now = Date.now();
+      return (Array.isArray(list) ? list : [])
+        .filter(item => {
+          const ts = Date.parse(String(item?.createdAt || ''));
+          return isNaN(ts) || (now - ts) <= FEEDBACK_RETENTION_MS;
+        })
+        .map(normalizeFeedbackItem);
     }
 
     function readLocalFeedbacks() {
       try {
         const raw = localStorage.getItem(FEEDBACK_LOCAL_KEY);
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
+        if (!Array.isArray(arr)) return [];
+        const pruned = pruneExpiredFeedbackList(arr);
+        if (pruned.length !== arr.length) writeLocalFeedbacks(pruned);
+        return pruned;
       } catch {
         return [];
       }
@@ -5930,7 +6027,7 @@ function jsonOut(obj) {
 
     function writeLocalFeedbacks(list) {
       try {
-        const clean = (Array.isArray(list) ? list : []).slice(0, 200);
+        const clean = pruneExpiredFeedbackList(list).slice(0, 200);
         localStorage.setItem(FEEDBACK_LOCAL_KEY, JSON.stringify(clean));
       } catch {}
     }
@@ -5984,9 +6081,22 @@ function jsonOut(obj) {
       });
     }
 
+    function setFeedbackSendingUI(isSending) {
+      feedbackSubmitting = Boolean(isSending);
+      $('fbSendingOverlay')?.classList.toggle('hidden', !feedbackSubmitting);
+      const btn = $('btnSubmitFeedback');
+      if (btn) {
+        btn.disabled = feedbackSubmitting;
+        btn.innerHTML = feedbackSubmitting
+          ? `${MINI_SPINNER_HTML}<span>Đang gửi...</span>`
+          : 'Gửi phản hồi';
+      }
+    }
+
     function openFeedbackModal() {
       state.selectedFeedbackCat = 'Lỗi câu hỏi / đáp án';
       syncFeedbackCatButtons();
+      setFeedbackSendingUI(false);
       const msgInp = $('inpFbMessage');
       const errEl = $('fbFormErr');
       const cntEl = $('fbCharCount');
@@ -5997,26 +6107,44 @@ function jsonOut(obj) {
       setTimeout(() => msgInp?.focus(), 60);
     }
 
+    function syncInboxHeaderControls(unreadCount) {
+      const refBtn = $('btnRefreshAdminInbox');
+      if (refBtn) {
+        refBtn.disabled = state.feedbackLoading;
+        refBtn.innerHTML = state.feedbackLoading
+          ? `${MINI_SPINNER_HTML}<span>Đang tải...</span>`
+          : '↻ Tải lại';
+      }
+      const markBtn = $('btnMarkAllFbRead');
+      if (markBtn) {
+        markBtn.disabled = busyMarkAllFb || unreadCount === 0;
+        markBtn.innerHTML = busyMarkAllFb
+          ? `${MINI_SPINNER_HTML}<span>Đang xử lý...</span>`
+          : 'Đã đọc hết';
+      }
+    }
+
     function renderAdminInbox() {
       const listEl = $('adminInboxList');
       if (!listEl) return;
-      const items = Array.isArray(state.feedbacks) ? state.feedbacks : [];
+      const items = Array.isArray(state.feedbacks) ? state.feedbacks.map(normalizeFeedbackItem) : [];
+      state.feedbacks = items;
       const allCount = items.length;
       const unreadCount = items.filter(f => f.status === 'new').length;
-      const doneCount = items.filter(f => f.status === 'done').length;
+      const readCount = items.filter(f => f.status === 'read').length;
 
       state.unreadFeedbackCount = unreadCount;
       updateAdminInboxBadges();
 
       if ($('fbCountAll')) $('fbCountAll').textContent = String(allCount);
       if ($('fbCountUnread')) $('fbCountUnread').textContent = String(unreadCount);
-      if ($('fbCountDone')) $('fbCountDone').textContent = String(doneCount);
+      if ($('fbCountRead')) $('fbCountRead').textContent = String(readCount);
       if ($('adminInboxSummary')) {
         $('adminInboxSummary').textContent = allCount
-          ? `${allCount} phản hồi • ${unreadCount} chưa đọc • ${doneCount} đã xử lý`
-          : 'Chưa có phản hồi nào từ người dùng';
+          ? `${allCount} phản hồi • ${unreadCount} chưa đọc • ${readCount} đã đọc • Tự xóa sau ${FEEDBACK_RETENTION_DAYS} ngày`
+          : `Chưa có phản hồi nào • Thư tự xóa sau ${FEEDBACK_RETENTION_DAYS} ngày`;
       }
-      if ($('btnMarkAllFbRead')) $('btnMarkAllFbRead').disabled = unreadCount === 0;
+      syncInboxHeaderControls(unreadCount);
       $('adminInboxFallbackNotice')?.classList.toggle('hidden', !state.feedbackUsingLocalFallback);
 
       document.querySelectorAll('.inbox-filter-btn').forEach(btn => {
@@ -6036,15 +6164,15 @@ function jsonOut(obj) {
 
       const filtered = items.filter(f => {
         if (state.feedbackFilter === 'new') return f.status === 'new';
-        if (state.feedbackFilter === 'done') return f.status === 'done';
+        if (state.feedbackFilter === 'read') return f.status === 'read';
         return true;
       });
 
       if (!filtered.length) {
         const emptyText = state.feedbackFilter === 'new'
           ? 'Tuyệt vời! Bạn đã đọc hết tất cả phản hồi.'
-          : (state.feedbackFilter === 'done'
-            ? 'Chưa có phản hồi nào được đánh dấu đã xử lý.'
+          : (state.feedbackFilter === 'read'
+            ? 'Chưa có phản hồi nào ở mục Đã đọc.'
             : 'Hòm thư đang trống. Phản hồi từ nút 💬 Góp ý sẽ xuất hiện tại đây.');
         listEl.innerHTML = `<div class="py-12 text-center space-y-1.5">
           <div class="text-3xl">📭</div>
@@ -6055,18 +6183,23 @@ function jsonOut(obj) {
 
       listEl.innerHTML = filtered.map(item => {
         const isNew = item.status === 'new';
-        const isDone = item.status === 'done';
+        const busyKind = busyFeedbackActions.get(item.id) || '';
+        const isBusy = Boolean(busyKind) || busyMarkAllFb;
         const statusBadge = isNew
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">Mới</span>`
-          : (isDone
-            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Đã xử lý</span>`
-            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Đã đọc</span>`);
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">Chưa đọc</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Đã đọc</span>`;
         const cardBorder = isNew
           ? 'border-indigo-300 bg-indigo-50/40'
-          : (isDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white');
+          : 'border-slate-200 bg-white';
         const sender = String(item.sender || '').trim();
         const ctx = String(item.context || '').trim();
         const cat = String(item.category || 'Khác').trim();
+        const toggleLabel = busyKind === 'status'
+          ? `${MINI_SPINNER_HTML}<span>Đang lưu...</span>`
+          : (isNew ? '✓ Đánh dấu đã đọc' : '↩ Đánh dấu chưa đọc');
+        const deleteLabel = busyKind === 'delete'
+          ? `${MINI_SPINNER_HTML}<span>Đang xóa...</span>`
+          : '🗑 Xóa';
         return `<article class="p-3.5 sm:p-4 rounded-xl border ${cardBorder} space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -6079,12 +6212,8 @@ function jsonOut(obj) {
           ${ctx ? `<div class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Mục liên quan:</span> ${esc(ctx)}</div>` : ''}
           <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap break-words bg-white/90 border border-slate-200/80 rounded-lg p-3">${esc(item.message || '')}</div>
           <div class="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
-            ${isNew ? `<button type="button" data-action="set-fb-status" data-id="${esc(item.id)}" data-status="read" class="btn-fx px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">✓ Đã đọc</button>` : ''}
-            ${!isDone
-              ? `<button type="button" data-action="set-fb-status" data-id="${esc(item.id)}" data-status="done" class="btn-fx px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">✔ Đã xử lý</button>`
-              : `<button type="button" data-action="set-fb-status" data-id="${esc(item.id)}" data-status="read" class="btn-fx px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">↩ Mở lại</button>`}
-            ${!isNew ? `<button type="button" data-action="set-fb-status" data-id="${esc(item.id)}" data-status="new" class="btn-fx px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Đánh dấu mới</button>` : ''}
-            <button type="button" data-action="delete-fb-item" data-id="${esc(item.id)}" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">🗑 Xóa</button>
+            <button type="button" ${isBusy ? 'disabled' : ''} data-action="set-fb-status" data-id="${esc(item.id)}" data-status="${isNew ? 'read' : 'new'}" class="btn-fx px-2.5 py-1 rounded-lg ${isNew ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} disabled:opacity-60 text-xs font-semibold inline-flex items-center gap-1.5">${toggleLabel}</button>
+            <button type="button" ${isBusy ? 'disabled' : ''} data-action="delete-fb-item" data-id="${esc(item.id)}" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-600 text-xs font-semibold inline-flex items-center gap-1.5">${deleteLabel}</button>
           </div>
         </article>`;
       }).join('');
@@ -6101,7 +6230,7 @@ function jsonOut(obj) {
         } else {
           const res = await callGas({ action: 'getFeedbacks', password: state.adminPassword });
           if (res?.ok && Array.isArray(res.feedbacks)) {
-            state.feedbacks = res.feedbacks;
+            state.feedbacks = pruneExpiredFeedbackList(res.feedbacks);
             state.feedbackUsingLocalFallback = false;
           } else if (isUnsupportedFeedbackAction(res?.error)) {
             state.feedbacks = readLocalFeedbacks();
@@ -6172,35 +6301,58 @@ function jsonOut(obj) {
 
     async function updateFeedbackStatusUI(id, status, markAll = false) {
       if (!state.isAdmin || !state.adminPassword) return;
+      const nextStatus = status === 'new' ? 'new' : 'read';
+      if (markAll) {
+        if (busyMarkAllFb) return;
+      } else {
+        if (!id || busyFeedbackActions.has(id)) return;
+      }
+
       if (state.feedbackUsingLocalFallback || !GAS_API_URL) {
         state.feedbacks = state.feedbacks.map(f => {
           if (markAll) return f.status === 'new' ? { ...f, status: 'read' } : f;
-          return f.id === id ? { ...f, status } : f;
+          return f.id === id ? { ...f, status: nextStatus } : f;
         });
         writeLocalFeedbacks(state.feedbacks);
         renderAdminInbox();
-        showToast(markAll ? 'Đã đánh dấu đã đọc tất cả' : 'Đã cập nhật trạng thái phản hồi');
+        showToast(markAll ? 'Đã đánh dấu đã đọc tất cả' : (nextStatus === 'read' ? 'Đã đánh dấu đã đọc' : 'Đã chuyển về chưa đọc'));
         return;
       }
+
+      if (markAll) busyMarkAllFb = true;
+      else busyFeedbackActions.set(id, 'status');
+      renderAdminInbox();
+
       try {
         const res = await callGas({
           action: 'updateFeedbackStatus',
           password: state.adminPassword,
           id: markAll ? '' : id,
-          status: markAll ? 'read' : status,
+          status: markAll ? 'read' : nextStatus,
           markAll
         });
         if (!res?.ok) throw new Error(res?.error || 'Không thể cập nhật trạng thái');
-        if (Array.isArray(res.feedbacks)) state.feedbacks = res.feedbacks;
-        renderAdminInbox();
-        showToast(markAll ? 'Đã đánh dấu đã đọc tất cả' : 'Đã cập nhật trạng thái phản hồi');
+        if (Array.isArray(res.feedbacks)) {
+          state.feedbacks = pruneExpiredFeedbackList(res.feedbacks);
+        } else {
+          state.feedbacks = state.feedbacks.map(f => {
+            if (markAll) return f.status === 'new' ? { ...f, status: 'read' } : f;
+            return f.id === id ? { ...f, status: nextStatus } : f;
+          });
+        }
+        showToast(markAll ? 'Đã đánh dấu đã đọc tất cả' : (nextStatus === 'read' ? 'Đã đánh dấu đã đọc' : 'Đã chuyển về chưa đọc'));
       } catch (err) {
         showToast(err.message || 'Lỗi cập nhật trạng thái');
+      } finally {
+        if (markAll) busyMarkAllFb = false;
+        else busyFeedbackActions.delete(id);
+        renderAdminInbox();
       }
     }
 
     async function deleteFeedbackItemUI(id) {
       if (!state.isAdmin || !state.adminPassword || !id) return;
+      if (busyFeedbackActions.has(id) || busyMarkAllFb) return;
       if (state.feedbackUsingLocalFallback || !GAS_API_URL) {
         state.feedbacks = state.feedbacks.filter(f => f.id !== id);
         writeLocalFeedbacks(state.feedbacks);
@@ -6208,14 +6360,22 @@ function jsonOut(obj) {
         showToast('Đã xóa phản hồi');
         return;
       }
+      busyFeedbackActions.set(id, 'delete');
+      renderAdminInbox();
       try {
         const res = await callGas({ action: 'deleteFeedback', password: state.adminPassword, id });
         if (!res?.ok) throw new Error(res?.error || 'Không thể xóa phản hồi');
-        if (Array.isArray(res.feedbacks)) state.feedbacks = res.feedbacks;
-        renderAdminInbox();
+        if (Array.isArray(res.feedbacks)) {
+          state.feedbacks = pruneExpiredFeedbackList(res.feedbacks);
+        } else {
+          state.feedbacks = state.feedbacks.filter(f => f.id !== id);
+        }
         showToast('Đã xóa phản hồi');
       } catch (err) {
         showToast(err.message || 'Lỗi xóa phản hồi');
+      } finally {
+        busyFeedbackActions.delete(id);
+        renderAdminInbox();
       }
     }
 
@@ -8268,7 +8428,10 @@ function jsonOut(obj) {
       if (e.target === $('guideModal')) $('guideModal').close();
     });
     $('feedbackModal')?.addEventListener('click', e => {
-      if (e.target === $('feedbackModal')) $('feedbackModal').close();
+      if (e.target === $('feedbackModal') && !feedbackSubmitting) $('feedbackModal').close();
+    });
+    $('feedbackModal')?.addEventListener('cancel', e => {
+      if (feedbackSubmitting) e.preventDefault();
     });
     $('adminInboxModal')?.addEventListener('click', e => {
       if (e.target === $('adminInboxModal')) $('adminInboxModal').close();
@@ -8302,8 +8465,8 @@ function jsonOut(obj) {
         setErr('Nội dung tối đa 1000 ký tự.');
         return;
       }
-      const submitBtn = $('btnSubmitFeedback');
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Đang gửi...'; }
+      if (feedbackSubmitting) return;
+      setFeedbackSendingUI(true);
       try {
         const res = await submitFeedbackItem({
           category: state.selectedFeedbackCat || 'Khác',
@@ -8321,7 +8484,7 @@ function jsonOut(obj) {
           ? 'Đã gửi phản hồi vào hòm thư (lưu tạm trên máy này)'
           : 'Cảm ơn bạn! Phản hồi đã được gửi đến hòm thư Admin.');
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Gửi phản hồi'; }
+        setFeedbackSendingUI(false);
       }
     });
 
