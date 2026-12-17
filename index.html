@@ -1575,9 +1575,17 @@
 
   <!-- MỤC ĐANG TẢI VỀ (HIỂN THỊ TRÊN CẢ MÁY TÍNH & ĐIỆN THOẠI) -->
   <div id="loadingOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/35 flex items-center justify-center px-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl px-6 py-4 flex items-center gap-3.5 max-w-xs w-full justify-center">
-      <span class="w-6 h-6 rounded-full border-[3px] border-indigo-600 border-t-transparent animate-spin shrink-0"></span>
-      <span id="loadingText" class="text-sm font-semibold text-slate-800">Đang tải về...</span>
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl px-5 py-4 max-w-xs sm:max-w-sm w-full space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-5 h-5 rounded-full border-[2.5px] border-indigo-600 border-t-transparent animate-spin shrink-0"></span>
+          <span id="loadingText" class="text-sm font-semibold text-slate-800 truncate">Đang tải về...</span>
+        </div>
+        <span id="loadingPct" class="text-sm font-extrabold text-indigo-600 tabular-nums shrink-0">0%</span>
+      </div>
+      <div id="loadingBarTrack" class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="loadingBarFill" class="h-full w-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+      </div>
     </div>
   </div>
 
@@ -3425,9 +3433,78 @@ function jsonOut(obj) {
       }, 1000);
     }
 
+    let _loadingSeq = 0;
+    let _loadingPct = 0;
+    let _loadingCeiling = 88;
+    let _loadingTick = null;
+    let _loadingHideTimer = null;
+    let _loadingVisible = false;
+
+    function _renderLoadingProgress(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      _loadingPct = clamped;
+      const rounded = Math.round(clamped);
+      const fill = $('loadingBarFill');
+      const pctEl = $('loadingPct');
+      const track = $('loadingBarTrack');
+      if (fill) fill.style.transform = `scaleX(${(clamped / 100).toFixed(4)})`;
+      if (pctEl) pctEl.textContent = `${rounded}%`;
+      if (track) track.setAttribute('aria-valuenow', String(rounded));
+    }
+
+    function _stopLoadingTimers() {
+      if (_loadingTick) {
+        clearInterval(_loadingTick);
+        _loadingTick = null;
+      }
+      if (_loadingHideTimer) {
+        clearTimeout(_loadingHideTimer);
+        _loadingHideTimer = null;
+      }
+    }
+
+    function setGlobalLoadingProgress(pct, text, ceiling) {
+      if (!_loadingVisible) return;
+      if (typeof text === 'string' && text) $('loadingText').textContent = text;
+      if (typeof ceiling === 'number') _loadingCeiling = Math.max(pct, Math.min(99, ceiling));
+      if (typeof pct === 'number' && pct > _loadingPct) {
+        _renderLoadingProgress(pct);
+      }
+    }
+
     function setGlobalLoading(show, text = 'Đang tải về...') {
-      $('loadingText').textContent = text;
-      $('loadingOverlay').classList.toggle('hidden', !show);
+      const overlay = $('loadingOverlay');
+      if (show) {
+        _loadingSeq += 1;
+        _stopLoadingTimers();
+        _loadingVisible = true;
+        _loadingCeiling = 88;
+        $('loadingText').textContent = text;
+        _renderLoadingProgress(6);
+        overlay.classList.remove('hidden');
+        _loadingTick = setInterval(() => {
+          if (!_loadingVisible) return;
+          if (_loadingPct < _loadingCeiling) {
+            const gap = _loadingCeiling - _loadingPct;
+            const step = Math.max(0.5, gap * 0.14);
+            _renderLoadingProgress(Math.min(_loadingCeiling, _loadingPct + step));
+          }
+        }, 110);
+      } else {
+        _stopLoadingTimers();
+        if (!_loadingVisible) {
+          overlay.classList.add('hidden');
+          return;
+        }
+        const mySeq = _loadingSeq;
+        _loadingVisible = false;
+        _renderLoadingProgress(100);
+        _loadingHideTimer = setTimeout(() => {
+          if (_loadingSeq !== mySeq) return;
+          overlay.classList.add('hidden');
+          _renderLoadingProgress(0);
+        }, 190);
+      }
     }
 
     function setBadge(status, text) {
@@ -3580,6 +3657,7 @@ function jsonOut(obj) {
         state.loading = true;
         setBadge('loading', 'Đang tải về...');
         setGlobalLoading(true, 'Đang tải dữ liệu về...');
+        setGlobalLoadingProgress(18, 'Đang tải danh sách bài tập...', 84);
         renderLobby();
       }
       $('btnRefresh').disabled = true;
@@ -3594,6 +3672,7 @@ function jsonOut(obj) {
           data = await res.json();
         }
         if (Array.isArray(data?.decks)) {
+          setGlobalLoadingProgress(92, 'Đang hoàn tất dữ liệu...', 98);
           applyLobbyData(data);
           if (state.isAdmin) syncAdminUnreadFromResponse(data);
           const nextSig = getLobbyDataSignature();
@@ -3968,14 +4047,38 @@ function jsonOut(obj) {
       return out;
     }
 
-    async function fetchDirectFromSheet(sheetUrl) {
+    async function fetchDirectFromSheet(sheetUrl, onProgress) {
       const mId = String(sheetUrl || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
       if (!mId) throw new Error('Invalid sheet URL');
       const mGid = String(sheetUrl || '').match(/gid=(\d+)/);
       const csvUrl = `https://docs.google.com/spreadsheets/d/${mId[1]}/gviz/tq?tqx=out:csv&headers=1${mGid ? '&gid=' + mGid[1] : ''}`;
       const res = await fetch(csvUrl);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const txt = await res.text();
+      let txt = '';
+      const totalHeader = Number(res.headers.get('content-length') || 0);
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            received += value.byteLength;
+            txt += decoder.decode(value, { stream: true });
+            if (typeof onProgress === 'function') {
+              const ratio = totalHeader > 0
+                ? Math.min(1, received / totalHeader)
+                : Math.min(0.92, 1 - Math.exp(-received / 28000));
+              onProgress(ratio);
+            }
+          }
+        }
+        txt += decoder.decode();
+      } else {
+        txt = await res.text();
+      }
+      if (typeof onProgress === 'function') onProgress(1);
       if (txt.trim().startsWith('<')) throw new Error('HTML response');
       const questions = parseSheetCsvQuestions(txt);
       if (!questions.length) throw new Error('Empty sheet');
@@ -4025,13 +4128,25 @@ function jsonOut(obj) {
     const _richSyncInFlight = new Set();
     let _idlePrefetchScheduled = false;
 
-    function fetchDirectFromSheetDedupe(sheetUrl) {
+    function fetchDirectFromSheetDedupe(sheetUrl, onProgress) {
       const key = String(sheetUrl || '').trim();
       if (!key) return Promise.reject(new Error('Missing URL'));
-      if (_csvFetchInFlight.has(key)) return _csvFetchInFlight.get(key);
-      const p = fetchDirectFromSheet(key).finally(() => _csvFetchInFlight.delete(key));
-      _csvFetchInFlight.set(key, p);
-      return p;
+      const existing = _csvFetchInFlight.get(key);
+      if (existing) {
+        if (typeof onProgress === 'function') {
+          existing.listeners.add(onProgress);
+          if (existing.lastRatio > 0) onProgress(existing.lastRatio);
+        }
+        return existing.promise;
+      }
+      const entry = { listeners: new Set(), lastRatio: 0, promise: null };
+      if (typeof onProgress === 'function') entry.listeners.add(onProgress);
+      entry.promise = fetchDirectFromSheet(key, ratio => {
+        entry.lastRatio = ratio;
+        entry.listeners.forEach(fn => { try { fn(ratio); } catch {} });
+      }).finally(() => _csvFetchInFlight.delete(key));
+      _csvFetchInFlight.set(key, entry);
+      return entry.promise;
     }
 
     function hasRichMarkersInQuestions(qs) {
@@ -4201,6 +4316,7 @@ function jsonOut(obj) {
         }
       }
       setGlobalLoading(true, 'Đang tải bài tập về...');
+      setGlobalLoadingProgress(12, 'Đang kết nối Google Sheets...', 76);
       try {
         let loaded = null;
         let loadedRich = false;
@@ -4209,10 +4325,13 @@ function jsonOut(obj) {
         // rồi đồng bộ ngầm in đậm/nghiêng/gạch chân từ Code.gs ở nền (không chặn màn hình).
         if (!isLockedDeck && deck.sheetUrl) {
           try {
-            loaded = await fetchDirectFromSheetDedupe(deck.sheetUrl);
+            loaded = await fetchDirectFromSheetDedupe(deck.sheetUrl, ratio => {
+              setGlobalLoadingProgress(15 + Math.round(ratio * 65), 'Đang tải câu hỏi...', 82);
+            });
           } catch {}
         }
         if (!loaded && GAS_API_URL) {
+          setGlobalLoadingProgress(35, 'Đang tải đề từ máy chủ...', 86);
           try {
             const res = await fetchQuestionsViaGas(deck, forceRefresh);
             loaded = res.questions;
@@ -4221,10 +4340,12 @@ function jsonOut(obj) {
           } catch {}
         }
         if (isQuestionListValid(loaded)) {
+          setGlobalLoadingProgress(90, 'Đang xử lý câu hỏi...', 98);
           deck._missingSheet = false;
           deck.questions = loaded;
           deck._hasRichText = loadedRich;
           await idbSetQuestionCache(cacheUrl, loaded, loadedRich);
+          setGlobalLoadingProgress(100, 'Tải xong bài tập!', 100);
           if (!loadedRich && GAS_API_URL) {
             syncDeckRichTextInBackground(deck, cacheUrl, forceRefresh);
           }
