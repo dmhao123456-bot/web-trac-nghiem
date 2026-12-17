@@ -337,6 +337,8 @@
     .chem-sub, .chem-sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
     .chem-sub { bottom: -0.22em; }
     .chem-sup { top: -0.42em; }
+    .sheet-text { white-space: pre-wrap; tab-size: 4; -moz-tab-size: 4; overflow-wrap: anywhere; word-break: break-word; }
+    .sheet-rich-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
     #bgScene { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; overflow: hidden; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: strict; }
     #bgDayLayer { position: absolute; inset: 0; background: linear-gradient(180deg, #dbeeff 0%, #eef7ff 45%, #f8fafc 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
     #bgNightLayer { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #050a18 0%, #0b152b 52%, #111c33 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
@@ -1836,7 +1838,7 @@ function getCacheKeyForSheet_(sheetUrl) {
   const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
   const gidMatch = url.match(/[?#&]gid=(\d+)/);
   const gidPart = gidMatch ? ('_g' + gidMatch[1]) : '';
-  return 'qcache_v3_' + (match ? (match[1] + gidPart) : Utilities.base64EncodeWebSafe(url).slice(0, 40));
+  return 'qcache_v4_' + (match ? (match[1] + gidPart) : Utilities.base64EncodeWebSafe(url).slice(0, 40));
 }
 
 function readChunkedCache_(key) {
@@ -2198,6 +2200,91 @@ function normalizeQuestionType_(rawType) {
   return 'MCQ';
 }
 
+function preserveCellText_(val) {
+  const s = String(val === undefined || val === null ? '' : val).replace(/\r\n?/g, '\n');
+  if (!s.trim()) return '';
+  return s.replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, '').replace(/[ \t]+$/, '');
+}
+
+function getRunStyleFlags_(st) {
+  if (!st) return { b: false, i: false, u: false, s: false, m: false };
+  let ff = '';
+  try { ff = String(st.getFontFamily() || '').toLowerCase(); } catch (e) {}
+  const isMono = /(?:mono|courier|consolas|source code|fira code|jetbrains|inconsolata)/i.test(ff);
+  return {
+    b: st.isBold() === true,
+    i: st.isItalic() === true,
+    u: st.isUnderline() === true,
+    s: st.isStrikethrough() === true,
+    m: isMono
+  };
+}
+
+function wrapStyleMarkers_(text, flags) {
+  if (!text) return '';
+  let out = text;
+  if (flags.m) out = '\uE018' + out + '\uE019';
+  if (flags.s) out = '\uE016' + out + '\uE017';
+  if (flags.u) out = '\uE014' + out + '\uE015';
+  if (flags.i) out = '\uE012' + out + '\uE013';
+  if (flags.b) out = '\uE010' + out + '\uE011';
+  return out;
+}
+
+function richTextToEncoded_(rtv, fallbackDisplay) {
+  const fallback = preserveCellText_(fallbackDisplay);
+  if (!rtv) return fallback;
+  let fullText = '';
+  try { fullText = String(rtv.getText() || ''); } catch (e) { fullText = ''; }
+  if (!fullText) {
+    if (!fallback) return '';
+    try {
+      const cellFlags = getRunStyleFlags_(rtv.getTextStyle());
+      return wrapStyleMarkers_(fallback, cellFlags);
+    } catch (e) {
+      return fallback;
+    }
+  }
+  if (!fullText.trim()) return '';
+
+  let runs = [];
+  try { runs = rtv.getRuns() || []; } catch (e) { runs = []; }
+  if (!runs.length) return preserveCellText_(fullText);
+
+  // Merge adjacent runs with identical style so formulas/lines aren't fragmented
+  const merged = [];
+  for (let i = 0; i < runs.length; i++) {
+    const r = runs[i];
+    const t = String(r.getText() || '').replace(/\r\n?/g, '\n');
+    if (!t) continue;
+    const f = getRunStyleFlags_(r.getTextStyle());
+    const key = (f.b ? '1' : '0') + (f.i ? '1' : '0') + (f.u ? '1' : '0') + (f.s ? '1' : '0') + (f.m ? '1' : '0');
+    if (merged.length && merged[merged.length - 1].key === key) {
+      merged[merged.length - 1].text += t;
+    } else {
+      merged.push({ key: key, flags: f, text: t });
+    }
+  }
+  if (!merged.length) return preserveCellText_(fullText);
+
+  // Trim only pure empty leading/trailing blank lines at the outer edges without stripping indentation
+  while (merged.length && /^(?:[ \t]*\n)+$/.test(merged[0].text)) merged.shift();
+  if (merged.length) merged[0].text = merged[0].text.replace(/^(?:[ \t]*\n)+/, '');
+  while (merged.length && /^(?:\n[ \t]*)+$/.test(merged[merged.length - 1].text)) merged.pop();
+  if (merged.length) {
+    merged[merged.length - 1].text = merged[merged.length - 1].text
+      .replace(/(?:\n[ \t]*)+$/, '')
+      .replace(/[ \t]+$/, '');
+  }
+
+  let encoded = '';
+  for (let i = 0; i < merged.length; i++) {
+    if (!merged[i].text) continue;
+    encoded += wrapStyleMarkers_(merged[i].text, merged[i].flags);
+  }
+  return encoded || fallback;
+}
+
 function readQuizFromUrl_(sheetUrl) {
   const url = String(sheetUrl || '');
   const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
@@ -2214,20 +2301,27 @@ function readQuizFromUrl_(sheetUrl) {
   const lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
   const lastCol = Math.max(sh.getLastColumn(), 10);
-  const rows = sh.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+  const range = sh.getRange(2, 1, lastRow - 1, lastCol);
+  const rows = range.getDisplayValues();
+  let richRows = null;
+  try { richRows = range.getRichTextValues(); } catch (e) { richRows = null; }
   const questions = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
+    const rr = richRows ? richRows[i] : null;
     const part = String(r[0] || '').trim() || 'Phần chung';
     const type = normalizeQuestionType_(r[1]);
-    const qText = String(r[2] || '').trim();
-    if (!qText) continue;
+    const qText = richTextToEncoded_(rr ? rr[2] : null, r[2]);
+    if (!String(r[2] || '').trim() && !qText.replace(/[\uE010-\uE019]/g, '').trim()) continue;
 
-    const rawOpts = [r[3], r[4], r[5], r[6]].map(function(v) { return String(v || '').trim(); });
+    const rawOpts = [3, 4, 5, 6].map(function(colIdx) {
+      return richTextToEncoded_(rr ? rr[colIdx] : null, r[colIdx]);
+    });
     const ansRaw = String(r[7] || '').trim();
-    const explain = String(r[8] || '').trim();
+    const explain = richTextToEncoded_(rr ? rr[8] : null, r[8]);
     const img = String(r[9] || '').trim();
+    const video = lastCol >= 11 ? String(r[10] || '').trim() : '';
 
     const item = {
       id: 'q-' + (i + 1),
@@ -2235,14 +2329,15 @@ function readQuizFromUrl_(sheetUrl) {
       type: type,
       text: qText,
       explain: explain,
-      img: img
+      img: img,
+      video: video
     };
 
     if (type === 'MCQ') {
       const labels = ['A', 'B', 'C', 'D'];
       const opts = {};
       for (let k = 0; k < 4; k++) {
-        if (rawOpts[k] !== '') opts[labels[k]] = rawOpts[k];
+        if (rawOpts[k].replace(/[\uE010-\uE019]/g, '').trim() !== '') opts[labels[k]] = rawOpts[k];
       }
       item.options = opts;
       item.answer = ansRaw.toUpperCase();
@@ -2255,7 +2350,7 @@ function readQuizFromUrl_(sheetUrl) {
       }).filter(Boolean);
       const items = [];
       for (let k = 0; k < 4; k++) {
-        if (rawOpts[k] !== '') {
+        if (rawOpts[k].replace(/[\uE010-\uE019]/g, '').trim() !== '') {
           items.push({
             key: tfKeys[k],
             text: rawOpts[k],
@@ -2720,9 +2815,48 @@ function jsonOut(obj) {
     }
     const SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-','₍':'(','₎':')','ₙ':'n','ₘ':'m' };
     const SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
-    const chemHtml = s => esc(s)
-      .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋₍₎ₙₘ]+/g, m => `<sub class="chem-sub">${[...m].map(c => SUB_MAP[c] || c).join('')}</sub>`)
-      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => `<sup class="chem-sup">${[...m].map(c => SUP_MAP[c] || c).join('')}</sup>`);
+    const RICH_MARKER_OPEN = {
+      '\uE010': ['<strong class="font-bold">', '</strong>'],
+      '\uE012': ['<em class="italic">', '</em>'],
+      '\uE014': ['<u class="underline underline-offset-2">', '</u>'],
+      '\uE016': ['<s class="line-through">', '</s>'],
+      '\uE018': ['<span class="sheet-rich-mono">', '</span>']
+    };
+    const RICH_MARKER_CLOSE = {
+      '\uE011': '</strong>',
+      '\uE013': '</em>',
+      '\uE015': '</u>',
+      '\uE017': '</s>',
+      '\uE019': '</span>'
+    };
+    function decodeSheetRichMarkers(escapedHtml) {
+      if (!/[\uE010-\uE019]/.test(escapedHtml)) return escapedHtml;
+      const stack = [];
+      let out = escapedHtml.replace(/[\uE010-\uE019]/g, ch => {
+        const openPair = RICH_MARKER_OPEN[ch];
+        if (openPair) {
+          stack.push(openPair[1]);
+          return openPair[0];
+        }
+        const closeTag = RICH_MARKER_CLOSE[ch];
+        if (closeTag) {
+          const idx = stack.lastIndexOf(closeTag);
+          if (idx >= 0) {
+            let closed = '';
+            while (stack.length > idx) closed += stack.pop();
+            return closed;
+          }
+        }
+        return '';
+      });
+      while (stack.length) out += stack.pop();
+      return out;
+    }
+    const chemHtml = s => decodeSheetRichMarkers(
+      esc(s)
+        .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋₍₎ₙₘ]+/g, m => `<sub class="chem-sub">${[...m].map(c => SUB_MAP[c] || c).join('')}</sub>`)
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => `<sup class="chem-sup">${[...m].map(c => SUP_MAP[c] || c).join('')}</sup>`)
+    );
     const normStr = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
     const cleanPartName = p => String(p || 'Phần chung').replace(/\s*\(\s*\d+\s*câu\s*\)\s*$/i, '').trim() || 'Phần chung';
 
@@ -3553,7 +3687,7 @@ function jsonOut(obj) {
 
     const QUESTION_TTL_MS = 6 * 60 * 60 * 1000;
     function getCacheKey(url) {
-      return 'qcache_v5_' + encodeURIComponent(String(url || '').trim());
+      return 'qcache_v6_' + encodeURIComponent(String(url || '').trim());
     }
     function isQuestionListValid(qs) {
       if (!Array.isArray(qs) || !qs.length) return false;
@@ -3755,6 +3889,12 @@ function jsonOut(obj) {
       return rows;
     }
 
+    function preserveSheetCell(val) {
+      const s = String(val === undefined || val === null ? '' : val).replace(/\r\n?/g, '\n');
+      if (!s.trim()) return '';
+      return s.replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, '').replace(/[ \t]+$/, '');
+    }
+
     function parseSheetCsvQuestions(csvText) {
       let rows = parseCsvRows(csvText);
       if (!rows.length) throw new Error('Empty CSV');
@@ -3764,22 +3904,23 @@ function jsonOut(obj) {
         firstRow.forEach((name, i) => { if (name) headerIdx[name] = i; });
         rows = rows.slice(1);
       }
-      const getVal = (row, key, fallbackIdx) => {
+      const getVal = (row, key, fallbackIdx, preserveWs = false) => {
         const idx = headerIdx[key] !== undefined ? headerIdx[key] : fallbackIdx;
-        return (row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim() : '';
+        const raw = (row[idx] !== undefined && row[idx] !== null) ? String(row[idx]) : '';
+        return preserveWs ? preserveSheetCell(raw) : raw.trim();
       };
       const out = [];
       rows.forEach(row => {
-        const text = getVal(row, 'cau_hoi', 2);
-        if (!text) return;
+        const text = getVal(row, 'cau_hoi', 2, true);
+        if (!text.trim()) return;
         const part = getVal(row, 'phan', 0) || 'Chung';
         const rawType = getVal(row, 'loai', 1).toLowerCase();
-        const a = getVal(row, 'a', 3);
-        const b = getVal(row, 'b', 4);
-        const c = getVal(row, 'c', 5);
-        const d = getVal(row, 'd', 6);
+        const a = getVal(row, 'a', 3, true);
+        const b = getVal(row, 'b', 4, true);
+        const c = getVal(row, 'c', 5, true);
+        const d = getVal(row, 'd', 6, true);
         const ansRaw = getVal(row, 'dap_an', 7);
-        const explain = getVal(row, 'loi_giai', 8);
+        const explain = getVal(row, 'loi_giai', 8, true);
         const img = getVal(row, 'anh', 9);
         const video = getVal(row, 'video', 10);
         const id = 'q_' + (out.length + 1);
@@ -3794,16 +3935,16 @@ function jsonOut(obj) {
             { key: 'b', text: b, answer: ansParts[1] || 'S' },
             { key: 'c', text: c, answer: ansParts[2] || 'S' },
             { key: 'd', text: d, answer: ansParts[3] || 'S' }
-          ].filter(it => it.text);
+          ].filter(it => it.text.trim());
           out.push({ id, part, type: 'TF', text, items, explain, img, video });
         } else if (rawType.includes('ngắn') || rawType.includes('ngan') || rawType === 'short') {
           out.push({ id, part, type: 'SHORT', text, answer: ansRaw, explain, img, video });
         } else {
           const options = {};
-          if (a) options.A = a;
-          if (b) options.B = b;
-          if (c) options.C = c;
-          if (d) options.D = d;
+          if (a.trim()) options.A = a;
+          if (b.trim()) options.B = b;
+          if (c.trim()) options.C = c;
+          if (d.trim()) options.D = d;
           out.push({ id, part, type: 'MCQ', text, options, answer: ansRaw.toUpperCase(), explain, img, video });
         }
       });
@@ -3827,6 +3968,45 @@ function jsonOut(obj) {
       return questions;
     }
 
+    function normalizeGasQuestions(rawList) {
+      if (!Array.isArray(rawList)) return null;
+      return rawList.map(q => {
+        const t = String(q?.type || '').trim().toUpperCase();
+        let normType = t;
+        if (t.includes('ĐÚNG') || t.includes('DUNG') || t === 'TF') normType = 'TF';
+        else if (t.includes('NGẮN') || t.includes('NGAN') || t === 'SHORT') normType = 'SHORT';
+        else if (t.includes('TRẮC') || t.includes('TRAC') || t === 'MCQ' || !t) normType = 'MCQ';
+        if (normType === 'TF' && Array.isArray(q.items)) {
+          return {
+            ...q,
+            type: normType,
+            items: q.items.map(it => {
+              const u = String(it?.answer || '').trim().toUpperCase();
+              const normAns = (u === 'Đ' || u === 'D' || u === 'TRUE' || u === 'ĐÚNG' || u === 'DUNG' || u === '1') ? 'Đ' : 'S';
+              return { ...it, answer: normAns };
+            })
+          };
+        }
+        return { ...q, type: normType };
+      });
+    }
+
+    async function fetchQuestionsViaGas(deck, forceRefresh = false) {
+      if (!GAS_API_URL) return { questions: null, error: '' };
+      const data = await callGas({
+        action: 'getQuestions',
+        deckId: deck.id,
+        sheetUrl: deck.sheetUrl || '',
+        groupPassword: getUnlockedGroupPassword(deck.group),
+        adminPassword: state.isAdmin ? state.adminPassword : '',
+        forceRefresh: forceRefresh
+      });
+      if (Array.isArray(data?.questions)) {
+        return { questions: normalizeGasQuestions(data.questions), error: '' };
+      }
+      return { questions: null, error: String(data?.error || '') };
+    }
+
     async function loadDeckQuestions(deck, forceRefresh = false) {
       const cacheUrl = deck.sheetUrl || ('deck_' + deck.id);
       const isLockedDeck = Boolean(deck.locked || (deck.group && isGroupLocked(deck.group)));
@@ -3836,8 +4016,11 @@ function jsonOut(obj) {
         const cached = await idbGetQuestionCache(cacheUrl);
         if (cached && isQuestionListValid(cached.questions)) {
           deck.questions = cached.questions;
-          if (!isLockedDeck && deck.sheetUrl && (Date.now() - (cached.savedAt || 0) > QUESTION_TTL_MS)) {
-            fetchDirectFromSheet(deck.sheetUrl).then(fresh => {
+          if (Date.now() - (cached.savedAt || 0) > QUESTION_TTL_MS) {
+            (GAS_API_URL
+              ? fetchQuestionsViaGas(deck, false).then(r => r.questions)
+              : (!isLockedDeck && deck.sheetUrl ? fetchDirectFromSheet(deck.sheetUrl) : Promise.resolve(null))
+            ).then(fresh => {
               if (isQuestionListValid(fresh)) {
                 deck.questions = fresh;
                 idbSetQuestionCache(cacheUrl, fresh);
@@ -3850,52 +4033,31 @@ function jsonOut(obj) {
       setGlobalLoading(true, 'Đang tải bài tập về...');
       try {
         let loaded = null;
-        if (!isLockedDeck && deck.sheetUrl) {
+        let gasErr = '';
+        // Ưu tiên tải qua Code.gs để giữ nguyên định dạng in đậm/nghiêng/gạch chân & thụt lề từ Google Sheets
+        if (GAS_API_URL) {
+          try {
+            const res = await fetchQuestionsViaGas(deck, forceRefresh);
+            loaded = res.questions;
+            gasErr = res.error;
+          } catch {}
+        }
+        // Dự phòng tải CSV trực tiếp cho đề công khai nếu Apps Script gặp sự cố
+        if (!loaded && !isLockedDeck && deck.sheetUrl) {
           try {
             loaded = await fetchDirectFromSheet(deck.sheetUrl);
           } catch {}
-        }
-        if (!loaded && GAS_API_URL) {
-          const data = await callGas({
-            action: 'getQuestions',
-            deckId: deck.id,
-            sheetUrl: deck.sheetUrl || '',
-            groupPassword: getUnlockedGroupPassword(deck.group),
-            adminPassword: state.isAdmin ? state.adminPassword : '',
-            forceRefresh: forceRefresh
-          });
-          if (Array.isArray(data?.questions)) {
-            loaded = data.questions.map(q => {
-              const t = String(q?.type || '').trim().toUpperCase();
-              let normType = t;
-              if (t.includes('ĐÚNG') || t.includes('DUNG') || t === 'TF') normType = 'TF';
-              else if (t.includes('NGẮN') || t.includes('NGAN') || t === 'SHORT') normType = 'SHORT';
-              else if (t.includes('TRẮC') || t.includes('TRAC') || t === 'MCQ' || !t) normType = 'MCQ';
-              if (normType === 'TF' && Array.isArray(q.items)) {
-                return {
-                  ...q,
-                  type: normType,
-                  items: q.items.map(it => {
-                    const u = String(it?.answer || '').trim().toUpperCase();
-                    const normAns = (u === 'Đ' || u === 'D' || u === 'TRUE' || u === 'ĐÚNG' || u === 'DUNG' || u === '1') ? 'Đ' : 'S';
-                    return { ...it, answer: normAns };
-                  })
-                };
-              }
-              return { ...q, type: normType };
-            });
-          } else if (data?.error) {
-            if (/thiếu link google sheet/i.test(String(data.error))) {
-              deck._missingSheet = true;
-            } else {
-              showToast(data.error);
-            }
-          }
         }
         if (isQuestionListValid(loaded)) {
           deck._missingSheet = false;
           deck.questions = loaded;
           await idbSetQuestionCache(cacheUrl, loaded);
+        } else if (gasErr) {
+          if (/thiếu link google sheet/i.test(gasErr)) {
+            deck._missingSheet = true;
+          } else {
+            showToast(gasErr);
+          }
         } else if (Array.isArray(loaded) && loaded.length) {
           showToast('Dữ liệu đáp án từ Sheet chưa hợp lệ, vui lòng kiểm tra lại');
         }
@@ -3907,12 +4069,11 @@ function jsonOut(obj) {
       return deck;
     }
 
-    const renderParagraphs = s => String(s || '')
-      .split(/\n+/)
-      .map(line => line.trim())
-      .filter(Boolean)
-      .map(line => `<p>${chemHtml(line)}</p>`)
-      .join('');
+    const renderParagraphs = s => {
+      const norm = preserveSheetCell(s);
+      if (!norm) return '';
+      return `<div class="sheet-text leading-relaxed">${chemHtml(norm)}</div>`;
+    };
 
     function renderMath(el) {
       if (window.renderMathInElement) {
@@ -3933,7 +4094,7 @@ function jsonOut(obj) {
     function cleanShortBase(raw) {
       return String(raw ?? '')
         .normalize('NFC')
-        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[\u200B-\u200D\uFEFF\uE010-\uE019]/g, '')
         .replace(/\u00A0/g, ' ')
         .replace(/[−–—﹣－]/g, '-')
         .replace(/[＋﹢]/g, '+')
@@ -5490,7 +5651,7 @@ function jsonOut(obj) {
                 else if (selected) cls = 'border-rose-500 bg-rose-50 text-rose-900';
               }
               return `<button ${locked ? 'disabled' : ''} data-action="pick-mcq" data-qid="${esc(q.id)}" data-val="${esc(k)}" class="btn-fx text-left px-3.5 py-3 sm:py-2.5 lg:px-4 lg:py-3.5 rounded-xl border quiz-opt-text flex items-start gap-2.5 min-w-0 ${cls}">
-                <span class="font-bold shrink-0">${esc(k)}.</span><span class="break-words min-w-0">${chemHtml(val)}</span>
+                <span class="font-bold shrink-0">${esc(k)}.</span><span class="sheet-text min-w-0 flex-1">${chemHtml(val)}</span>
               </button>`;
             }).join('')}
           </div>`;
@@ -5502,7 +5663,7 @@ function jsonOut(obj) {
               const itemRevealed = state.submitted || (state.instantFeedback && Boolean(picked));
               const itemLocked = state.submitted || itemRevealed;
               return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50">
-                <div class="quiz-opt-text break-words min-w-0"><span class="font-bold mr-1.5">${esc(it.key)})</span>${chemHtml(it.text)}</div>
+                <div class="quiz-opt-text flex items-start gap-1.5 min-w-0"><span class="font-bold shrink-0">${esc(it.key)})</span><span class="sheet-text min-w-0 flex-1">${chemHtml(it.text)}</span></div>
                 <div class="grid grid-cols-2 sm:flex gap-2 sm:gap-1.5 shrink-0">
                   ${['Đ', 'S'].map(opt => {
                     const isPicked = picked === opt;
@@ -5549,7 +5710,7 @@ function jsonOut(obj) {
           : '';
 
         const explainHtml = revealed && q.explain
-          ? `<div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 quiz-explain-text text-amber-900 whitespace-pre-line break-words"><strong class="block mb-1">💡 Lời giải chi tiết:</strong>${chemHtml(q.explain)}</div>`
+          ? `<div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 quiz-explain-text text-amber-900"><strong class="block mb-1">💡 Lời giải chi tiết:</strong><div class="sheet-text leading-relaxed">${chemHtml(q.explain)}</div></div>`
           : '';
 
         let cardStateCls = 'qcard-state-idle';
@@ -5603,7 +5764,7 @@ function jsonOut(obj) {
               <span class="text-xs text-slate-400 font-medium">${esc(TYPE_LABELS[q.type] || q.type)}</span>
             </div>
           </div>
-          <div class="space-y-2.5 quiz-q-text text-slate-800 break-words">${renderParagraphs(q.text)}</div>
+          <div class="quiz-q-text text-slate-800">${renderParagraphs(q.text)}</div>
           ${imgHtml}
           ${qVideoHtml}
           ${bodyHtml}
