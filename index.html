@@ -2233,13 +2233,14 @@ function wrapStyleMarkers_(text, flags) {
 
 function richTextToEncoded_(rtv, fallbackDisplay) {
   const fallback = preserveCellText_(fallbackDisplay);
+  if (!fallback) return '';
   if (!rtv) return fallback;
   let fullText = '';
   try { fullText = String(rtv.getText() || ''); } catch (e) { fullText = ''; }
   if (!fullText) {
-    if (!fallback) return '';
     try {
       const cellFlags = getRunStyleFlags_(rtv.getTextStyle());
+      if (!cellFlags.b && !cellFlags.i && !cellFlags.u && !cellFlags.s && !cellFlags.m) return fallback;
       return wrapStyleMarkers_(fallback, cellFlags);
     } catch (e) {
       return fallback;
@@ -2250,6 +2251,12 @@ function richTextToEncoded_(rtv, fallbackDisplay) {
   let runs = [];
   try { runs = rtv.getRuns() || []; } catch (e) { runs = []; }
   if (!runs.length) return preserveCellText_(fullText);
+  if (runs.length === 1) {
+    const f0 = getRunStyleFlags_(runs[0].getTextStyle());
+    const cleaned = preserveCellText_(fullText);
+    if (!f0.b && !f0.i && !f0.u && !f0.s && !f0.m) return cleaned;
+    return wrapStyleMarkers_(cleaned, f0);
+  }
 
   // Merge adjacent runs with identical style so formulas/lines aren't fragmented
   const merged = [];
@@ -2301,25 +2308,31 @@ function readQuizFromUrl_(sheetUrl) {
   const lastRow = sh.getLastRow();
   if (lastRow < 2) return [];
   const lastCol = Math.max(sh.getLastColumn(), 10);
-  const range = sh.getRange(2, 1, lastRow - 1, lastCol);
-  const rows = range.getDisplayValues();
+  const rowCount = lastRow - 1;
+  const rows = sh.getRange(2, 1, rowCount, lastCol).getDisplayValues();
+  // Chỉ đọc RichText cho các cột nội dung C..I (7 cột) để giảm tối đa thời gian chạy
   let richRows = null;
-  try { richRows = range.getRichTextValues(); } catch (e) { richRows = null; }
+  try { richRows = sh.getRange(2, 3, rowCount, 7).getRichTextValues(); } catch (e) { richRows = null; }
   const questions = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
+    if (!String(r[2] || '').trim()) continue;
     const rr = richRows ? richRows[i] : null;
     const part = String(r[0] || '').trim() || 'Phần chung';
     const type = normalizeQuestionType_(r[1]);
-    const qText = richTextToEncoded_(rr ? rr[2] : null, r[2]);
-    if (!String(r[2] || '').trim() && !qText.replace(/[\uE010-\uE019]/g, '').trim()) continue;
+    const qText = richTextToEncoded_(rr ? rr[0] : null, r[2]);
+    if (!qText.replace(/[\uE010-\uE019]/g, '').trim()) continue;
 
-    const rawOpts = [3, 4, 5, 6].map(function(colIdx) {
-      return richTextToEncoded_(rr ? rr[colIdx] : null, r[colIdx]);
-    });
+    const rawOpts = type === 'SHORT'
+      ? ['', '', '', '']
+      : [0, 1, 2, 3].map(function(k) {
+          const disp = r[3 + k];
+          if (!String(disp || '').trim()) return '';
+          return richTextToEncoded_(rr ? rr[1 + k] : null, disp);
+        });
     const ansRaw = String(r[7] || '').trim();
-    const explain = richTextToEncoded_(rr ? rr[8] : null, r[8]);
+    const explain = String(r[8] || '').trim() ? richTextToEncoded_(rr ? rr[6] : null, r[8]) : '';
     const img = String(r[9] || '').trim();
     const video = lastCol >= 11 ? String(r[10] || '').trim() : '';
 
@@ -3604,6 +3617,7 @@ function jsonOut(obj) {
         $('btnRefresh').disabled = false;
         setGlobalLoading(false);
         if (state.view === 'lobby' && changedFromRemote) renderLobby();
+        scheduleIdleDeckPrefetch();
       }
     }
 
@@ -3726,14 +3740,14 @@ function jsonOut(obj) {
         return isQuestionListValid(parsed) ? { questions: parsed, savedAt: 0 } : null;
       } catch { return null; }
     }
-    async function idbSetQuestionCache(url, qs) {
+    async function idbSetQuestionCache(url, qs, isRich = false) {
       if (!isQuestionListValid(qs)) return;
       const key = getCacheKey(url);
       try {
         const db = await openQuizCacheDB();
         await new Promise((resolve, reject) => {
           const tx = db.transaction('sheets', 'readwrite');
-          tx.objectStore('sheets').put({ url: key, questions: qs, savedAt: Date.now() });
+          tx.objectStore('sheets').put({ url: key, questions: qs, rich: Boolean(isRich), savedAt: Date.now() });
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
@@ -4007,23 +4021,179 @@ function jsonOut(obj) {
       return { questions: null, error: String(data?.error || '') };
     }
 
+    const _csvFetchInFlight = new Map();
+    const _richSyncInFlight = new Set();
+    let _idlePrefetchScheduled = false;
+
+    function fetchDirectFromSheetDedupe(sheetUrl) {
+      const key = String(sheetUrl || '').trim();
+      if (!key) return Promise.reject(new Error('Missing URL'));
+      if (_csvFetchInFlight.has(key)) return _csvFetchInFlight.get(key);
+      const p = fetchDirectFromSheet(key).finally(() => _csvFetchInFlight.delete(key));
+      _csvFetchInFlight.set(key, p);
+      return p;
+    }
+
+    function hasRichMarkersInQuestions(qs) {
+      if (!Array.isArray(qs)) return false;
+      const re = /[\uE010-\uE019]/;
+      for (const q of qs) {
+        if (!q) continue;
+        if (re.test(q.text || '') || re.test(q.explain || '')) return true;
+        if (q.options && Object.values(q.options).some(v => re.test(v || ''))) return true;
+        if (Array.isArray(q.items) && q.items.some(it => re.test(it?.text || ''))) return true;
+      }
+      return false;
+    }
+
+    function stripRichMarkersPlain(s) {
+      return String(s || '').replace(/[\uE010-\uE019]/g, '').trim();
+    }
+
+    function applyRichTextUpgrade(deck, freshQs) {
+      if (!deck || !isQuestionListValid(freshQs)) return;
+      deck.questions = freshQs;
+      deck._hasRichText = true;
+      if (state.activeDeck !== deck) return;
+      if (state.view === 'detail') {
+        renderDetail();
+        return;
+      }
+      if (state.view === 'quiz' && hasRichMarkersInQuestions(freshQs)) {
+        const byPlain = new Map();
+        freshQs.forEach(fq => {
+          const k = (fq.type || '') + '|' + stripRichMarkersPlain(fq.text);
+          if (!byPlain.has(k)) byPlain.set(k, fq);
+        });
+        let touched = false;
+        const patchList = arr => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(q => {
+            if (!q) return;
+            const match = byPlain.get((q.type || '') + '|' + stripRichMarkersPlain(q.text));
+            if (!match) return;
+            if (match.text && match.text !== q.text) { q.text = match.text; touched = true; }
+            if (match.explain && match.explain !== q.explain) { q.explain = match.explain; touched = true; }
+            if (q.type === 'MCQ' && q.options && match.options) {
+              Object.keys(q.options).forEach(k => {
+                const curPlain = stripRichMarkersPlain(q.options[k]);
+                const richVal = Object.values(match.options).find(v => stripRichMarkersPlain(v) === curPlain);
+                if (richVal && richVal !== q.options[k]) { q.options[k] = richVal; touched = true; }
+              });
+            } else if (q.type === 'TF' && Array.isArray(q.items) && Array.isArray(match.items)) {
+              q.items.forEach(it => {
+                const curPlain = stripRichMarkersPlain(it.text);
+                const richIt = match.items.find(m => stripRichMarkersPlain(m.text) === curPlain);
+                if (richIt && richIt.text !== it.text) { it.text = richIt.text; touched = true; }
+              });
+            }
+          });
+        };
+        patchList(state.quizQuestions);
+        patchList(state.chunkPool);
+        if (touched) {
+          const activeEl = document.activeElement;
+          const isTypingShort = activeEl && activeEl.dataset && activeEl.dataset.action === 'input-short';
+          const applyRender = () => {
+            if (state.view !== 'quiz' || state.activeDeck !== deck) return;
+            const prevY = window.scrollY;
+            renderQuiz();
+            if (prevY > 0) window.scrollTo({ top: prevY, behavior: 'instant' });
+          };
+          if (isTypingShort) {
+            activeEl.addEventListener('blur', applyRender, { once: true });
+          } else {
+            applyRender();
+          }
+        }
+      }
+    }
+
+    function syncDeckRichTextInBackground(deck, cacheUrl, forceRefresh = false) {
+      if (!GAS_API_URL || !deck || _richSyncInFlight.has(cacheUrl)) return;
+      _richSyncInFlight.add(cacheUrl);
+      fetchQuestionsViaGas(deck, forceRefresh).then(res => {
+        if (isQuestionListValid(res?.questions)) {
+          idbSetQuestionCache(cacheUrl, res.questions, true);
+          applyRichTextUpgrade(deck, res.questions);
+        }
+      }).catch(() => {}).finally(() => {
+        _richSyncInFlight.delete(cacheUrl);
+      });
+    }
+
+    function prefetchDeckQuietly(deck) {
+      if (!deck || !deck.sheetUrl) return;
+      const isLockedDeck = Boolean(deck.locked || (deck.group && isGroupLocked(deck.group)));
+      if (isLockedDeck || isQuestionListValid(deck.questions)) return;
+      const cacheUrl = deck.sheetUrl;
+      idbGetQuestionCache(cacheUrl).then(cached => {
+        if (cached && isQuestionListValid(cached.questions)) {
+          deck.questions = cached.questions;
+          deck._hasRichText = Boolean(cached.rich);
+          return;
+        }
+        return fetchDirectFromSheetDedupe(deck.sheetUrl).then(fresh => {
+          if (isQuestionListValid(fresh)) {
+            deck._missingSheet = false;
+            deck.questions = fresh;
+            deck._hasRichText = false;
+            idbSetQuestionCache(cacheUrl, fresh, false);
+          }
+        });
+      }).catch(() => {});
+    }
+
+    function scheduleIdleDeckPrefetch() {
+      if (_idlePrefetchScheduled) return;
+      const candidates = (state.decks || []).filter(d => {
+        if (!d || d.hidden || !d.sheetUrl) return false;
+        const isLockedDeck = Boolean(d.locked || (d.group && isGroupLocked(d.group)));
+        return !isLockedDeck && !isQuestionListValid(d.questions);
+      });
+      if (!candidates.length) return;
+      _idlePrefetchScheduled = true;
+      const topList = candidates.slice(0, 3);
+      const runNext = idx => {
+        if (idx >= topList.length || state.view !== 'lobby') return;
+        prefetchDeckQuietly(topList[idx]);
+        setTimeout(() => runNext(idx + 1), 350);
+      };
+      setTimeout(() => runNext(0), 1100);
+    }
+
+    document.addEventListener('pointerenter', e => {
+      const btn = e.target?.closest?.('[data-action="open-detail"], [data-action="lobby-resume"]');
+      if (!btn) return;
+      const did = btn.dataset.id;
+      if (!did) return;
+      const deck = state.decks.find(d => d.id === did);
+      if (deck) prefetchDeckQuietly(deck);
+    }, true);
+
     async function loadDeckQuestions(deck, forceRefresh = false) {
       const cacheUrl = deck.sheetUrl || ('deck_' + deck.id);
       const isLockedDeck = Boolean(deck.locked || (deck.group && isGroupLocked(deck.group)));
       if (!deck.sheetUrl && !isLockedDeck) return deck;
       if (!forceRefresh) {
-        if (isQuestionListValid(deck.questions)) return deck;
+        if (isQuestionListValid(deck.questions)) {
+          if (!deck._hasRichText && GAS_API_URL) {
+            syncDeckRichTextInBackground(deck, cacheUrl, false);
+          }
+          return deck;
+        }
         const cached = await idbGetQuestionCache(cacheUrl);
         if (cached && isQuestionListValid(cached.questions)) {
           deck.questions = cached.questions;
-          if (Date.now() - (cached.savedAt || 0) > QUESTION_TTL_MS) {
-            (GAS_API_URL
-              ? fetchQuestionsViaGas(deck, false).then(r => r.questions)
-              : (!isLockedDeck && deck.sheetUrl ? fetchDirectFromSheet(deck.sheetUrl) : Promise.resolve(null))
-            ).then(fresh => {
+          deck._hasRichText = Boolean(cached.rich);
+          const isStale = (Date.now() - (cached.savedAt || 0)) > QUESTION_TTL_MS;
+          if ((!cached.rich || isStale) && GAS_API_URL) {
+            syncDeckRichTextInBackground(deck, cacheUrl, false);
+          } else if (isStale && !isLockedDeck && deck.sheetUrl) {
+            fetchDirectFromSheetDedupe(deck.sheetUrl).then(fresh => {
               if (isQuestionListValid(fresh)) {
                 deck.questions = fresh;
-                idbSetQuestionCache(cacheUrl, fresh);
+                idbSetQuestionCache(cacheUrl, fresh, false);
               }
             }).catch(() => {});
           }
@@ -4033,25 +4203,31 @@ function jsonOut(obj) {
       setGlobalLoading(true, 'Đang tải bài tập về...');
       try {
         let loaded = null;
+        let loadedRich = false;
         let gasErr = '';
-        // Ưu tiên tải qua Code.gs để giữ nguyên định dạng in đậm/nghiêng/gạch chân & thụt lề từ Google Sheets
-        if (GAS_API_URL) {
+        // Cách 1: Tải thẳng CSV cực nhanh (~0.3s, giữ nguyên thụt lề & xuống dòng) cho bài công khai,
+        // rồi đồng bộ ngầm in đậm/nghiêng/gạch chân từ Code.gs ở nền (không chặn màn hình).
+        if (!isLockedDeck && deck.sheetUrl) {
+          try {
+            loaded = await fetchDirectFromSheetDedupe(deck.sheetUrl);
+          } catch {}
+        }
+        if (!loaded && GAS_API_URL) {
           try {
             const res = await fetchQuestionsViaGas(deck, forceRefresh);
             loaded = res.questions;
+            loadedRich = Boolean(isQuestionListValid(loaded));
             gasErr = res.error;
-          } catch {}
-        }
-        // Dự phòng tải CSV trực tiếp cho đề công khai nếu Apps Script gặp sự cố
-        if (!loaded && !isLockedDeck && deck.sheetUrl) {
-          try {
-            loaded = await fetchDirectFromSheet(deck.sheetUrl);
           } catch {}
         }
         if (isQuestionListValid(loaded)) {
           deck._missingSheet = false;
           deck.questions = loaded;
-          await idbSetQuestionCache(cacheUrl, loaded);
+          deck._hasRichText = loadedRich;
+          await idbSetQuestionCache(cacheUrl, loaded, loadedRich);
+          if (!loadedRich && GAS_API_URL) {
+            syncDeckRichTextInBackground(deck, cacheUrl, forceRefresh);
+          }
         } else if (gasErr) {
           if (/thiếu link google sheet/i.test(gasErr)) {
             deck._missingSheet = true;
@@ -6994,6 +7170,7 @@ function jsonOut(obj) {
       } else if (act === 'open-detail') {
         const deck = state.decks.find(d => d.id === btn.dataset.id);
         if (!deck) return;
+        const myOpenSeq = (window._openDetailSeq = (window._openDetailSeq || 0) + 1);
         const { noteText, videoInfo, docUrl } = parseDeckNoteAndVideo(deck.note);
         const hasSheet = Boolean(deck.sheetUrl || (deck.locked && !deck._missingSheet));
         if (!hasSheet) {
@@ -7007,6 +7184,7 @@ function jsonOut(obj) {
           return;
         }
         await loadDeckQuestions(deck);
+        if (myOpenSeq !== window._openDetailSeq) return;
         if (deck._missingSheet) {
           if (videoInfo) {
             openVideoPlayer({ title: deck.title, subtitle: deck.subject, noteText, videoInfo, docUrl });
