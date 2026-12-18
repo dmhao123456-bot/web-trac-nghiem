@@ -133,6 +133,46 @@
       box-shadow: 0 -6px 18px -8px rgba(2, 6, 23, 0.75);
     }
 
+    /* Thanh chức năng nhanh tích hợp gọn trong khung Kho Đề & Bài Tập */
+    #bottomDockBar {
+      contain: layout style;
+    }
+    #bottomDockInner {
+      background: rgba(241, 245, 249, 0.88);
+      border-color: rgba(226, 232, 240, 0.95);
+    }
+    html.dark #bottomDockInner {
+      background: rgba(2, 6, 23, 0.45);
+      border-color: rgba(51, 65, 85, 0.72);
+    }
+    .dock-btn {
+      min-height: 36px;
+    }
+    @media (min-width: 640px) {
+      .dock-btn {
+        min-height: 32px;
+      }
+    }
+
+    /* Admin Mobile: chia 4 mục gọn gàng trên điện thoại (PC giữ nguyên hoàn toàn) */
+    @media (max-width: 639px) {
+      #adminPanelCreate[data-mobile-sec="deck"] .admin-m-sec:not([data-sec="deck"]),
+      #adminPanelCreate[data-mobile-sec="deck"] .admin-m-groups-grid,
+      #adminPanelCreate[data-mobile-sec="group"] .admin-m-sec:not([data-sec="group"]),
+      #adminPanelCreate[data-mobile-sec="subgroup"] .admin-m-sec:not([data-sec="subgroup"]),
+      #adminPanelCreate[data-mobile-sec="pass"] .admin-m-sec:not([data-sec="pass"]),
+      #adminPanelCreate[data-mobile-sec="pass"] .admin-m-groups-grid {
+        display: none !important;
+      }
+      #manageModal {
+        width: 97% !important;
+        max-height: 94dvh !important;
+      }
+      #manageModal > div {
+        max-height: calc(94dvh - 2px) !important;
+      }
+    }
+
     /* Bảng chọn ký hiệu dài trong Admin */
     .icon-picker-box {
       display: flex;
@@ -220,8 +260,8 @@
     html.dark .cselect-opt { color: #cbd5e1; }
     html.dark .cselect-opt:hover { background: rgba(79, 70, 229, 0.28); color: #e0e7ff; }
     html.dark .cselect-opt.is-selected { background: #4f46e5; color: #ffffff; }
-    #guideModal, #manageModal, #imageZoomModal, #videoPlayerModal, #feedbackModal, #adminInboxModal { overflow: hidden !important; }
-    #guideModal > div, #manageModal > div, #imageZoomModal > div, #videoPlayerModal > div, #feedbackModal > form, #adminInboxModal > div { max-height: calc(90dvh - 2px); }
+    #guideModal, #manageModal, #imageZoomModal, #videoPlayerModal, #feedbackModal, #adminInboxModal, #mobileGroupPickerModal { overflow: hidden !important; }
+    #guideModal > div, #manageModal > div, #imageZoomModal > div, #videoPlayerModal > div, #feedbackModal > form, #adminInboxModal > div, #mobileGroupPickerModal > div { max-height: calc(90dvh - 2px); }
 
     /* Focus Mode khi làm bài */
     body.quiz-focus-mode #bgScene {
@@ -387,7 +427,7 @@
     /* Tăng độ tương phản rõ nét ở giao diện Sáng (tránh chìm chữ / chìm nền) */
     html:not(.dark) .card-box { background: rgba(255, 255, 255, 0.96); border-color: rgba(99, 102, 241, 0.24); }
     html:not(.dark) #featuredDeckSection { background: rgba(254, 243, 199, 0.75) !important; border-color: rgba(245, 158, 11, 0.55) !important; }
-    html.dark #featuredDeckSection { background: rgba(245, 158, 11, 0.12) !important; border-color: rgba(245, 158, 11, 0.42) !important; }
+    html.dark #featuredDeckSection { background: linear-gradient(180deg, rgba(42, 33, 18, 0.92) 0%, rgba(18, 25, 42, 0.94) 100%) !important; border-color: rgba(245, 158, 11, 0.48) !important; }
     html:not(.dark) .text-slate-400 { color: #64748b !important; }
     html:not(.dark) .text-slate-500 { color: #475569 !important; }
     html:not(.dark) input::placeholder, html:not(.dark) textarea::placeholder { color: #64748b !important; opacity: 1; }
@@ -396,16 +436,14 @@
     [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover,
     html.dark [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover { background-color: transparent !important; }
     html:not(.dark) #appFooter > span { background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(203, 213, 225, 0.85); color: #334155; padding: 0.35rem 0.75rem; border-radius: 0.75rem; }
-    html:not(.dark) #btnAdmin { background: rgba(255, 255, 255, 0.94) !important; color: #334155 !important; border-color: rgba(148, 163, 184, 0.45) !important; }
-    html:not(.dark) #btnAdmin:hover { background: #ffffff !important; color: #0f172a !important; }
     html.dark body { background-color: #050a18; color: #f1f5f9; }
     html.dark .card-box, html.dark dialog { background-color: rgba(15, 23, 42, 0.94); border: 1px solid rgba(129, 140, 248, 0.3); color: #f1f5f9; box-shadow: 0 10px 26px -6px rgba(2, 6, 23, 0.72); }
     html.dark .bg-white, html.dark .bg-white\/60, html.dark .bg-white\/90 { background-color: #0f172a !important; }
     html.dark img.bg-white { background-color: #ffffff !important; }
     html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
     html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80, html.dark .bg-slate-100, html.dark .bg-slate-100\/90 { background-color: #1e293b !important; }
-    html.dark #btnGuide, html.dark #btnFeedback, html.dark #btnTheme, html.dark #btnRefresh, html.dark #btnAdmin { background-color: rgba(30, 41, 59, 0.9) !important; color: #e2e8f0 !important; border-color: rgba(71, 85, 105, 0.8) !important; }
-    html.dark #btnGuide:hover, html.dark #btnFeedback:hover, html.dark #btnTheme:hover, html.dark #btnRefresh:hover, html.dark #btnAdmin:hover { background-color: #334155 !important; color: #f8fafc !important; }
+    html.dark #btnGuide, html.dark #btnFeedback, html.dark #btnTheme, html.dark #btnRefresh, html.dark #btnAdmin:not(.is-admin-active) { background-color: rgba(30, 41, 59, 0.9) !important; color: #e2e8f0 !important; border-color: rgba(71, 85, 105, 0.8) !important; }
+    html.dark #btnGuide:hover, html.dark #btnFeedback:hover, html.dark #btnTheme:hover, html.dark #btnRefresh:hover, html.dark #btnAdmin:not(.is-admin-active):hover { background-color: #334155 !important; color: #f8fafc !important; }
     html.dark #btnAdminInbox, html.dark #btnManageInbox { background-color: rgba(79, 70, 229, 0.24) !important; color: #c7d2fe !important; border-color: rgba(129, 140, 248, 0.45) !important; }
     html.dark #btnAdminInbox:hover, html.dark #btnManageInbox:hover { background-color: rgba(79, 70, 229, 0.4) !important; color: #eef2ff !important; }
     html.dark .bg-slate-200 { background-color: #334155 !important; }
@@ -444,6 +482,7 @@
     html.dark .hover\:bg-amber-100:hover, html.dark .hover\:bg-amber-200:hover { background-color: rgba(245, 158, 11, 0.28) !important; }
     html.dark .border-amber-200, html.dark .border-amber-200\/70, html.dark .border-amber-200\/80, html.dark .border-amber-300 { border-color: rgba(245, 158, 11, 0.4) !important; }
     html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600 { color: #fcd34d !important; }
+    html.dark .text-amber-900\/80, html.dark .text-amber-800\/80 { color: #fde68a !important; }
     html.dark .bg-amber-400, html.dark .bg-amber-400.text-slate-900 { color: #0f172a !important; }
     html.dark .bg-amber-500 { background-color: #d97706 !important; color: #ffffff !important; }
     html.dark button.bg-slate-800 { background-color: #334155 !important; color: #f8fafc !important; border: 1px solid #475569; }
@@ -453,6 +492,7 @@
     html.dark #btnScrollTop { background-color: rgba(51, 65, 85, 0.92) !important; border: 1px solid rgba(148, 163, 184, 0.35); color: #f8fafc !important; }
     html.dark #btnScrollTop:hover { background-color: #4f46e5 !important; border-color: #6366f1; }
     html.dark #toast { background-color: #1e293b !important; color: #f8fafc !important; border: 1px solid rgba(148, 163, 184, 0.35); }
+    html.dark #loadingOverlay { background-color: rgba(2, 6, 23, 0.72) !important; }
     html.dark .ring-offset-1 { --tw-ring-offset-color: #0f172a !important; }
   </style>
 </head>
@@ -611,59 +651,67 @@
     <div id="quizProgressBarFill" class="h-full w-full origin-left bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 transition-transform duration-200 ease-out" style="transform:scaleX(0)"></div>
   </div>
   <header id="appHeader" class="sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <button type="button" data-action="open-welcome" title="Giới thiệu trang web" class="btn-fx w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 cursor-pointer">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-[52px] sm:h-14 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <button type="button" data-action="open-welcome" title="Giới thiệu trang web" class="btn-fx w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 cursor-pointer">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         </button>
-        <div class="min-w-0 cursor-pointer" data-action="go-home">
-          <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base md:text-lg tracking-tight truncate">Luyện Tập Trực Tuyến</h1>
+        <div class="min-w-0 flex-1 cursor-pointer" data-action="go-home">
+          <h1 class="font-bold text-slate-900 leading-tight text-[15px] sm:text-base md:text-lg tracking-tight truncate">Luyện Tập Trực Tuyến</h1>
           <p class="hidden sm:block text-[11px] text-slate-500 font-medium truncate">Kho đề &amp; bài tập thông minh</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <span id="connBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"></span>
-        <button id="btnAdminTop" type="button" data-action="open-admin" class="hidden btn-fx px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
-          Admin ✓
-        </button>
-        <button id="btnAdminInbox" type="button" data-action="open-admin-inbox" class="hidden relative btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 items-center gap-1.5" title="Hòm thư phản hồi của người dùng" aria-label="Hòm thư phản hồi">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
-            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
-          </svg>
-          <span class="hidden md:inline">Hòm thư</span>
-          <span id="adminInboxBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
-        </button>
-        <button id="btnGuide" type="button" data-action="open-guide" class="btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70 flex items-center gap-1.5" title="Hướng dẫn sử dụng trang web">
-          <span>📖</span><span class="hidden sm:inline">Hướng dẫn</span>
-        </button>
-        <button id="btnFeedback" type="button" data-action="open-feedback" class="btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70 flex items-center gap-1.5" title="Báo lỗi hoặc gửi góp ý cho quản trị viên">
-          <span>💬</span><span class="hidden sm:inline">Góp ý</span>
-        </button>
-        <button id="btnTheme" data-action="toggle-theme" class="btn-fx h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70" title="Chuyển giao diện Sáng / Tối">
-          🌙
-        </button>
-        <button id="btnRefresh" data-action="refresh-data" class="btn-fx h-9 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/70 flex items-center gap-1.5" title="Làm mới dữ liệu">
-          <span>↻</span><span class="hidden sm:inline">Làm mới</span>
+        <button id="btnRefresh" type="button" data-action="refresh-data" class="btn-fx inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 whitespace-nowrap shrink-0" title="Làm mới lại trang web">
+          <span class="text-sm sm:text-xs leading-none">↻</span><span>Làm mới</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
     <!-- MÀN HÌNH 1: SẢNH CHỌN MỤC -->
     <section id="viewLobby" class="space-y-4">
-      <div class="card-box p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Kho Đề &amp; Bài Tập Trực Tuyến</h2>
+      <div class="card-box p-3.5 sm:p-5 space-y-3 sm:space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-100">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <h2 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">Kho Đề &amp; Bài Tập Trực Tuyến</h2>
+              <div id="lobbyStatsWidget" class="flex flex-wrap items-center gap-1.5 shrink-0"></div>
+            </div>
             <p class="text-xs text-slate-500 truncate">Tìm nhanh theo môn, nhóm hoặc loại học liệu ngay bên dưới</p>
           </div>
-          <div id="lobbyStatsWidget" class="flex items-center gap-2 shrink-0"></div>
+
+          <!-- THANH CHỨC NĂNG NHANH TÍCH HỢP GỌN TRONG KHUNG SẢNH -->
+          <nav id="bottomDockBar" aria-label="Thanh chức năng nhanh" class="w-full lg:w-auto shrink-0">
+            <div id="bottomDockInner" class="w-full lg:w-fit flex items-center justify-between lg:justify-end gap-1 p-1 rounded-xl border">
+              <button id="btnAdminInbox" type="button" data-action="open-admin-inbox" class="hidden dock-btn relative btn-fx flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Hòm thư phản hồi của người dùng" aria-label="Hòm thư phản hồi">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+                  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                </svg>
+                <span class="sm:hidden">Thư</span><span class="hidden sm:inline">Hòm thư</span>
+                <span id="adminInboxBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
+              </button>
+              <button id="btnGuide" type="button" data-action="open-guide" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Hướng dẫn sử dụng trang web">
+                <span class="text-sm sm:text-xs leading-none">📖</span><span>Hướng dẫn</span>
+              </button>
+              <button id="btnFeedback" type="button" data-action="open-feedback" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Báo lỗi hoặc gửi góp ý cho quản trị viên">
+                <span class="text-sm sm:text-xs leading-none">💬</span><span>Góp ý</span>
+              </button>
+              <button id="btnTheme" type="button" data-action="toggle-theme" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Chuyển giao diện Sáng / Tối">
+                <span id="btnThemeIcon" class="text-sm sm:text-xs leading-none">🌙</span><span id="btnThemeLabel">Tối</span>
+              </button>
+              <button id="btnAdmin" type="button" data-action="open-admin" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Mở bảng quản trị Admin">
+                <span class="text-sm sm:text-xs leading-none">⚙️</span><span id="btnAdminLabel">Quản trị</span>
+              </button>
+            </div>
+          </nav>
         </div>
 
         <div class="relative group">
@@ -901,9 +949,6 @@
 
   <footer id="appFooter" class="relative z-10 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pr-16 sm:pr-20 pt-5 pb-20 flex items-center justify-between gap-2 text-xs text-slate-600">
     <span class="truncate font-medium">Kho Đề &amp; Bài Tập Trực Tuyến</span>
-    <button id="btnAdmin" type="button" data-action="open-admin" class="btn-fx px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 bg-white/90 hover:bg-white border border-slate-200/70 transition-colors">
-      ⚙️ Quản trị
-    </button>
   </footer>
 
   <!-- MODAL ĐĂNG NHẬP ADMIN -->
@@ -934,16 +979,19 @@
   </dialog>
 
   <!-- MODAL QUẢN TRỊ ADMIN (2 PHẦN CHUYỂN QUA LẠI) -->
-  <dialog id="manageModal" class="rounded-2xl p-0 backdrop:bg-slate-900/45 max-w-5xl w-[96%] sm:w-[94%] shadow-2xl border border-slate-200">
-    <div class="flex flex-col max-h-[92dvh]">
-      <div class="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 space-y-3.5 shrink-0">
-        <div class="flex items-start sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-slate-900 text-lg sm:text-xl">Bảng quản trị Admin</h3>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Quản lý nhóm thẻ, hộp con, bài tập, video, tài liệu và bảo mật</p>
+  <dialog id="manageModal" class="rounded-2xl p-0 backdrop:bg-slate-900/45 max-w-5xl w-[97%] sm:w-[94%] shadow-2xl border border-slate-200">
+    <div class="flex flex-col max-h-[94dvh] sm:max-h-[92dvh]">
+      <div class="p-3.5 sm:p-6 pb-3 sm:pb-4 border-b border-slate-100 space-y-2.5 sm:space-y-3.5 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 text-base sm:text-xl truncate">Bảng quản trị Admin</h3>
+              <p class="hidden sm:block text-sm text-slate-500 mt-0.5">Quản lý nhóm thẻ, hộp con, bài tập, video, tài liệu và bảo mật</p>
+            </div>
+            <button data-action="close-manage" class="sm:hidden btn-fx w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-700 text-base font-bold flex items-center justify-center shrink-0" aria-label="Đóng">✕</button>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="btnManageInbox" type="button" data-action="open-admin-inbox" class="relative btn-fx px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5" title="Mở hòm thư phản hồi">
+          <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+            <button id="btnManageInbox" type="button" data-action="open-admin-inbox" class="relative btn-fx px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5" title="Mở hòm thư phản hồi">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
                 <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
@@ -951,133 +999,141 @@
               <span>Hòm thư</span>
               <span id="manageInboxBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold inline-flex items-center justify-center">0</span>
             </button>
-            <button data-action="admin-logout" class="btn-fx px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold">Đăng xuất</button>
-            <button data-action="close-manage" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-1.5">✕</button>
+            <button data-action="admin-logout" class="btn-fx px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 sm:border-transparent text-xs sm:text-sm font-semibold">Đăng xuất</button>
+            <button data-action="close-manage" class="hidden sm:inline-block text-slate-400 hover:text-slate-600 text-xl font-bold px-1.5" aria-label="Đóng">✕</button>
           </div>
         </div>
 
         <!-- THANH CHUYỂN 2 PHẦN -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
-          <button id="tabBtnCreate" data-action="switch-admin-tab" data-tab="create" class="btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
-            Tạo bài & Nhóm
+          <button id="tabBtnCreate" data-action="switch-admin-tab" data-tab="create" class="btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
+            Tạo bài &amp; Nhóm
           </button>
-          <button id="tabBtnList" data-action="switch-admin-tab" data-tab="list" class="btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
+          <button id="tabBtnList" data-action="switch-admin-tab" data-tab="list" class="btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold">
             Tổng bài tập (<span id="adminListCount">0</span>)
           </button>
         </div>
       </div>
 
-      <div class="p-4 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+      <div class="p-3.5 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
 
       <!-- PHẦN 1: TẠO NHÓM THẺ, TẠO BÀI TẬP & ĐỔI MẬT KHẨU -->
-      <div id="adminPanelCreate" class="space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="space-y-3 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+      <div id="adminPanelCreate" data-mobile-sec="deck" class="space-y-4 sm:space-y-5">
+        <!-- THANH CHỌN MỤC NHANH CHỈ HIỆN TRÊN ĐIỆN THOẠI (PC GIỮ NGUYÊN 100%) -->
+        <div id="adminMobileSecBar" class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 sm:hidden">
+          <button type="button" data-action="switch-admin-mobile-sec" data-sec="deck" class="admin-msec-btn btn-fx py-2 px-1 rounded-lg text-[11px] font-bold text-center whitespace-nowrap">➕ Tạo bài</button>
+          <button type="button" data-action="switch-admin-mobile-sec" data-sec="group" class="admin-msec-btn btn-fx py-2 px-1 rounded-lg text-[11px] font-bold text-center whitespace-nowrap">🏷️ Nhóm</button>
+          <button type="button" data-action="switch-admin-mobile-sec" data-sec="subgroup" class="admin-msec-btn btn-fx py-2 px-1 rounded-lg text-[11px] font-bold text-center whitespace-nowrap">📁 Hộp con</button>
+          <button type="button" data-action="switch-admin-mobile-sec" data-sec="pass" class="admin-msec-btn btn-fx py-2 px-1 rounded-lg text-[11px] font-bold text-center whitespace-nowrap">🔐 Mật khẩu</button>
+        </div>
+
+        <div class="admin-m-groups-grid grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div data-sec="group" class="admin-m-sec space-y-3 bg-slate-50 p-3.5 sm:p-5 rounded-xl border border-slate-200">
             <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Quản lý nhóm thẻ</div>
             <form id="createGroupForm" class="flex flex-col sm:flex-row gap-2">
-              <input id="inpGroupName" type="text" required placeholder="Tên nhóm thẻ mới..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpGroupName" type="text" required placeholder="Tên nhóm thẻ mới..." class="flex-1 min-w-0 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <div class="relative sm:w-44 shrink-0">
-                <input id="inpGroupPass" type="password" placeholder="Mật khẩu (nếu khóa)..." class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <input id="inpGroupPass" type="password" placeholder="Mật khẩu (nếu khóa)..." class="w-full pl-3 pr-9 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <button type="button" data-action="toggle-password" data-target="inpGroupPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                   <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
-              <button id="btnCreateGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">
+              <button id="btnCreateGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold">
                 + Tạo nhóm
               </button>
             </form>
             <div id="groupIconPicker" class="space-y-1.5"></div>
-            <div id="adminGroupChips" class="flex flex-wrap gap-1.5"></div>
+            <div id="adminGroupChips" class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-1.5"></div>
           </div>
 
-          <div class="space-y-3 bg-amber-50/50 p-4 sm:p-5 rounded-xl border border-amber-200/80">
+          <div data-sec="subgroup" class="admin-m-sec space-y-3 bg-amber-50/50 p-3.5 sm:p-5 rounded-xl border border-amber-200/80">
             <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Quản lý Hộp con (Mục con trong thẻ)</div>
             <form id="createSubGroupForm" class="flex flex-col sm:flex-row gap-2">
-              <select id="inpParentGroupForSub" class="sm:w-40 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <input id="inpNewSubGroup" type="text" required placeholder="Tên hộp con mới (VD: Chương 1)..." class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <button id="btnCreateSubGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold">
+              <select id="inpParentGroupForSub" class="sm:w-40 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <input id="inpNewSubGroup" type="text" required placeholder="Tên hộp con mới (VD: Chương 1)..." class="flex-1 min-w-0 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button id="btnCreateSubGroup" type="submit" class="btn-fx shrink-0 px-3.5 py-2.5 sm:py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold">
                 + Tạo hộp con
               </button>
             </form>
-            <div id="adminSubGroupChips" class="flex flex-wrap gap-1.5"></div>
+            <div id="adminSubGroupChips" class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-1.5"></div>
           </div>
         </div>
 
-        <form id="createDeckForm" class="space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Tạo & Xuất bài tập mới</div>
+        <form id="createDeckForm" data-sec="deck" class="admin-m-sec space-y-3.5 bg-slate-50 p-3.5 sm:p-5 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Tạo &amp; Xuất bài tập mới</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Môn học (tự nhập hoặc chọn ký hiệu bên dưới)</label>
-              <input id="inpSubject" type="text" required placeholder="Nhập tên môn học..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpSubject" type="text" required placeholder="Nhập tên môn học..." class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tên bài tập / Chuyên đề</label>
-              <input id="inpTitle" type="text" required placeholder="VD: Đề ôn tập chương 1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpTitle" type="text" required placeholder="VD: Đề ôn tập chương 1" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm thẻ (tối đa 1 nhóm)</label>
-              <select id="inpGroup" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <select id="inpGroup" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Hộp con trong thẻ (tùy chọn)</label>
-              <select id="inpSubGroup" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <select id="inpSubGroup" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             </div>
           </div>
           <div id="subjectIconPicker" class="space-y-1.5"></div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheet bài tập (tùy chọn)</label>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="inpSheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <button id="btnCheckSheet" type="button" data-action="check-sheet-url" class="btn-fx shrink-0 px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Kiểm tra Sheet</button>
+              <input id="inpSheetUrl" type="text" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button id="btnCheckSheet" type="button" data-action="check-sheet-url" class="btn-fx shrink-0 px-3.5 py-2.5 sm:py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Kiểm tra Sheet</button>
             </div>
             <div id="checkSheetResult" class="hidden mt-2 text-xs rounded-lg px-3 py-2 border"></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Link Video YouTube hoặc Google Drive (tùy chọn)</label>
-              <input id="inpVideoUrl" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpVideoUrl" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..." class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ link <strong>YouTube</strong> (<em>Không công khai</em>) hoặc <strong>Google Drive</strong> (<em>Bất kỳ ai có đường liên kết</em>).</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Link Tài liệu đính kèm (tùy chọn)</label>
-              <input id="inpDocUrl" type="text" inputmode="url" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input id="inpDocUrl" type="text" inputmode="url" placeholder="https://drive.google.com/... hoặc link PDF, Docs, Slides, Notion..." class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <p class="text-[11px] text-slate-500 mt-1">Có thể gắn riêng Tài liệu, gắn kèm Bài tập / Video, hoặc để trống tất cả link để tạo bài chờ.</p>
             </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú (Note hiển thị trong Chi tiết - tùy chọn)</label>
-            <textarea id="inpNote" rows="2" placeholder="VD: Ôn kỹ phần Trắc nghiệm, hạn nộp thứ 6..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <textarea id="inpNote" rows="2" placeholder="VD: Ôn kỹ phần Trắc nghiệm, hạn nộp thứ 6..." class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
           <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-800 cursor-pointer select-none">
             <input id="inpCreateFeatured" type="checkbox" class="w-4 h-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
             <span>⭐ Ghim bài này vào mục Nổi bật ở đầu Sảnh</span>
           </label>
-          <button id="btnCreateDeck" type="submit" class="btn-fx w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm">
+          <button id="btnCreateDeck" type="submit" class="btn-fx w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl sm:rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm">
             + Xuất bài lên Sảnh
           </button>
         </form>
 
-        <form id="changePassForm" class="space-y-3 bg-amber-50/70 p-4 sm:p-5 rounded-xl border border-amber-200">
+        <form id="changePassForm" data-sec="pass" class="admin-m-sec space-y-3 bg-amber-50/70 p-3.5 sm:p-5 rounded-xl border border-amber-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Đổi mật khẩu Admin</div>
             <span id="changePassAttemptInfo" class="text-xs text-amber-800/80 font-medium">Còn lại 5/5 lần nhập</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="relative">
-              <input id="inpOldPass" type="password" required placeholder="Mật khẩu hiện tại" class="w-full pl-3 pr-10 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <input id="inpOldPass" type="password" required placeholder="Mật khẩu hiện tại" class="w-full pl-3 pr-10 py-2.5 sm:py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <button type="button" data-action="toggle-password" data-target="inpOldPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
             <div class="relative">
-              <input id="inpNewPass" type="password" required minlength="4" placeholder="Mật khẩu mới (>= 4 ký tự)" class="w-full pl-3 pr-10 py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <input id="inpNewPass" type="password" required minlength="4" placeholder="Mật khẩu mới (>= 4 ký tự)" class="w-full pl-3 pr-10 py-2.5 sm:py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <button type="button" data-action="toggle-password" data-target="inpNewPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
           </div>
           <p id="changePassErr" class="hidden text-xs text-rose-600 font-medium"></p>
-          <button id="btnChangePass" type="submit" class="btn-fx w-full sm:w-auto px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
+          <button id="btnChangePass" type="submit" class="btn-fx w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold">
             Cập nhật mật khẩu
           </button>
         </form>
@@ -1088,8 +1144,8 @@
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm text-slate-500">Bấm <strong>Chi tiết</strong> để xem/sửa tên, môn, nhóm thẻ, link Sheet, Video, Tài liệu; <strong>kéo thả</strong> hoặc bấm <strong>↑ ↓</strong> để đổi vị trí.</span>
         </div>
-        <div id="adminManageFilterBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
-        <div id="adminManageSubFilterBar" class="hidden flex flex-wrap items-center gap-1.5 pb-1"></div>
+        <div id="adminManageFilterBar" class="flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center gap-1.5 pb-1"></div>
+        <div id="adminManageSubFilterBar" class="hidden flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center gap-1.5 pb-1"></div>
         <div id="manageDeckList" class="space-y-2.5"></div>
       </div>
       </div>
@@ -1227,14 +1283,14 @@
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain text-xs sm:text-sm text-slate-700 leading-relaxed">
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
-          <h4 class="font-bold text-indigo-900 text-sm">1. Thanh công cụ trên cùng</h4>
+          <h4 class="font-bold text-indigo-900 text-sm">1. Thanh tiêu đề &amp; Thanh chức năng nhanh</h4>
           <ul class="space-y-1.5 text-xs sm:text-[13px]">
             <li><strong>🎓 Biểu tượng mũ tốt nghiệp:</strong> Mở lại bảng giới thiệu trang web.</li>
             <li><strong>Tiêu đề "Luyện Tập Trực Tuyến":</strong> Bấm vào bất kỳ lúc nào để quay về Sảnh chính.</li>
-            <li><strong>📖 Hướng dẫn:</strong> Mở bảng hướng dẫn chi tiết này.</li>
+            <li><strong>📖 Hướng dẫn:</strong> Nằm ở thanh chức năng nhanh tích hợp ngay đầu khung <em>Kho Đề &amp; Bài Tập</em> — mở bảng hướng dẫn chi tiết này.</li>
             <li><strong>💬 Góp ý:</strong> Nút nằm ngay cạnh <em>Hướng dẫn</em> — dùng để báo lỗi câu hỏi, đáp án, lỗi hiển thị hoặc gửi đề xuất tính năng / yêu cầu thêm đề trực tiếp đến hòm thư của Admin.</li>
             <li><strong>🌙 / ☀️ Giao diện:</strong> Chuyển đổi giữa chế độ <strong>Sáng</strong> (nền bầu trời ban ngày) và <strong>Tối</strong> (nền đêm dịu mắt).</li>
-            <li><strong>↻ Làm mới:</strong> Tải lại danh sách bài tập mới nhất từ hệ thống.</li>
+            <li><strong>↻ Làm mới:</strong> Nằm ở góc trên bên phải — tải lại danh sách bài tập mới nhất từ hệ thống.</li>
           </ul>
         </div>
 
@@ -1346,23 +1402,26 @@
   <dialog id="adminInboxModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-3xl w-[96%] sm:w-[94%] shadow-2xl border border-slate-200">
     <div class="flex flex-col max-h-[90dvh]">
       <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3 shrink-0">
-        <div class="flex items-start sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
-                <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
-              </svg>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+                  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-slate-900 text-base sm:text-lg truncate">Hòm thư phản hồi</h3>
+                <p id="adminInboxSummary" class="text-xs text-slate-500 truncate">Báo lỗi và góp ý từ người dùng</p>
+              </div>
             </div>
-            <div class="min-w-0">
-              <h3 class="font-bold text-slate-900 text-base sm:text-lg truncate">Hòm thư phản hồi</h3>
-              <p id="adminInboxSummary" class="text-xs text-slate-500 truncate">Báo lỗi và góp ý từ người dùng</p>
-            </div>
+            <button type="button" data-action="close-admin-inbox" class="sm:hidden btn-fx w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-700 text-base font-bold flex items-center justify-center shrink-0">✕</button>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btnRefreshAdminInbox" type="button" data-action="refresh-admin-inbox" class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5" title="Tải lại hòm thư">↻ Tải lại</button>
-            <button id="btnMarkAllFbRead" type="button" data-action="mark-all-fb-read" class="btn-fx px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5">Đã đọc hết</button>
-            <button type="button" data-action="close-admin-inbox" class="px-2 py-1 text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5 shrink-0">
+            <button id="btnRefreshAdminInbox" type="button" data-action="refresh-admin-inbox" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5" title="Tải lại hòm thư">↻ Tải lại</button>
+            <button id="btnMarkAllFbRead" type="button" data-action="mark-all-fb-read" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 text-indigo-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5">Đã đọc hết</button>
+            <button type="button" data-action="close-admin-inbox" class="hidden sm:inline-block px-2 py-1 text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
           </div>
         </div>
 
@@ -1416,12 +1475,31 @@
       <div class="space-y-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
         <p class="font-semibold text-slate-900">Hi, mình là Hào – người lập ra trang web này.</p>
         <p>Xuất phát từ nhu cầu tự ôn thi sao cho tiện lợi và đỡ rối mắt nhất, mình đã tạo nên góc nhỏ này để mọi người cùng vào làm đề và trao đổi tài liệu.</p>
-        <p>Nếu bạn đang có sẵn file đề thi mà muốn đưa lên web để cả lớp cùng làm, phát hiện câu hỏi sai đáp án hoặc có góp ý chỉnh sửa, cứ bấm nút <strong>💬 Góp ý</strong> (nằm ngay cạnh nút <strong>📖 Hướng dẫn</strong> ở góc trên) để nhắn cho mình nhé — mình luôn sẵn sàng hỗ trợ!</p>
+        <p>Nếu bạn đang có sẵn file đề thi mà muốn đưa lên web để cả lớp cùng làm, phát hiện câu hỏi sai đáp án hoặc có góp ý chỉnh sửa, cứ bấm nút <strong>💬 Góp ý</strong> (nằm cạnh nút <strong>📖 Hướng dẫn</strong> ở thanh chức năng ngay đầu khung Kho Đề &amp; Bài Tập) để nhắn cho mình nhé — mình luôn sẵn sàng hỗ trợ!</p>
       </div>
       <div class="flex justify-end pt-1">
         <button type="button" data-action="close-welcome" class="btn-fx px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
           Bắt đầu ôn tập
         </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL CHỌN NHÓM THẺ TRÊN ĐIỆN THOẠI -->
+  <dialog id="mobileGroupPickerModal" class="rounded-2xl p-0 backdrop:bg-slate-900/50 max-w-md w-[94%] shadow-2xl border border-slate-200">
+    <div class="flex flex-col max-h-[85dvh]">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-sm shrink-0">🏷️</div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-900 text-base truncate">Chọn nhóm thẻ</h3>
+            <p id="mobileGroupPickerCount" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button type="button" data-action="close-mobile-group-picker" class="btn-fx w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-700 text-base font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div id="mobileGroupPickerGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </div>
   </dialog>
@@ -1574,7 +1652,7 @@
   </div>
 
   <!-- MỤC ĐANG TẢI VỀ (HIỂN THỊ TRÊN CẢ MÁY TÍNH & ĐIỆN THOẠI) -->
-  <div id="loadingOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/35 flex items-center justify-center px-4">
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center px-4">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-xl px-5 py-4 max-w-xs sm:max-w-sm w-full space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -2935,6 +3013,7 @@ function jsonOut(obj) {
       lastStableSnapshot: null,
       isAdmin: false,
       adminTab: 'create',
+      adminMobileSec: 'deck',
       editingDeckId: null,
       theme: localStorage.getItem('quiz_theme') || 'light',
       fontScaleIdx: Math.max(0, Math.min(4, Number(localStorage.getItem('quiz_font_scale_idx') ?? 1))),
@@ -3006,8 +3085,11 @@ function jsonOut(obj) {
     function applyTheme() {
       const isDark = state.theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
-      $('btnTheme').textContent = isDark ? '☀️' : '🌙';
-      $('btnTheme').title = isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối';
+      const icEl = $('btnThemeIcon');
+      const lbEl = $('btnThemeLabel');
+      if (icEl) icEl.textContent = isDark ? '☀️' : '🌙';
+      if (lbEl) lbEl.textContent = isDark ? 'Sáng' : 'Tối';
+      if ($('btnTheme')) $('btnTheme').title = isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối';
     }
 
     function applyFocusMode() {
@@ -3188,14 +3270,14 @@ function jsonOut(obj) {
       const isOpen = Boolean(openIconPickers[targetInputId]);
       const isPinning = Boolean(iconPinMode[targetInputId]);
 
-      const pinnedBar = `<div class="flex flex-wrap items-center gap-1">
+      const pinnedBar = `<div class="flex flex-wrap items-center gap-1.5 sm:gap-1">
         <span class="text-[11px] font-semibold text-slate-500 mr-0.5">Bộ sẵn:</span>
-        <button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="" class="btn-fx px-2 py-1 rounded-md text-[11px] font-semibold border ${!activeIc ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">Không</button>
+        <button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="" class="btn-fx px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-lg sm:rounded-md text-xs sm:text-[11px] font-semibold border ${!activeIc ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">Không</button>
         ${pinnedIcons.map(ic => {
           const isSel = activeIc === ic;
-          return `<button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="${esc(ic)}" class="btn-fx w-7 h-7 rounded-md text-sm flex items-center justify-center border ${isSel ? 'bg-indigo-600 text-white border-indigo-600 ring-1 ring-indigo-500' : 'bg-white border-slate-200 hover:bg-slate-100'}">${ic}</button>`;
+          return `<button type="button" data-action="pick-icon" data-target="${esc(targetInputId)}" data-icon="${esc(ic)}" class="btn-fx w-9 h-9 sm:w-7 sm:h-7 rounded-lg sm:rounded-md text-base sm:text-sm flex items-center justify-center border ${isSel ? 'bg-indigo-600 text-white border-indigo-600 ring-1 ring-indigo-500' : 'bg-white border-slate-200 hover:bg-slate-100'}">${ic}</button>`;
         }).join('')}
-        <button type="button" data-action="toggle-icon-drawer" data-target="${esc(targetInputId)}" class="btn-fx px-2.5 py-1 rounded-md text-[11px] font-semibold border ${isOpen ? 'bg-indigo-50 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+        <button type="button" data-action="toggle-icon-drawer" data-target="${esc(targetInputId)}" class="btn-fx px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-md text-xs sm:text-[11px] font-semibold border ${isOpen ? 'bg-indigo-50 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
           ${isOpen ? 'Thu gọn ▴' : 'Kho icon ▾'}
         </button>
       </div>`;
@@ -3638,6 +3720,27 @@ function jsonOut(obj) {
         s: state.subGroups,
         p: state.isAdmin ? state.groupPasswords : null
       });
+    }
+
+    let _isRefreshingPage = false;
+    function refreshWebPage() {
+      if (_isRefreshingPage) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showToast('Đang ngoại tuyến, không thể làm mới trang web');
+        return;
+      }
+      _isRefreshingPage = true;
+      const btn = $('btnRefresh');
+      if (btn) btn.disabled = true;
+      try { flushSaveDraft(); } catch {}
+      setGlobalLoading(true, 'Đang làm mới trang web...');
+      setGlobalLoadingProgress(35, 'Đang làm mới trang web...', 95);
+      setTimeout(() => {
+        setGlobalLoadingProgress(100, 'Đang tải lại trang...', 100);
+        setTimeout(() => {
+          window.location.reload();
+        }, 160);
+      }, 240);
     }
 
     async function autoLoadSheets(silent = false) {
@@ -5230,10 +5333,21 @@ function jsonOut(obj) {
         ${totalAttempts ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">TB ${avgPct}%</span>` : ''}`;
     }
 
+    let _lastMobileGroupViewport = window.innerWidth < 640;
     function syncGroupExpandBtn() {
       const bar = $('groupFilterBar');
       const btn = $('btnToggleGroupExpand');
       if (!bar || !btn) return;
+      const isMobile = window.innerWidth < 640;
+      if (isMobile) {
+        state.groupBarExpanded = false;
+        bar.classList.add('group-bar-collapsed');
+        const hasOverflow = bar.scrollHeight > bar.clientHeight + 4;
+        btn.classList.toggle('hidden', !hasOverflow);
+        if (hasOverflow) btn.textContent = 'Xem thêm ▾';
+        return;
+      }
+      if ($('mobileGroupPickerModal')?.open) $('mobileGroupPickerModal').close();
       if (state.groupBarExpanded) {
         bar.classList.remove('group-bar-collapsed');
         btn.classList.remove('hidden');
@@ -5245,7 +5359,44 @@ function jsonOut(obj) {
       btn.classList.toggle('hidden', !hasOverflow);
       if (hasOverflow) btn.textContent = 'Xem thêm ▾';
     }
-    window.addEventListener('resize', () => requestAnimationFrame(syncGroupExpandBtn));
+    window.addEventListener('resize', () => requestAnimationFrame(() => {
+      const nowMobile = window.innerWidth < 640;
+      if (nowMobile !== _lastMobileGroupViewport) {
+        _lastMobileGroupViewport = nowMobile;
+        renderLobby();
+        return;
+      }
+      syncGroupExpandBtn();
+    }));
+
+    function renderMobileGroupPicker() {
+      const grid = $('mobileGroupPickerGrid');
+      const countEl = $('mobileGroupPickerCount');
+      if (!grid) return;
+      const allGroups = ['Tất cả', ...state.groups];
+      const visibleDecks = state.decks.filter(d => !d.hidden);
+      const publicTotal = visibleDecks.filter(d => !(d.group && isGroupLocked(d.group) && !isGroupUnlockedToday(d.group))).length;
+      if (countEl) countEl.textContent = `${state.groups.length} nhóm • Chạm để lọc nhanh bài tập`;
+      grid.innerHTML = allGroups.map(g => {
+        const active = state.activeGroup === g;
+        const isAll = g === 'Tất cả';
+        const locked = !isAll && isGroupLocked(g);
+        const unlocked = locked && isGroupUnlockedToday(g);
+        const prefix = locked ? (unlocked ? '🔓 ' : '🔒 ') : '';
+        const countText = isAll
+          ? `${publicTotal} bài`
+          : (locked && !unlocked
+            ? 'Cần mật khẩu'
+            : `${visibleDecks.filter(d => d.group === g).length} bài`);
+        return `<button type="button" data-action="filter-group" data-group="${esc(g)}" class="btn-fx ${isAll ? 'col-span-2 flex items-center justify-between gap-2 px-3.5 py-2.5' : 'flex flex-col items-start justify-between px-3 py-2.5 min-h-[54px]'} rounded-xl border text-left transition-colors ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}">
+          <span class="${isAll ? 'flex items-center gap-1.5 min-w-0' : 'w-full flex items-center justify-between gap-1.5'}">
+            <span class="text-xs font-bold leading-snug break-words">${prefix}${esc(isAll ? 'Tất cả bài tập' : g)}</span>
+            ${active ? '<span class="text-xs font-extrabold shrink-0">✓</span>' : ''}
+          </span>
+          <span class="${isAll ? 'text-xs font-semibold shrink-0' : 'text-[11px] font-medium mt-1'} ${active ? 'text-indigo-100' : 'text-slate-500'}">${esc(countText)}</span>
+        </button>`;
+      }).join('');
+    }
 
     function renderLobby() {
       const clearBtn = $('btnClearSearch');
@@ -5253,13 +5404,18 @@ function jsonOut(obj) {
 
       const allGroups = ['Tất cả', ...state.groups];
       if (!allGroups.includes(state.activeGroup)) state.activeGroup = 'Tất cả';
-      $('groupFilterBar').innerHTML = allGroups.map(g => {
+      const isMobile = window.innerWidth < 640;
+      const barGroups = (isMobile && state.activeGroup !== 'Tất cả')
+        ? ['Tất cả', state.activeGroup, ...state.groups.filter(g => g !== state.activeGroup)]
+        : allGroups;
+      $('groupFilterBar').innerHTML = barGroups.map(g => {
         const active = state.activeGroup === g;
         const locked = g !== 'Tất cả' && isGroupLocked(g);
         const unlocked = locked && isGroupUnlockedToday(g);
         const prefix = locked ? (unlocked ? '🔓 ' : '🔒 ') : '';
         return `<button data-action="filter-group" data-group="${esc(g)}" class="btn-fx px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${prefix}${esc(g)}</button>`;
       }).join('');
+      if ($('mobileGroupPickerModal')?.open) renderMobileGroupPicker();
       requestAnimationFrame(syncGroupExpandBtn);
 
       renderLobbyStats();
@@ -6234,11 +6390,13 @@ function jsonOut(obj) {
       syncCustomSelect(parentSel);
       const subs = getSubGroupsFor(selectedParent);
       const chipsHtml = subs.length
-        ? subs.map((sg, idx) => `<span draggable="true" data-drag-type="subgroup" data-drag-idx="${idx}" data-parent-group="${esc(selectedParent)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
-            <button type="button" data-action="move-subgroup" data-group="${esc(selectedParent)}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="px-1 rounded hover:bg-amber-200 disabled:opacity-30 font-bold" title="Đẩy sang trái">←</button>
-            <span>📁 ${esc(sg)}</span>
-            <button type="button" data-action="move-subgroup" data-group="${esc(selectedParent)}" data-idx="${idx}" data-dir="1" ${idx === subs.length - 1 ? 'disabled' : ''} class="px-1 rounded hover:bg-amber-200 disabled:opacity-30 font-bold" title="Đẩy sang phải">→</button>
-            <button type="button" data-action="del-subgroup" data-group="${esc(selectedParent)}" data-subgroup="${esc(sg)}" class="ml-0.5 hover:text-rose-600 font-bold" title="Xóa hộp con">×</button>
+        ? subs.map((sg, idx) => `<span draggable="true" data-drag-type="subgroup" data-drag-idx="${idx}" data-parent-group="${esc(selectedParent)}" class="w-full sm:w-auto flex sm:inline-flex items-center justify-between sm:justify-start gap-2 sm:gap-1 px-3 py-2 sm:px-2.5 sm:py-1 rounded-xl sm:rounded-lg bg-amber-100/80 text-amber-900 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
+            <span class="truncate">📁 ${esc(sg)}</span>
+            <span class="flex items-center gap-1 sm:gap-0.5 shrink-0">
+              <button type="button" data-action="move-subgroup" data-group="${esc(selectedParent)}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-amber-200 disabled:opacity-30 font-bold" title="Đẩy sang trái">←</button>
+              <button type="button" data-action="move-subgroup" data-group="${esc(selectedParent)}" data-idx="${idx}" data-dir="1" ${idx === subs.length - 1 ? 'disabled' : ''} class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-amber-200 disabled:opacity-30 font-bold" title="Đẩy sang phải">→</button>
+              <button type="button" data-action="del-subgroup" data-group="${esc(selectedParent)}" data-subgroup="${esc(sg)}" class="w-7 h-7 sm:w-auto sm:h-auto sm:ml-0.5 flex items-center justify-center rounded-lg sm:rounded bg-rose-50 sm:bg-transparent text-rose-600 sm:text-inherit hover:text-rose-600 font-bold" title="Xóa hộp con">×</button>
+            </span>
           </span>`).join('')
         : `<span class="text-xs text-slate-400">Nhóm "${esc(selectedParent)}" chưa có hộp con nào.</span>`;
       if (chipsEl._chipsHtml !== chipsHtml) { chipsEl._chipsHtml = chipsHtml; chipsEl.innerHTML = chipsHtml; }
@@ -6247,13 +6405,15 @@ function jsonOut(obj) {
     function renderAdminGroups() {
       const chipsEl = $('adminGroupChips');
       const chipsHtml = state.groups.length
-        ? state.groups.map((g, idx) => `<span draggable="true" data-drag-type="group" data-drag-idx="${idx}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
-            <button type="button" data-action="move-group" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="px-1 rounded hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang trái">←</button>
-            <span>${state.groupPasswords[g] ? '🔒 ' : ''}${esc(g)}</span>
-            <button type="button" data-action="rename-group" data-group="${esc(g)}" class="px-1 rounded hover:bg-indigo-200/60 text-[11px]" title="Sửa tên & gắn ký hiệu nhóm">✏️</button>
-            <button type="button" data-action="edit-group-pass" data-group="${esc(g)}" class="px-1 rounded hover:bg-indigo-200/60 text-[11px]" title="${state.groupPasswords[g] ? 'Đổi/Xóa mật khẩu nhóm' : 'Đặt mật khẩu nhóm'}">🔑</button>
-            <button type="button" data-action="move-group" data-idx="${idx}" data-dir="1" ${idx === state.groups.length - 1 ? 'disabled' : ''} class="px-1 rounded hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang phải">→</button>
-            <button type="button" data-action="del-group" data-group="${esc(g)}" class="ml-0.5 hover:text-rose-600 font-bold" title="Xóa nhóm">×</button>
+        ? state.groups.map((g, idx) => `<span draggable="true" data-drag-type="group" data-drag-idx="${idx}" class="w-full sm:w-auto flex sm:inline-flex items-center justify-between sm:justify-start gap-2 sm:gap-1 px-3 py-2 sm:px-2.5 sm:py-1 rounded-xl sm:rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-grab active:cursor-grabbing select-none">
+            <span class="truncate">${state.groupPasswords[g] ? '🔒 ' : ''}${esc(g)}</span>
+            <span class="flex items-center gap-1 sm:gap-0.5 shrink-0">
+              <button type="button" data-action="move-group" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang trái">←</button>
+              <button type="button" data-action="move-group" data-idx="${idx}" data-dir="1" ${idx === state.groups.length - 1 ? 'disabled' : ''} class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-indigo-200/60 disabled:opacity-30 font-bold" title="Đẩy sang phải">→</button>
+              <button type="button" data-action="rename-group" data-group="${esc(g)}" class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-indigo-200/60 text-xs sm:text-[11px]" title="Sửa tên & gắn ký hiệu nhóm">✏️</button>
+              <button type="button" data-action="edit-group-pass" data-group="${esc(g)}" class="w-7 h-7 sm:w-auto sm:h-auto sm:px-1 flex items-center justify-center rounded-lg sm:rounded bg-white/90 sm:bg-transparent hover:bg-indigo-200/60 text-xs sm:text-[11px]" title="${state.groupPasswords[g] ? 'Đổi/Xóa mật khẩu nhóm' : 'Đặt mật khẩu nhóm'}">🔑</button>
+              <button type="button" data-action="del-group" data-group="${esc(g)}" class="w-7 h-7 sm:w-auto sm:h-auto sm:ml-0.5 flex items-center justify-center rounded-lg sm:rounded bg-rose-50 sm:bg-transparent text-rose-600 sm:text-inherit hover:text-rose-600 font-bold" title="Xóa nhóm">×</button>
+            </span>
           </span>`).join('')
         : `<span class="text-xs text-slate-400">Chưa có nhóm thẻ nào (tất cả bài đang nằm chung ở Tất cả).</span>`;
       if (chipsEl && chipsEl._chipsHtml !== chipsHtml) {
@@ -6272,6 +6432,18 @@ function jsonOut(obj) {
       renderAdminSubGroups();
     }
 
+    function syncAdminMobileSecUI() {
+      const panel = $('adminPanelCreate');
+      const sec = state.adminMobileSec || 'deck';
+      if (panel) panel.dataset.mobileSec = sec;
+      document.querySelectorAll('#adminMobileSecBar .admin-msec-btn').forEach(btn => {
+        const active = btn.dataset.sec === sec;
+        btn.className = `admin-msec-btn btn-fx py-2 px-1 rounded-lg text-[11px] font-bold text-center whitespace-nowrap ${
+          active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+    }
+
     function renderAdminModal() {
       closeAllCustomSelects();
       $('adminListCount').textContent = state.decks.length;
@@ -6279,10 +6451,11 @@ function jsonOut(obj) {
       $('adminPanelCreate').classList.toggle('hidden', !isCreate);
       $('adminPanelList').classList.toggle('hidden', isCreate);
 
-      $('tabBtnCreate').className = `btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
-      $('tabBtnList').className = `btn-fx py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${!isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      $('tabBtnCreate').className = `btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      $('tabBtnList').className = `btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${!isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
 
       if (isCreate) {
+        syncAdminMobileSecUI();
         renderAdminGroups();
         refreshIconPicker('inpGroupName');
         refreshIconPicker('inpSubject');
@@ -6300,7 +6473,7 @@ function jsonOut(obj) {
       $('adminManageFilterBar').innerHTML = filterOpts.map(g => {
         const active = state.adminGroupFilter === g;
         const dropAttr = (g === 'Tất cả' || g === '⭐ Nổi bật') ? '' : `data-drop-group="${g === 'Chưa phân nhóm' ? '' : esc(g)}"`;
-        return `<button data-action="admin-filter-group" data-group="${esc(g)}" ${dropAttr} class="btn-fx px-2.5 py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${esc(g)}</button>`;
+        return `<button data-action="admin-filter-group" data-group="${esc(g)}" ${dropAttr} class="btn-fx shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${esc(g)}</button>`;
       }).join('');
 
       const subBar = $('adminManageSubFilterBar');
@@ -6316,7 +6489,7 @@ function jsonOut(obj) {
           const active = state.adminSubGroupFilter === sg;
           const label = (sg === 'Tất cả hộp' || sg === 'Chưa vào hộp') ? sg : `📁 ${sg}`;
           const dropSubAttr = sg === 'Tất cả hộp' ? '' : `data-drop-subgroup="${sg === 'Chưa vào hộp' ? '' : esc(sg)}"`;
-          return `<button data-action="admin-filter-subgroup" data-subgroup="${esc(sg)}" ${dropSubAttr} class="btn-fx px-2.5 py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50/70 text-amber-800 border-amber-200 hover:bg-amber-100'}">${esc(label)}</button>`;
+          return `<button data-action="admin-filter-subgroup" data-subgroup="${esc(sg)}" ${dropSubAttr} class="btn-fx shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-semibold border ${active ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50/70 text-amber-800 border-amber-200 hover:bg-amber-100'}">${esc(label)}</button>`;
         }).join('');
         subBar.classList.remove('hidden');
       } else {
@@ -6358,13 +6531,13 @@ function jsonOut(obj) {
               </div>
               <div class="text-sm font-bold text-slate-800 break-words mt-0.5">${esc(d.title)}</div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button data-action="toggle-featured-deck" data-id="${esc(d.id)}" title="${deckFeatured ? 'Bỏ khỏi mục Nổi bật' : 'Đưa lên mục Nổi bật đầu Sảnh'}" class="btn-fx px-2.5 py-1.5 rounded-lg ${deckFeatured ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800'} text-xs font-semibold">${deckFeatured ? '⭐ Nổi bật' : '☆ Nổi bật'}</button>
-              <button data-action="toggle-hide-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-1.5 rounded-lg ${d.hidden ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-700'} text-xs font-semibold">${d.hidden ? 'Hiện' : 'Ẩn'}</button>
-              <button data-action="toggle-edit-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-1.5 rounded-lg ${isEditing ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'} text-xs font-semibold">Chi tiết</button>
-              <button data-action="move-deck" data-idx="${idx}" data-target="${prevIdx}" ${pos === 0 ? 'disabled' : ''} class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs font-bold">↑</button>
-              <button data-action="move-deck" data-idx="${idx}" data-target="${nextIdx}" ${pos === items.length - 1 ? 'disabled' : ''} class="btn-fx px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs font-bold">↓</button>
-              <button data-action="del-deck" data-idx="${idx}" class="btn-fx px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Xóa</button>
+            <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0">
+              <button data-action="toggle-featured-deck" data-id="${esc(d.id)}" title="${deckFeatured ? 'Bỏ khỏi mục Nổi bật' : 'Đưa lên mục Nổi bật đầu Sảnh'}" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center ${deckFeatured ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800'} text-xs font-semibold">${deckFeatured ? '⭐ Nổi bật' : '☆ Nổi bật'}</button>
+              <button data-action="toggle-hide-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center ${d.hidden ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-700'} text-xs font-semibold">${d.hidden ? 'Hiện' : 'Ẩn'}</button>
+              <button data-action="toggle-edit-deck" data-id="${esc(d.id)}" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center ${isEditing ? 'bg-indigo-600 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'} text-xs font-semibold">Chi tiết</button>
+              <button data-action="move-deck" data-idx="${idx}" data-target="${prevIdx}" ${pos === 0 ? 'disabled' : ''} class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs font-bold">↑</button>
+              <button data-action="move-deck" data-idx="${idx}" data-target="${nextIdx}" ${pos === items.length - 1 ? 'disabled' : ''} class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs font-bold">↓</button>
+              <button data-action="del-deck" data-idx="${idx}" class="btn-fx px-2.5 py-2 sm:py-1.5 rounded-lg text-center bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Xóa</button>
             </div>
           </div>
 
@@ -6423,18 +6596,16 @@ function jsonOut(obj) {
 
     function updateAdminBtn() {
       const b = $('btnAdmin');
-      const topB = $('btnAdminTop');
+      const lbl = $('btnAdminLabel');
       if (b) {
+        const baseCls = 'dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight gap-0.5 sm:gap-1.5 whitespace-nowrap';
         if (state.isAdmin) {
-          b.textContent = '⚙️ Admin ✓';
-          b.className = 'btn-fx px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white';
+          b.className = `${baseCls} is-admin-active font-semibold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 shadow-sm`;
+          if (lbl) lbl.textContent = 'Admin ✓';
         } else {
-          b.textContent = '⚙️ Quản trị';
-          b.className = 'btn-fx px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors';
+          b.className = `${baseCls} font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80`;
+          if (lbl) lbl.textContent = 'Quản trị';
         }
-      }
-      if (topB) {
-        topB.classList.toggle('hidden', !state.isAdmin);
       }
       updateAdminInboxBadges();
     }
@@ -6865,6 +7036,7 @@ function jsonOut(obj) {
       state.view = view;
       $('appHeader')?.classList.toggle('hidden', view === 'quiz');
       $('appFooter')?.classList.toggle('hidden', view === 'quiz');
+      $('bottomDockBar')?.classList.toggle('hidden', view === 'quiz');
       $('viewLobby').classList.toggle('hidden', view !== 'lobby');
       $('viewDetail').classList.toggle('hidden', view !== 'detail');
       $('viewQuiz').classList.toggle('hidden', view !== 'quiz');
@@ -6942,8 +7114,9 @@ function jsonOut(obj) {
         state.pendingLeaveView = null;
         $('confirmLeaveModal').close();
         switchView(target);
-      } else if (act === 'refresh-data') autoLoadSheets();
+      } else if (act === 'refresh-data') refreshWebPage();
       else if (act === 'filter-group') {
+        if ($('mobileGroupPickerModal')?.open) $('mobileGroupPickerModal').close();
         const g = btn.dataset.group;
         if (g !== 'Tất cả' && isGroupLocked(g) && !isGroupUnlockedToday(g)) {
           state.pendingUnlockGroup = g;
@@ -6958,6 +7131,8 @@ function jsonOut(obj) {
         state.activeSubGroup = null;
         state.lobbyTypeFilter = 'all';
         renderLobby();
+      } else if (act === 'close-mobile-group-picker') {
+        $('mobileGroupPickerModal')?.close();
       } else if (act === 'clear-search') {
         state.search = '';
         const si = $('searchInput');
@@ -7123,6 +7298,10 @@ function jsonOut(obj) {
         state.adminTab = btn.dataset.tab;
         state.editingDeckId = null;
         renderAdminModal();
+      } else if (act === 'switch-admin-mobile-sec') {
+        state.adminMobileSec = btn.dataset.sec || 'deck';
+        closeAllCustomSelects();
+        syncAdminMobileSecUI();
       } else if (act === 'admin-logout') {
         state.isAdmin = false;
         state.adminPassword = '';
@@ -7390,8 +7569,13 @@ function jsonOut(obj) {
       } else if (act === 'pick-icon') {
         applyPickedIcon(btn.dataset.target, btn.dataset.icon || '');
       } else if (act === 'toggle-group-expand') {
-        state.groupBarExpanded = !state.groupBarExpanded;
-        syncGroupExpandBtn();
+        if (window.innerWidth < 640) {
+          renderMobileGroupPicker();
+          $('mobileGroupPickerModal')?.showModal();
+        } else {
+          state.groupBarExpanded = !state.groupBarExpanded;
+          syncGroupExpandBtn();
+        }
       } else if (act === 'toggle-featured-deck') {
         if (state.isAdminSyncing) return;
         const deck = state.decks.find(d => d.id === btn.dataset.id);
@@ -8742,6 +8926,9 @@ function jsonOut(obj) {
 
     $('mobilePaletteModal')?.addEventListener('click', e => {
       if (e.target === $('mobilePaletteModal')) $('mobilePaletteModal').close();
+    });
+    $('mobileGroupPickerModal')?.addEventListener('click', e => {
+      if (e.target === $('mobileGroupPickerModal')) $('mobileGroupPickerModal').close();
     });
     let _lastScrollTopVisible = false;
     let _lastTopBtnBottom = '';
