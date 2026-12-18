@@ -33,7 +33,7 @@
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
-    html { background-color: #dbeeff; scroll-behavior: smooth; }
+    html { background-color: #dbeeff; }
     html.dark { background-color: #050a18; }
 
     /* Thanh cuộn tinh tế */
@@ -44,29 +44,55 @@
     html.dark ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); }
     html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
 
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
     /* Header gọn nhẹ, tối ưu GPU 60fps */
     #appHeader {
-      background: rgba(255, 255, 255, 0.94);
+      background: #ffffff;
       border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.07);
+      box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
       padding-top: env(safe-area-inset-top);
       transform: translate3d(0, 0, 0);
       contain: layout style;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     html.dark #appHeader {
-      background: rgba(15, 23, 42, 0.94);
+      background: #0f172a;
       border-bottom-color: rgba(51, 65, 85, 0.72);
-      box-shadow: 0 6px 20px -6px rgba(2, 6, 23, 0.65);
+      box-shadow: 0 4px 12px -4px rgba(2, 6, 23, 0.55);
     }
 
-    /* Nút bấm & tương tác mượt (chỉ animate thuộc tính nhẹ GPU) */
+    /* Chuyển đổi giao diện Sáng <-> Tối mượt mà (chỉ kích hoạt 320ms lúc bấm đổi) */
+    html.theme-switching,
+    html.theme-switching body,
+    html.theme-switching #appHeader,
+    html.theme-switching .card-box,
+    html.theme-switching #bottomDockInner,
+    html.theme-switching #bottomDockInner button,
+    html.theme-switching #btnRefresh,
+    html.theme-switching input,
+    html.theme-switching textarea,
+    html.theme-switching dialog,
+    html.theme-switching #appFooter > span {
+      transition: background-color 0.28s var(--ease-smooth),
+                  border-color 0.28s var(--ease-smooth),
+                  color 0.22s ease !important;
+    }
+
+    /* Nút bấm & tương tác mượt (chỉ animate thuộc tính nhẹ GPU, không repaint box-shadow) */
     .btn-fx {
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.18s var(--ease-out-expo),
+                  background-color 0.16s ease,
+                  border-color 0.16s ease,
+                  color 0.16s ease,
+                  opacity 0.16s ease;
       touch-action: manipulation;
     }
     @media (hover: hover) {
-      .btn-fx:not(:disabled):hover { transform: translate3d(0, -1px, 0); }
+      .btn-fx:not(:disabled):hover { transform: translate3d(0, -1.5px, 0); }
     }
     .btn-fx:not(:disabled):active { transform: scale3d(0.96, 0.96, 1); }
     .btn-fx:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -74,39 +100,147 @@
       outline-offset: 2px;
     }
 
-    /* Thẻ hiện đại — bỏ backdrop-filter trên từng thẻ để giữ vững 60fps */
+    /* Thẻ hiện đại — nền đặc không alpha-blending để cuộn luôn mượt 60-120fps */
     .card-box {
-      background: rgba(255, 255, 255, 0.96);
+      background: #ffffff;
       border: 1px solid rgba(99, 102, 241, 0.2);
       border-radius: 1.2rem;
-      box-shadow: 0 6px 18px -6px rgba(30, 41, 59, 0.08), 0 2px 5px -1px rgba(99, 102, 241, 0.05);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      box-shadow: 0 3px 10px -4px rgba(30, 41, 59, 0.08);
     }
     #deckGrid > .card-box, #featuredDeckGrid > .card-box {
       position: relative;
       overflow: hidden;
-      content-visibility: auto;
-      contain-intrinsic-size: 1px 168px;
       contain: layout style paint;
+      transition: transform 0.22s var(--ease-out-expo), border-color 0.18s ease;
     }
     .manage-deck-item {
-      content-visibility: auto;
-      contain-intrinsic-size: 1px 86px;
       contain: layout style;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
     .quiz-card-cv {
-      content-visibility: auto;
-      contain-intrinsic-size: 1px 280px;
       contain: layout style;
     }
     @media (hover: hover) {
       #deckGrid > .card-box:hover, #featuredDeckGrid > .card-box:hover {
         transform: translate3d(0, -3px, 0);
-        border-color: rgba(99, 102, 241, 0.48);
+        border-color: rgba(99, 102, 241, 0.55);
       }
       html.dark #deckGrid > .card-box:hover, html.dark #featuredDeckGrid > .card-box:hover {
-        border-color: rgba(129, 140, 248, 0.58);
+        border-color: rgba(129, 140, 248, 0.68);
       }
+      #deckGrid > .card-box:active, #featuredDeckGrid > .card-box:active {
+        transform: translate3d(0, -1px, 0) scale3d(0.99, 0.99, 1);
+      }
+    }
+
+    /* Hệ thống chuyển cảnh & hiệu ứng trạng thái mượt 60fps (chỉ dùng GPU transform + opacity) */
+    @keyframes viewStageIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale3d(0.992, 0.992, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    .view-enter {
+      animation: viewStageIn 0.28s var(--ease-out-expo) both;
+    }
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .panel-reveal {
+      animation: panelReveal 0.24s var(--ease-out-expo) both;
+    }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.985, 0.985, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    .deck-card-anim {
+      animation: cardReveal 0.28s var(--ease-out-expo) both;
+      animation-delay: var(--stagger, 0ms);
+    }
+    @keyframes qSlideNext {
+      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes qSlidePrev {
+      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes qSlideFade {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .q-slide-next { animation: qSlideNext 0.24s var(--ease-out-expo) both; }
+    .q-slide-prev { animation: qSlidePrev 0.24s var(--ease-out-expo) both; }
+    .q-slide-fade { animation: qSlideFade 0.22s var(--ease-out-expo) both; }
+    @keyframes explainSlideIn {
+      from { opacity: 0; transform: translate3d(0, -5px, 0) scale3d(0.99, 0.99, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    .explain-reveal {
+      animation: explainSlideIn 0.26s var(--ease-out-expo) both;
+    }
+    @keyframes iconSpinPop {
+      0% { transform: rotate(-75deg) scale3d(0.65, 0.65, 1); opacity: 0.45; }
+      70% { transform: rotate(10deg) scale3d(1.12, 1.12, 1); opacity: 1; }
+      100% { transform: rotate(0deg) scale3d(1, 1, 1); opacity: 1; }
+    }
+    .icon-spin-pop {
+      animation: iconSpinPop 0.36s var(--ease-spring) both;
+    }
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .icon-spin-refresh {
+      animation: spinOnce 0.55s var(--ease-out-expo) both;
+    }
+    @keyframes slideUpDock {
+      from { opacity: 0; transform: translate3d(0, 20px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Accordion mở/đóng siêu mượt không giật layout */
+    .smooth-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s var(--ease-out-expo), opacity 0.22s ease;
+    }
+    .smooth-collapse.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .smooth-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Toast & Loading Overlay mờ/hiện mượt cả lúc vào lẫn lúc ra */
+    #toast {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale3d(0.96, 0.96, 1);
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-out-expo), transform 0.26s var(--ease-out-expo);
+    }
+    #toast.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      pointer-events: auto;
+    }
+    #loadingOverlay {
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    #loadingOverlay.is-visible {
+      opacity: 1;
+    }
+    #loadingOverlayCard {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale3d(0.95, 0.95, 1);
+      transition: opacity 0.22s var(--ease-out-expo), transform 0.26s var(--ease-out-expo);
+    }
+    #loadingOverlay.is-visible #loadingOverlayCard {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
     }
 
     /* Bộ lọc pill gọn đẹp trên mọi màn hình */
@@ -121,16 +255,17 @@
 
     /* Quiz Thumb Nav (Mobile Từng câu) */
     #mobileQuizNavBar {
-      background: rgba(255, 255, 255, 0.96);
+      background: #ffffff;
       border-top: 1px solid rgba(148, 163, 184, 0.28);
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-      box-shadow: 0 -6px 18px -8px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 -4px 12px -6px rgba(15, 23, 42, 0.1);
       transform: translate3d(0, 0, 0);
+      animation: slideUpDock 0.26s var(--ease-out-expo) both;
     }
     html.dark #mobileQuizNavBar {
-      background: rgba(15, 23, 42, 0.96);
+      background: #0f172a;
       border-top-color: rgba(51, 65, 85, 0.78);
-      box-shadow: 0 -6px 18px -8px rgba(2, 6, 23, 0.75);
+      box-shadow: 0 -4px 12px -6px rgba(2, 6, 23, 0.6);
     }
 
     /* Thanh chức năng nhanh tích hợp gọn trong khung Kho Đề & Bài Tập */
@@ -227,7 +362,12 @@
       border: 1px solid rgba(99, 102, 241, 0.25);
       background: rgba(255, 255, 255, 0.99);
       box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.22);
-      animation: dialogPop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: top center;
+      animation: menuDropIn 0.18s var(--ease-out-expo) both;
+    }
+    @keyframes menuDropIn {
+      from { opacity: 0; transform: translate3d(0, -6px, 0) scale3d(0.97, 0.97, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
     }
     .cselect-opt {
       width: 100%;
@@ -325,30 +465,62 @@
     .quiz-opt-text { font-size: calc(0.875rem * var(--quiz-fs, 1)); line-height: 1.5; overflow-wrap: anywhere; }
     .quiz-explain-text { font-size: calc(0.84rem * var(--quiz-fs, 1)); line-height: 1.6; overflow-wrap: anywhere; }
 
-    /* Modal hiện đại & animation mượt 60fps (không blur toàn màn hình gây lag) */
+    /* Modal hiện đại & animation mở/đóng siêu mượt 60fps (không blur toàn màn hình gây lag) */
     dialog {
       max-height: 90dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
       border-radius: 1.35rem !important;
       contain: layout style;
-    }
-    dialog::backdrop {
-      background-color: rgba(15, 23, 42, 0.54);
-    }
-    html.dark dialog::backdrop {
-      background-color: rgba(2, 6, 23, 0.72);
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale3d(0.96, 0.96, 1);
+      transition:
+        opacity 0.22s var(--ease-out-expo),
+        transform 0.26s var(--ease-out-expo),
+        overlay 0.22s var(--ease-out-expo) allow-discrete,
+        display 0.22s var(--ease-out-expo) allow-discrete;
     }
     dialog[open] {
-      animation: dialogPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale3d(0.96, 0.96, 1);
+      }
+    }
+    dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0);
+      transition:
+        background-color 0.22s var(--ease-out-expo),
+        overlay 0.22s var(--ease-out-expo) allow-discrete,
+        display 0.22s var(--ease-out-expo) allow-discrete;
+    }
+    dialog[open]::backdrop {
+      background-color: rgba(15, 23, 42, 0.54);
+    }
+    html.dark dialog[open]::backdrop {
+      background-color: rgba(2, 6, 23, 0.72);
+    }
+    @starting-style {
+      dialog[open]::backdrop {
+        background-color: rgba(15, 23, 42, 0);
+      }
+    }
+    @supports not (transition-behavior: allow-discrete) {
+      dialog { opacity: 1; transform: none; transition: none; }
+      dialog[open] { animation: dialogPop 0.22s var(--ease-out-expo) both; }
+      dialog::backdrop { background-color: rgba(15, 23, 42, 0.54); transition: none; }
+      html.dark dialog::backdrop { background-color: rgba(2, 6, 23, 0.72); }
     }
     @keyframes dialogPop {
-      from { opacity: 0; transform: translate3d(0, 6px, 0) scale3d(0.97, 0.97, 1); }
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale3d(0.96, 0.96, 1); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
     }
-    /* Tạm dừng toàn bộ animation nền khi mở modal hoặc Focus Mode */
+    /* Tạm dừng toàn bộ animation nền khi cuộn, mở modal hoặc Focus Mode để giữ mượt 60-120fps */
+    html[data-scrolling="1"] #bgScene *,
     body.modal-open #bgScene *,
-    body:has(dialog[open]) #bgScene *,
     body.quiz-focus-mode #bgScene * {
       animation-play-state: paused !important;
     }
@@ -362,6 +534,17 @@
     }
 
     #btnMobilePalette, #btnScrollTop { bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+    #btnScrollTop {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 8px, 0);
+      transition: opacity 0.2s var(--ease-out-expo), transform 0.2s var(--ease-out-expo), background-color 0.16s ease;
+    }
+    #btnScrollTop[data-shown="1"] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
     @media (min-width: 640px) {
       .quiz-q-text { font-size: calc(1rem * var(--quiz-fs, 1)); }
       .quiz-opt-text { font-size: calc(0.92rem * var(--quiz-fs, 1)); }
@@ -379,12 +562,12 @@
     .chem-sup { top: -0.42em; }
     .sheet-text { white-space: pre-wrap; tab-size: 4; -moz-tab-size: 4; overflow-wrap: anywhere; word-break: break-word; }
     .sheet-rich-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
-    #bgScene { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; overflow: hidden; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: strict; }
-    #bgDayLayer { position: absolute; inset: 0; background: linear-gradient(180deg, #dbeeff 0%, #eef7ff 45%, #f8fafc 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
-    #bgNightLayer { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #050a18 0%, #0b152b 52%, #111c33 100%); transition: opacity 0.45s ease; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
-    html.dark #bgDayLayer { opacity: 0; }
-    html.dark #bgNightLayer { opacity: 1; }
-    .bg-meadow-mask { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%); transform: translate3d(0, 0, 0); }
+    #bgScene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: strict; }
+    #bgDayLayer { position: absolute; inset: 0; background: linear-gradient(180deg, #dbeeff 0%, #eef7ff 45%, #f8fafc 100%); opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s linear 0s; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
+    #bgNightLayer { position: absolute; inset: 0; opacity: 0; visibility: hidden; background: linear-gradient(180deg, #050a18 0%, #0b152b 52%, #111c33 100%); transition: opacity 0.35s ease, visibility 0s linear 0.35s; transform: translate3d(0, 0, 0); backface-visibility: hidden; }
+    html.dark #bgDayLayer { opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+    html.dark #bgNightLayer { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s linear 0s; }
+    .bg-meadow-mask { transform: translate3d(0, 0, 0); contain: layout style paint; }
     .bg-sun-glow { position: absolute; top: -60px; right: 8%; width: 280px; height: 280px; border-radius: 9999px; background: radial-gradient(circle, rgba(254, 240, 138, 0.55) 0%, rgba(254, 240, 138, 0) 70%); }
     .bg-moon-glow { position: absolute; top: 36px; right: 9%; width: 64px; height: 64px; border-radius: 9999px; box-shadow: -14px 6px 0 0 #fef08a, 0 0 36px rgba(254, 240, 138, 0.25); transform: rotate(-15deg); opacity: 0.85; }
     .bg-cloud { position: absolute; opacity: 0.72; animation: cloudDrift 48s ease-in-out infinite alternate; }
@@ -393,6 +576,7 @@
     .bg-firefly-2 { animation-name: fireflyRoam2; }
     .bg-firefly-3 { animation-name: fireflyRoam3; }
     .bg-firefly-4 { animation-name: fireflyRoam4; }
+    @media (max-width: 767px) { .bg-firefly-extra { display: none !important; } }
     @keyframes cloudDrift { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(36px, 0, 0); } }
     @keyframes starTwinkle { 0%, 100% { opacity: 0.25; transform: scale3d(0.9, 0.9, 1); } 50% { opacity: 0.9; transform: scale3d(1.15, 1.15, 1); } }
     @keyframes fireflyRoam1 {
@@ -420,14 +604,20 @@
       75% { transform: translate3d(15vw, -7vh, 0) scale(1.25); opacity: 0.9; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .bg-cloud, .bg-star, .bg-firefly, dialog[open] { animation: none !important; }
-      .card-box, .btn-fx { transition: none !important; }
+      .bg-cloud, .bg-star, .bg-firefly, dialog[open],
+      .view-enter, .panel-reveal, .deck-card-anim, .q-slide-next, .q-slide-prev, .q-slide-fade,
+      .explain-reveal, .icon-spin-pop, .icon-spin-refresh, .cselect-menu, #mobileQuizNavBar {
+        animation: none !important;
+      }
+      .card-box, .btn-fx, dialog, dialog::backdrop, .smooth-collapse, #toast, #loadingOverlay, #loadingOverlayCard {
+        transition: none !important;
+      }
     }
     input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
     /* Tăng độ tương phản rõ nét ở giao diện Sáng (tránh chìm chữ / chìm nền) */
-    html:not(.dark) .card-box { background: rgba(255, 255, 255, 0.96); border-color: rgba(99, 102, 241, 0.24); }
-    html:not(.dark) #featuredDeckSection { background: rgba(254, 243, 199, 0.75) !important; border-color: rgba(245, 158, 11, 0.55) !important; }
-    html.dark #featuredDeckSection { background: linear-gradient(180deg, rgba(42, 33, 18, 0.92) 0%, rgba(18, 25, 42, 0.94) 100%) !important; border-color: rgba(245, 158, 11, 0.48) !important; }
+    html:not(.dark) .card-box { background: #ffffff; border-color: rgba(99, 102, 241, 0.24); }
+    html:not(.dark) #featuredDeckSection { background: #fef3c7 !important; border-color: rgba(245, 158, 11, 0.55) !important; }
+    html.dark #featuredDeckSection { background: linear-gradient(180deg, #2a2112 0%, #12192a 100%) !important; border-color: rgba(245, 158, 11, 0.48) !important; }
     html:not(.dark) .text-slate-400 { color: #64748b !important; }
     html:not(.dark) .text-slate-500 { color: #475569 !important; }
     html:not(.dark) input::placeholder, html:not(.dark) textarea::placeholder { color: #64748b !important; opacity: 1; }
@@ -435,12 +625,12 @@
     [data-action="pick-mcq"]:disabled, [data-action="pick-tf"]:disabled { opacity: 1 !important; cursor: default; }
     [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover,
     html.dark [data-action="pick-mcq"]:disabled:not(.border-emerald-500):not(.border-rose-500):hover { background-color: transparent !important; }
-    html:not(.dark) #appFooter > span { background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(203, 213, 225, 0.85); color: #334155; padding: 0.35rem 0.75rem; border-radius: 0.75rem; }
+    html:not(.dark) #appFooter > span { background: #ffffff; border: 1px solid rgba(203, 213, 225, 0.85); color: #334155; padding: 0.35rem 0.75rem; border-radius: 0.75rem; }
     html.dark body { background-color: #050a18; color: #f1f5f9; }
-    html.dark .card-box, html.dark dialog { background-color: rgba(15, 23, 42, 0.94); border: 1px solid rgba(129, 140, 248, 0.3); color: #f1f5f9; box-shadow: 0 10px 26px -6px rgba(2, 6, 23, 0.72); }
+    html.dark .card-box, html.dark dialog { background-color: #0f172a; border: 1px solid rgba(129, 140, 248, 0.3); color: #f1f5f9; box-shadow: 0 6px 18px -6px rgba(2, 6, 23, 0.65); }
     html.dark .bg-white, html.dark .bg-white\/60, html.dark .bg-white\/90 { background-color: #0f172a !important; }
     html.dark img.bg-white { background-color: #ffffff !important; }
-    html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
+    html.dark .bg-white\/95 { background-color: #0f172a !important; }
     html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80, html.dark .bg-slate-100, html.dark .bg-slate-100\/90 { background-color: #1e293b !important; }
     html.dark #btnGuide, html.dark #btnFeedback, html.dark #btnTheme, html.dark #btnRefresh, html.dark #btnAdmin:not(.is-admin-active) { background-color: rgba(30, 41, 59, 0.9) !important; color: #e2e8f0 !important; border-color: rgba(71, 85, 105, 0.8) !important; }
     html.dark #btnGuide:hover, html.dark #btnFeedback:hover, html.dark #btnTheme:hover, html.dark #btnRefresh:hover, html.dark #btnAdmin:not(.is-admin-active):hover { background-color: #334155 !important; color: #f8fafc !important; }
@@ -630,21 +820,13 @@
         <g transform="translate(1308,198) scale(0.95)"><circle cx="0" cy="-12" r="8" fill="#818cf8"/><circle cx="11" cy="-4" r="8" fill="#6366f1"/><circle cx="7" cy="9" r="8" fill="#818cf8"/><circle cx="-7" cy="9" r="8" fill="#6366f1"/><circle cx="-11" cy="-4" r="8" fill="#818cf8"/><circle cx="0" cy="0" r="5.5" fill="#fde047"/></g>
       </svg>
 
-      <!-- Đom đóm bay lượn tự do khắp màn hình (máy tính & điện thoại) -->
-      <span class="bg-firefly" style="bottom:16%; left:6%; animation-duration:13s; animation-delay:0s;"></span>
+      <!-- Đom đóm bay lượn nhẹ nhàng tối ưu GPU (6 con PC, 4 con Mobile) -->
+      <span class="bg-firefly" style="bottom:16%; left:6%; animation-duration:14s; animation-delay:0s;"></span>
       <span class="bg-firefly bg-firefly-2" style="bottom:24%; right:10%; width:20px; height:20px; animation-duration:15s; animation-delay:-3.2s;"></span>
       <span class="bg-firefly bg-firefly-3" style="top:18%; left:14%; width:15px; height:15px; animation-duration:16s; animation-delay:-5.4s;"></span>
       <span class="bg-firefly bg-firefly-4" style="bottom:28%; left:36%; width:18px; height:18px; animation-duration:14.5s; animation-delay:-2.1s;"></span>
-      <span class="bg-firefly" style="bottom:19%; left:54%; width:20px; height:20px; animation-duration:17s; animation-delay:-7.5s;"></span>
-      <span class="bg-firefly bg-firefly-2" style="top:32%; right:8%; width:15px; height:15px; animation-duration:15.5s; animation-delay:-4.6s;"></span>
-      <span class="bg-firefly bg-firefly-3" style="top:46%; left:5%; width:18px; height:18px; animation-duration:13.8s; animation-delay:-8.9s;"></span>
-      <span class="bg-firefly bg-firefly-4" style="bottom:14%; right:26%; width:16px; height:16px; animation-duration:16.4s; animation-delay:-1.7s;"></span>
-      <span class="bg-firefly" style="top:26%; left:44%; width:14px; height:14px; animation-duration:18s; animation-delay:-10.2s;"></span>
-      <span class="bg-firefly bg-firefly-2" style="bottom:36%; right:18%; width:18px; height:18px; animation-duration:14.2s; animation-delay:-6.3s;"></span>
-      <span class="bg-firefly bg-firefly-3" style="top:60%; left:18%; width:16px; height:16px; animation-duration:15.8s; animation-delay:-11.4s;"></span>
-      <span class="bg-firefly bg-firefly-4" style="top:56%; right:6%; width:20px; height:20px; animation-duration:16.8s; animation-delay:-4.1s;"></span>
-      <span class="bg-firefly" style="bottom:11%; left:24%; width:16px; height:16px; animation-duration:13.5s; animation-delay:-9.5s;"></span>
-      <span class="bg-firefly bg-firefly-2" style="top:14%; right:28%; width:14px; height:14px; animation-duration:17.5s; animation-delay:-12.8s;"></span>
+      <span class="bg-firefly bg-firefly-extra" style="bottom:19%; left:54%; width:18px; height:18px; animation-duration:17s; animation-delay:-7.5s;"></span>
+      <span class="bg-firefly bg-firefly-2 bg-firefly-extra" style="top:32%; right:8%; width:15px; height:15px; animation-duration:15.5s; animation-delay:-4.6s;"></span>
     </div>
   </div>
   <div id="quizProgressBarWrap" class="hidden fixed top-0 left-0 right-0 z-40 h-[3.5px] bg-slate-200/75 pointer-events-none overflow-hidden">
@@ -668,7 +850,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <span id="connBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"></span>
         <button id="btnRefresh" type="button" data-action="refresh-data" class="btn-fx inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 whitespace-nowrap shrink-0" title="Làm mới lại trang web">
-          <span class="text-sm sm:text-xs leading-none">↻</span><span>Làm mới</span>
+          <span id="btnRefreshIcon" class="inline-block text-sm sm:text-xs leading-none">↻</span><span>Làm mới</span>
         </button>
       </div>
     </div>
@@ -705,7 +887,7 @@
                 <span class="text-sm sm:text-xs leading-none">💬</span><span>Góp ý</span>
               </button>
               <button id="btnTheme" type="button" data-action="toggle-theme" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Chuyển giao diện Sáng / Tối">
-                <span id="btnThemeIcon" class="text-sm sm:text-xs leading-none">🌙</span><span id="btnThemeLabel">Tối</span>
+                <span id="btnThemeIcon" class="inline-block text-sm sm:text-xs leading-none">🌙</span><span id="btnThemeLabel">Tối</span>
               </button>
               <button id="btnAdmin" type="button" data-action="open-admin" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Mở bảng quản trị Admin">
                 <span class="text-sm sm:text-xs leading-none">⚙️</span><span id="btnAdminLabel">Quản trị</span>
@@ -846,43 +1028,47 @@
             </div>
             <p id="detailAdvancedSummary" class="text-xs text-slate-500 mt-0.5 truncate">Thứ tự gốc • Nộp bài mới chấm • Làm hết</p>
           </div>
-          <span id="detailAdvancedChevron" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">▾</span>
+          <span id="detailAdvancedChevron" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold transition-transform duration-200">▾</span>
         </button>
-        <div id="detailAdvancedBody" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div>
-              <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Thứ tự câu hỏi & đáp án</h4>
-              <p class="text-xs text-slate-500">Giữ thứ tự gốc hoặc trộn ngẫu nhiên cả câu hỏi lẫn đáp án.</p>
-            </div>
-            <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
-              <button id="btnOrderNormal" data-action="set-shuffle" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Giữ thứ tự gốc</button>
-              <button id="btnOrderShuffle" data-action="set-shuffle" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Đảo câu & đáp án</button>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div>
-              <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chế độ chấm điểm</h4>
-              <p class="text-xs text-slate-500">Làm hết rồi nộp như thi thật, hoặc chấm đúng/sai kèm lời giải ngay sau từng câu.</p>
-            </div>
-            <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
-              <button id="btnModeNormal" data-action="set-instant" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Nộp bài mới chấm</button>
-              <button id="btnModeInstant" data-action="set-instant" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Chấm ngay từng câu</button>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 space-y-2.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div>
-                <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chia nhỏ cụm câu để ôn</h4>
-                <p class="text-xs text-slate-500">Chia đề dài thành từng cụm nhỏ (10, 20, 30 câu hoặc tự nhập).</p>
+        <div id="detailAdvancedBody" class="smooth-collapse">
+          <div class="smooth-collapse-inner">
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Thứ tự câu hỏi & đáp án</h4>
+                  <p class="text-xs text-slate-500">Giữ thứ tự gốc hoặc trộn ngẫu nhiên cả câu hỏi lẫn đáp án.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
+                  <button id="btnOrderNormal" data-action="set-shuffle" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Giữ thứ tự gốc</button>
+                  <button id="btnOrderShuffle" data-action="set-shuffle" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Đảo câu & đáp án</button>
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 max-w-full">
-                <div id="chunkSizePresetBar" class="flex flex-wrap gap-1.5"></div>
-                <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 text-base sm:text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+              <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chế độ chấm điểm</h4>
+                  <p class="text-xs text-slate-500">Làm hết rồi nộp như thi thật, hoặc chấm đúng/sai kèm lời giải ngay sau từng câu.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
+                  <button id="btnModeNormal" data-action="set-instant" data-val="0" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Nộp bài mới chấm</button>
+                  <button id="btnModeInstant" data-action="set-instant" data-val="1" class="btn-fx px-3 py-2 rounded-xl border text-xs font-semibold">Chấm ngay từng câu</button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Chia nhỏ cụm câu để ôn</h4>
+                    <p class="text-xs text-slate-500">Chia đề dài thành từng cụm nhỏ (10, 20, 30 câu hoặc tự nhập).</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 max-w-full">
+                    <div id="chunkSizePresetBar" class="flex flex-wrap gap-1.5"></div>
+                    <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 text-base sm:text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  </div>
+                </div>
+                <div id="chunkPillList" class="hidden flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
               </div>
             </div>
-            <div id="chunkPillList" class="hidden flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
           </div>
         </div>
       </div>
@@ -1584,7 +1770,7 @@
         </div>
       </div>
       <div id="imageZoomViewport" class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90">
-        <img id="imageZoomTarget" src="" alt="Hình minh họa phóng to" data-action="toggle-image-zoom" class="max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200">
+        <img id="imageZoomTarget" src="" alt="Hình minh họa phóng to" data-action="toggle-image-zoom" class="max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-opacity duration-200">
       </div>
     </div>
   </dialog>
@@ -1638,7 +1824,7 @@
   <button id="btnMobilePalette" type="button" data-action="open-mobile-palette" class="hidden lg:hidden fixed bottom-5 left-4 z-30 btn-fx px-3.5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
     <span>📋</span><span id="btnMobilePaletteText">0/0</span>
   </button>
-  <button id="btnScrollTop" type="button" data-action="scroll-top" title="Lên đầu trang" class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-30 btn-fx w-10 h-10 rounded-full bg-slate-900/90 hover:bg-indigo-600 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition-[opacity,transform] duration-200">
+  <button id="btnScrollTop" type="button" data-action="scroll-top" title="Lên đầu trang" class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-30 btn-fx w-10 h-10 rounded-full bg-slate-900 hover:bg-indigo-600 text-white shadow-md flex items-center justify-center">
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
   </button>
 
@@ -1653,7 +1839,7 @@
 
   <!-- MỤC ĐANG TẢI VỀ (HIỂN THỊ TRÊN CẢ MÁY TÍNH & ĐIỆN THOẠI) -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center px-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl px-5 py-4 max-w-xs sm:max-w-sm w-full space-y-3">
+    <div id="loadingOverlayCard" class="bg-white border border-slate-200 rounded-2xl shadow-xl px-5 py-4 max-w-xs sm:max-w-sm w-full space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-5 h-5 rounded-full border-[2.5px] border-indigo-600 border-t-transparent animate-spin shrink-0"></span>
@@ -1667,7 +1853,7 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-[4.5rem] sm:bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm text-center sm:text-left shadow-lg transition-opacity duration-150"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-[4.5rem] sm:bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm text-center sm:text-left shadow-lg"></div>
 
   <script type="text/plain" id="codeGsSource">
 const SHEET_DECKS = 'Bai_Tap';
@@ -3082,12 +3268,32 @@ function jsonOut(obj) {
       return prepareQuizQuestions([q], true)[0];
     }
 
-    function applyTheme() {
+    let _themeSwitchTimer = null;
+    function replayAnim(el, cls) {
+      if (!el || !cls) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      const cleanup = () => el.classList.remove(cls);
+      el.addEventListener('animationend', cleanup, { once: true });
+    }
+
+    function applyTheme(animate = false) {
       const isDark = state.theme === 'dark';
+      if (animate) {
+        document.documentElement.classList.add('theme-switching');
+        clearTimeout(_themeSwitchTimer);
+        _themeSwitchTimer = setTimeout(() => {
+          document.documentElement.classList.remove('theme-switching');
+        }, 320);
+      }
       document.documentElement.classList.toggle('dark', isDark);
       const icEl = $('btnThemeIcon');
       const lbEl = $('btnThemeLabel');
-      if (icEl) icEl.textContent = isDark ? '☀️' : '🌙';
+      if (icEl) {
+        icEl.textContent = isDark ? '☀️' : '🌙';
+        if (animate) replayAnim(icEl, 'icon-spin-pop');
+      }
       if (lbEl) lbEl.textContent = isDark ? 'Sáng' : 'Tối';
       if ($('btnTheme')) $('btnTheme').title = isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối';
     }
@@ -3284,7 +3490,7 @@ function jsonOut(obj) {
 
       if (!isOpen) return pinnedBar;
 
-      const drawer = `<div class="p-2 rounded-xl border border-slate-200 bg-white/90 space-y-2">
+      const drawer = `<div class="panel-reveal p-2 rounded-xl border border-slate-200 bg-white/90 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
           <span class="text-[11px] text-slate-500">${isPinning ? 'Bấm icon bên dưới để <strong>Ghim / Bỏ</strong> khỏi Bộ sẵn:' : 'Chọn icon từ kho (màu thẻ đổi theo icon):'}</span>
           <button type="button" data-action="toggle-icon-pin-mode" data-target="${esc(targetInputId)}" class="btn-fx px-2.5 py-1 rounded-md text-[11px] font-semibold border ${isPinning ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
@@ -3332,10 +3538,11 @@ function jsonOut(obj) {
 
     function showToast(msg) {
       const t = $('toast');
+      if (!t) return;
       t.textContent = msg;
-      t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+      t.classList.add('is-visible');
+      t._timer = setTimeout(() => t.classList.remove('is-visible'), 2600);
     }
 
     const EYE_SHOW_SVG = '<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -3520,6 +3727,7 @@ function jsonOut(obj) {
     let _loadingCeiling = 88;
     let _loadingTick = null;
     let _loadingHideTimer = null;
+    let _loadingFadeTimer = null;
     let _loadingVisible = false;
 
     function _renderLoadingProgress(pct) {
@@ -3543,6 +3751,10 @@ function jsonOut(obj) {
         clearTimeout(_loadingHideTimer);
         _loadingHideTimer = null;
       }
+      if (_loadingFadeTimer) {
+        clearTimeout(_loadingFadeTimer);
+        _loadingFadeTimer = null;
+      }
     }
 
     function setGlobalLoadingProgress(pct, text, ceiling) {
@@ -3556,6 +3768,7 @@ function jsonOut(obj) {
 
     function setGlobalLoading(show, text = 'Đang tải về...') {
       const overlay = $('loadingOverlay');
+      if (!overlay) return;
       if (show) {
         _loadingSeq += 1;
         _stopLoadingTimers();
@@ -3564,6 +3777,9 @@ function jsonOut(obj) {
         $('loadingText').textContent = text;
         _renderLoadingProgress(6);
         overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          if (_loadingVisible) overlay.classList.add('is-visible');
+        });
         _loadingTick = setInterval(() => {
           if (!_loadingVisible) return;
           if (_loadingPct < _loadingCeiling) {
@@ -3575,6 +3791,7 @@ function jsonOut(obj) {
       } else {
         _stopLoadingTimers();
         if (!_loadingVisible) {
+          overlay.classList.remove('is-visible');
           overlay.classList.add('hidden');
           return;
         }
@@ -3583,8 +3800,12 @@ function jsonOut(obj) {
         _renderLoadingProgress(100);
         _loadingHideTimer = setTimeout(() => {
           if (_loadingSeq !== mySeq) return;
-          overlay.classList.add('hidden');
-          _renderLoadingProgress(0);
+          overlay.classList.remove('is-visible');
+          _loadingFadeTimer = setTimeout(() => {
+            if (_loadingSeq !== mySeq) return;
+            overlay.classList.add('hidden');
+            _renderLoadingProgress(0);
+          }, 220);
         }, 190);
       }
     }
@@ -3732,6 +3953,7 @@ function jsonOut(obj) {
       _isRefreshingPage = true;
       const btn = $('btnRefresh');
       if (btn) btn.disabled = true;
+      replayAnim($('btnRefreshIcon'), 'icon-spin-refresh');
       try { flushSaveDraft(); } catch {}
       setGlobalLoading(true, 'Đang làm mới trang web...');
       setGlobalLoadingProgress(35, 'Đang làm mới trang web...', 95);
@@ -5188,7 +5410,7 @@ function jsonOut(obj) {
       img.src = src;
       if (cap) cap.textContent = caption;
       img.dataset.zoomed = '0';
-      img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200';
+      img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-opacity duration-200';
       img.style.width = '';
       if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90';
       if (toggleBtn) toggleBtn.textContent = '🔍 Phóng lớn';
@@ -5202,13 +5424,13 @@ function jsonOut(obj) {
       const isZoomed = img.dataset.zoomed === '1';
       if (isZoomed) {
         img.dataset.zoomed = '0';
-        img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-all duration-200';
+        img.className = 'max-w-full max-h-[76dvh] object-contain rounded-lg bg-white cursor-zoom-in transition-opacity duration-200';
         img.style.width = '';
         if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-center justify-center bg-slate-950/90';
         if (toggleBtn) toggleBtn.textContent = '🔍 Phóng lớn';
       } else {
         img.dataset.zoomed = '1';
-        img.className = 'max-w-none rounded-lg bg-white cursor-zoom-out transition-all duration-200';
+        img.className = 'max-w-none rounded-lg bg-white cursor-zoom-out transition-opacity duration-200';
         const naturalW = img.naturalWidth || 900;
         img.style.width = Math.max(naturalW * 1.35, 920) + 'px';
         if (vp) vp.className = 'flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex items-start justify-start bg-slate-950/90';
@@ -5560,7 +5782,11 @@ function jsonOut(obj) {
         return;
       }
 
-      const renderLobbyDeckCard = (d, showFeaturedPill = false) => {
+      const lobbyAnimKey = `${state.activeGroup}|${state.activeSubGroup || ''}|${state.lobbyTypeFilter}|${filtered.length}|${Boolean(q)}`;
+      const shouldStaggerCards = !q && renderLobby._lastAnimKey !== lobbyAnimKey;
+      renderLobby._lastAnimKey = lobbyAnimKey;
+
+      const renderLobbyDeckCard = (d, showFeaturedPill = false, idx = 0, anim = false) => {
         const { videoInfo, docUrl, isFeatured } = parseDeckNoteAndVideo(d.note);
         const hasSheet = Boolean(d.sheetUrl || (d.locked && !d._missingSheet));
         const hasVideo = Boolean(videoInfo);
@@ -5580,7 +5806,8 @@ function jsonOut(obj) {
         const progBarHtml = progPct !== null
           ? `<div class="deck-progress-track"><div class="h-full rounded-full ${progMeta ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${progPct}%"></div></div>`
           : '';
-        return `<article class="card-box flex flex-col justify-between min-w-0">
+        const animAttr = anim ? ` style="--stagger:${Math.min(idx, 6) * 28}ms"` : '';
+        return `<article class="card-box ${anim ? 'deck-card-anim ' : ''}flex flex-col justify-between min-w-0"${animAttr}>
           <div class="h-1 w-full bg-gradient-to-r ${subjTheme.barCls}"></div>
           <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
             <div class="space-y-2 min-w-0">
@@ -5621,14 +5848,14 @@ function jsonOut(obj) {
         if (featuredDecks.length) {
           featSection.classList.remove('hidden');
           if (featCountEl) featCountEl.textContent = `(${featuredDecks.length} bài)`;
-          featGrid.innerHTML = featuredDecks.map(d => renderLobbyDeckCard(d, true)).join('');
+          featGrid.innerHTML = featuredDecks.map((d, idx) => renderLobbyDeckCard(d, true, idx, shouldStaggerCards)).join('');
         } else {
           featSection.classList.add('hidden');
           featGrid.innerHTML = '';
         }
       }
 
-      $('deckGrid').innerHTML = filtered.length ? filtered.map(d => renderLobbyDeckCard(d, false)).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
+      $('deckGrid').innerHTML = filtered.length ? filtered.map((d, idx) => renderLobbyDeckCard(d, false, idx, shouldStaggerCards)).join('') : `<div class="col-span-full card-box text-center py-10 px-4 text-slate-500 text-sm font-medium">Không tìm thấy bài tập phù hợp trong mục này.</div>`;
     }
 
     function renderDetail() {
@@ -5757,8 +5984,8 @@ function jsonOut(obj) {
       const advBody = $('detailAdvancedBody');
       const advChev = $('detailAdvancedChevron');
       const advSum = $('detailAdvancedSummary');
-      if (advBody) advBody.classList.toggle('hidden', !state.detailAdvancedOpen);
-      if (advChev) advChev.textContent = state.detailAdvancedOpen ? '▴' : '▾';
+      if (advBody) advBody.classList.toggle('is-open', Boolean(state.detailAdvancedOpen));
+      if (advChev) advChev.classList.toggle('rotate-180', Boolean(state.detailAdvancedOpen));
       if (advSum) {
         const partsSum = [
           state.shuffleEnabled ? 'Đảo câu & đáp án' : 'Thứ tự gốc',
@@ -6163,7 +6390,7 @@ function jsonOut(obj) {
           : '';
 
         const explainHtml = revealed && q.explain
-          ? `<div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 quiz-explain-text text-amber-900"><strong class="block mb-1">💡 Lời giải chi tiết:</strong><div class="sheet-text leading-relaxed">${chemHtml(q.explain)}</div></div>`
+          ? `<div class="explain-reveal mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 quiz-explain-text text-amber-900"><strong class="block mb-1">💡 Lời giải chi tiết:</strong><div class="sheet-text leading-relaxed">${chemHtml(q.explain)}</div></div>`
           : '';
 
         let cardStateCls = 'qcard-state-idle';
@@ -6205,7 +6432,10 @@ function jsonOut(obj) {
         }
 
         const cvCls = isSingleMode ? '' : 'quiz-card-cv ';
-        return `<article id="qcard-${esc(q.id)}" data-qnum="${qNum}" class="card-box ${cvCls}p-4 sm:p-5 lg:p-6 min-w-0 scroll-mt-40 sm:scroll-mt-36 ${cardStateCls}">
+        const slideCls = isSingleMode
+          ? (renderQuiz._slideDir === 'next' ? 'q-slide-next ' : (renderQuiz._slideDir === 'prev' ? 'q-slide-prev ' : (renderQuiz._slideDir === 'fade' ? 'q-slide-fade ' : '')))
+          : '';
+        return `<article id="qcard-${esc(q.id)}" data-qnum="${qNum}" class="card-box ${cvCls}${slideCls}p-4 sm:p-5 lg:p-6 min-w-0 scroll-mt-40 sm:scroll-mt-36 ${cardStateCls}">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
               <span id="qnum-${esc(q.id)}" class="px-2.5 py-0.5 rounded-md text-xs lg:text-sm font-bold shrink-0 ${numBadgeCls}">${numBadgeText}</span>
@@ -6227,6 +6457,7 @@ function jsonOut(obj) {
       renderQuiz._buildCardHtml = buildQuizCardHtml;
 
       const cardsHtml = visibleEntries.map(({ q, qNum }) => buildQuizCardHtml(q, qNum)).join('');
+      renderQuiz._slideDir = '';
 
       let bottomActionHtml = '';
       if (visibleEntries.length > 0) {
@@ -6432,7 +6663,7 @@ function jsonOut(obj) {
       renderAdminSubGroups();
     }
 
-    function syncAdminMobileSecUI() {
+    function syncAdminMobileSecUI(animate = false) {
       const panel = $('adminPanelCreate');
       const sec = state.adminMobileSec || 'deck';
       if (panel) panel.dataset.mobileSec = sec;
@@ -6442,20 +6673,26 @@ function jsonOut(obj) {
           active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
         }`;
       });
+      if (animate && panel) {
+        const activeSecEl = panel.querySelector(`[data-msec="${sec}"]`);
+        if (activeSecEl) replayAnim(activeSecEl, 'panel-reveal');
+      }
     }
 
-    function renderAdminModal() {
+    function renderAdminModal(animate = false) {
       closeAllCustomSelects();
       $('adminListCount').textContent = state.decks.length;
       const isCreate = state.adminTab === 'create';
-      $('adminPanelCreate').classList.toggle('hidden', !isCreate);
-      $('adminPanelList').classList.toggle('hidden', isCreate);
+      const panelCreate = $('adminPanelCreate');
+      const panelList = $('adminPanelList');
+      panelCreate.classList.toggle('hidden', !isCreate);
+      panelList.classList.toggle('hidden', isCreate);
 
       $('tabBtnCreate').className = `btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
       $('tabBtnList').className = `btn-fx py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold ${!isCreate ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
 
       if (isCreate) {
-        syncAdminMobileSecUI();
+        syncAdminMobileSecUI(false);
         renderAdminGroups();
         refreshIconPicker('inpGroupName');
         refreshIconPicker('inpSubject');
@@ -6463,6 +6700,7 @@ function jsonOut(obj) {
       } else {
         renderManageList();
       }
+      if (animate) replayAnim(isCreate ? panelCreate : panelList, 'panel-reveal');
     }
 
     function renderManageList() {
@@ -7037,9 +7275,14 @@ function jsonOut(obj) {
       $('appHeader')?.classList.toggle('hidden', view === 'quiz');
       $('appFooter')?.classList.toggle('hidden', view === 'quiz');
       $('bottomDockBar')?.classList.toggle('hidden', view === 'quiz');
-      $('viewLobby').classList.toggle('hidden', view !== 'lobby');
-      $('viewDetail').classList.toggle('hidden', view !== 'detail');
-      $('viewQuiz').classList.toggle('hidden', view !== 'quiz');
+      const vLobby = $('viewLobby');
+      const vDetail = $('viewDetail');
+      const vQuiz = $('viewQuiz');
+      vLobby.classList.toggle('hidden', view !== 'lobby');
+      vDetail.classList.toggle('hidden', view !== 'detail');
+      vQuiz.classList.toggle('hidden', view !== 'quiz');
+      const activeViewEl = view === 'lobby' ? vLobby : (view === 'detail' ? vDetail : vQuiz);
+      replayAnim(activeViewEl, 'view-enter');
       if (view !== 'quiz') $('mobileQuizNavBar')?.classList.add('hidden');
       $('btnMobilePalette')?.classList.toggle('hidden', view !== 'quiz');
       applyFocusMode();
@@ -7231,7 +7474,7 @@ function jsonOut(obj) {
       } else if (act === 'toggle-theme') {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         localStorage.setItem('quiz_theme', state.theme);
-        applyTheme();
+        applyTheme(true);
       } else if (act === 'open-welcome') {
         $('welcomeModal')?.showModal();
       } else if (act === 'close-welcome') {
@@ -7297,11 +7540,11 @@ function jsonOut(obj) {
       } else if (act === 'switch-admin-tab') {
         state.adminTab = btn.dataset.tab;
         state.editingDeckId = null;
-        renderAdminModal();
+        renderAdminModal(true);
       } else if (act === 'switch-admin-mobile-sec') {
         state.adminMobileSec = btn.dataset.sec || 'deck';
         closeAllCustomSelects();
-        syncAdminMobileSecUI();
+        syncAdminMobileSecUI(true);
       } else if (act === 'admin-logout') {
         state.isAdmin = false;
         state.adminPassword = '';
@@ -7558,6 +7801,7 @@ function jsonOut(obj) {
           state.focusIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
         }
         setQuizBarVisible(true);
+        renderQuiz._slideDir = 'fade';
         renderQuiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(state.quizViewMode === 'single' ? 'Chế độ xem: Từng câu một' : 'Chế độ xem: Cuộn tất cả');
@@ -7601,6 +7845,7 @@ function jsonOut(obj) {
         if (state.focusIndex > 0) {
           state.focusIndex -= 1;
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'prev';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -7615,11 +7860,13 @@ function jsonOut(obj) {
         if (wasHoldingCurrent) {
           state.focusIndex = Math.max(0, Math.min(state.focusIndex, Math.max(0, fEntries.length - 1)));
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'next';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (state.focusIndex < fEntries.length - 1) {
           state.focusIndex += 1;
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'next';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -7872,6 +8119,7 @@ function jsonOut(obj) {
           if (pos >= 0) {
             state.focusIndex = pos;
             setQuizBarVisible(true);
+            renderQuiz._slideDir = 'fade';
             renderQuiz();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -8183,6 +8431,7 @@ function jsonOut(obj) {
         if (isHidden) {
           frame.src = videoInfo.embedUrl;
           wrap.classList.remove('hidden');
+          replayAnim(wrap, 'panel-reveal');
           if (toggleBtn) toggleBtn.textContent = '✕ Thu gọn video';
         } else {
           resetDetailVideoPlayer();
@@ -8655,12 +8904,14 @@ function jsonOut(obj) {
             e.preventDefault();
             state.focusIndex = Math.max(0, Math.min(state.focusIndex, Math.max(0, fEntries.length - 1)));
             setQuizBarVisible(true);
+            renderQuiz._slideDir = 'next';
             renderQuiz();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } else if (state.focusIndex < fEntries.length - 1) {
             e.preventDefault();
             state.focusIndex += 1;
             setQuizBarVisible(true);
+            renderQuiz._slideDir = 'next';
             renderQuiz();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -8684,6 +8935,7 @@ function jsonOut(obj) {
           e.preventDefault();
           state.focusIndex = curIdx - 1;
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'prev';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -8695,12 +8947,14 @@ function jsonOut(obj) {
           e.preventDefault();
           state.focusIndex = Math.max(0, Math.min(curIdx, Math.max(0, nextEntries.length - 1)));
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'next';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (curIdx < nextEntries.length - 1) {
           e.preventDefault();
           state.focusIndex = curIdx + 1;
           setQuizBarVisible(true);
+          renderQuiz._slideDir = 'next';
           renderQuiz();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -8896,32 +9150,40 @@ function jsonOut(obj) {
       const bar = $('quizStickyBar');
       const pal = $('quizPaletteBox');
       if (!pal) return;
-      const topPx = (quizBarVisible && bar && bar.offsetHeight > 0)
-        ? (bar.offsetHeight + 18)
-        : 16;
+      const barH = (bar && bar.offsetHeight > 0) ? bar.offsetHeight : (_cachedQuizBarH || 0);
+      if (barH > 0) _cachedQuizBarH = barH;
+      const topPx = (quizBarVisible && barH > 0) ? (barH + 18) : 16;
+      if (syncQuizPaletteTop._lastTop === topPx) return;
+      syncQuizPaletteTop._lastTop = topPx;
       pal.style.top = topPx + 'px';
       pal.style.maxHeight = `calc(100vh - ${topPx + 24}px)`;
     }
+    let _cachedQuizBarH = 0;
     let _resizeRaf = 0;
     window.addEventListener('resize', () => {
       if (_resizeRaf) return;
       _resizeRaf = requestAnimationFrame(() => {
         _resizeRaf = 0;
+        _cachedQuizBarH = 0;
         if (state.view === 'quiz') syncQuizPaletteTop();
       });
     }, { passive: true });
     function setQuizBarVisible(visible) {
       const next = Boolean(visible);
       const bar = $('quizStickyBar');
+      const changed = next !== quizBarVisible;
       quizBarVisible = next;
       quizScrollAccum = 0;
       if (bar) {
-        bar.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease';
+        if (!bar._transInit) {
+          bar.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease';
+          bar._transInit = true;
+        }
         bar.style.transform = next ? 'translate3d(0, 0, 0)' : 'translate3d(0, calc(-100% - 20px), 0)';
         bar.style.opacity = next ? '1' : '0';
         bar.style.pointerEvents = next ? '' : 'none';
       }
-      syncQuizPaletteTop();
+      if (changed) syncQuizPaletteTop();
     }
 
     $('mobilePaletteModal')?.addEventListener('click', e => {
@@ -8932,6 +9194,7 @@ function jsonOut(obj) {
     });
     let _lastScrollTopVisible = false;
     let _lastTopBtnBottom = '';
+    let _scrollIdleTimer = null;
     function handleQuizScroll() {
       const curY = Math.max(0, window.scrollY || 0);
       const topBtn = $('btnScrollTop');
@@ -8944,9 +9207,7 @@ function jsonOut(obj) {
         const showTop = curY > 360;
         if (showTop !== _lastScrollTopVisible) {
           _lastScrollTopVisible = showTop;
-          topBtn.classList.toggle('opacity-0', !showTop);
-          topBtn.classList.toggle('pointer-events-none', !showTop);
-          topBtn.classList.toggle('translate-y-2', !showTop);
+          topBtn.dataset.shown = showTop ? '1' : '0';
         }
       }
       if (state.view !== 'quiz') {
@@ -8960,20 +9221,21 @@ function jsonOut(obj) {
         if (!quizBarVisible) setQuizBarVisible(true);
         return;
       }
-      const docEl = document.documentElement;
-      const atBottom = (curY + window.innerHeight) >= ((docEl ? docEl.scrollHeight : 0) - 8);
-      if (atBottom && delta < 0) return;
       if (Math.abs(delta) < 3) return;
-      if (lastActiveQuizQid && !lastActiveCardExited) {
-        const activeCard = document.getElementById('qcard-' + lastActiveQuizQid);
-        if (!activeCard) {
-          lastActiveCardExited = true;
-        } else {
-          const rect = activeCard.getBoundingClientRect();
-          const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
-          if (!inViewport) {
+      if (delta < 0) {
+        const docEl = document.documentElement;
+        const atBottom = (curY + window.innerHeight) >= ((docEl ? docEl.scrollHeight : 0) - 8);
+        if (atBottom) return;
+        if (lastActiveQuizQid && !lastActiveCardExited) {
+          const activeCard = document.getElementById('qcard-' + lastActiveQuizQid);
+          if (!activeCard) {
             lastActiveCardExited = true;
-            quizScrollAccum = 0;
+          } else {
+            const rect = activeCard.getBoundingClientRect();
+            if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+              lastActiveCardExited = true;
+              quizScrollAccum = 0;
+            }
           }
         }
       }
@@ -8992,6 +9254,13 @@ function jsonOut(obj) {
       }
     }
     window.addEventListener('scroll', () => {
+      if (document.documentElement.dataset.scrolling !== '1') {
+        document.documentElement.dataset.scrolling = '1';
+      }
+      clearTimeout(_scrollIdleTimer);
+      _scrollIdleTimer = setTimeout(() => {
+        delete document.documentElement.dataset.scrolling;
+      }, 140);
       if (scrollTicking) return;
       scrollTicking = true;
       requestAnimationFrame(() => {
