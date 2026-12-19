@@ -1312,7 +1312,7 @@
               </button>
             </div>
             <div class="relative">
-              <input id="inpNewPass" type="password" required minlength="4" placeholder="Mật khẩu mới (>= 4 ký tự)" class="w-full pl-3 pr-10 py-2.5 sm:py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <input id="inpNewPass" type="password" required minlength="8" placeholder="Mật khẩu mới (>= 8 ký tự)" class="w-full pl-3 pr-10 py-2.5 sm:py-2 rounded-lg border border-amber-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <button type="button" data-action="toggle-password" data-target="inpNewPass" aria-label="Hiện mật khẩu" title="Hiện mật khẩu" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
@@ -1974,7 +1974,8 @@ function doPost(e) {
       if (action === 'changePassword') {
         verifyPass_(body.oldPassword);
         const newPass = String(body.newPassword || '').trim();
-        if (newPass.length < 4) throw new Error('Mật khẩu mới phải có ít nhất 4 ký tự');
+        if (newPass.length < 8) throw new Error('Mật khẩu mới phải có ít nhất 8 ký tự');
+        if (newPass === DEFAULT_PASS) throw new Error('Không được sử dụng mật khẩu mặc định');
         setAdminPassword_(newPass);
         invalidateDecksCache_();
         return jsonOut({ ok: true });
@@ -8653,9 +8654,14 @@ function jsonOut(obj) {
         showToast(msg);
         return;
       }
-      if (newPw.length < 4) {
-        syncChangePassAttemptUI({ errMessage: 'Mật khẩu mới cần ít nhất 4 ký tự.' });
-        showToast('Mật khẩu mới cần ít nhất 4 ký tự');
+      if (newPw.length < 8) {
+        syncChangePassAttemptUI({ errMessage: 'Mật khẩu mới cần ít nhất 8 ký tự.' });
+        showToast('Mật khẩu mới cần ít nhất 8 ký tự');
+        return;
+      }
+      if (newPw === 'admin123') {
+        syncChangePassAttemptUI({ errMessage: 'Không được sử dụng mật khẩu mặc định.' });
+        showToast('Không được sử dụng mật khẩu mặc định');
         return;
       }
       const btn = $('btnChangePass');
