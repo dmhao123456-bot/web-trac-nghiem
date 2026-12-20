@@ -4019,7 +4019,13 @@ function jsonOut(obj) {
             try {
               const res = await fetch(`${GAS_API_URL}?action=getDecks`, { cache: 'no-store' });
               if (!res.ok) throw new Error('HTTP ' + res.status);
-              data = await res.json();
+              const rawText = await res.text();
+              try {
+                data = JSON.parse(rawText);
+              } catch {
+                const looksHtml = /<!doctype|<html/i.test(rawText);
+                throw new Error(looksHtml ? 'GAS trả về HTML (kiểm tra quyền Anyone/đăng nhập)' : 'Phản hồi JSON không hợp lệ');
+              }
               lastErr = null;
               break;
             } catch (e) {
@@ -4040,12 +4046,14 @@ function jsonOut(obj) {
           saveStableSnapshot();
           if (silent && changedFromRemote && $('manageModal')?.open) renderAdminModal();
         } else {
-          throw new Error('Dữ liệu không hợp lệ');
+          throw new Error(data?.error || 'Dữ liệu không hợp lệ');
         }
       } catch (err) {
+        console.error('[autoLoadSheets] Lỗi tải dữ liệu từ Sheet Admin:', err);
+        const detail = String(err?.message || err || '').trim().slice(0, 90);
         if (!cachedLobby && !silent) {
           setBadge('error', 'Lỗi tải dữ liệu');
-          showToast('Không thể tải dữ liệu từ Sheet Admin');
+          showToast(detail ? `Không thể tải dữ liệu từ Sheet Admin (${detail})` : 'Không thể tải dữ liệu từ Sheet Admin');
         } else if (cachedLobby) {
           setBadge('live', 'Đang dùng bản lưu máy');
         }
