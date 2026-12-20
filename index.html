@@ -4017,7 +4017,7 @@ function jsonOut(obj) {
           let lastErr;
           for (let attempt = 0; attempt < 3; attempt++) {
             try {
-              const res = await fetch(`${GAS_API_URL}?action=getDecks`, { cache: 'no-store' });
+              const res = await fetch(`${GAS_API_URL}?action=getDecks&_t=${Date.now()}`, { redirect: 'follow' });
               if (!res.ok) throw new Error('HTTP ' + res.status);
               const rawText = await res.text();
               try {
