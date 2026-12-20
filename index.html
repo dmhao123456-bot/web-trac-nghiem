@@ -84,11 +84,12 @@
 
     /* Nút bấm & tương tác mượt (chỉ animate thuộc tính nhẹ GPU, không repaint box-shadow) */
     .btn-fx {
-      transition: transform 0.18s var(--ease-out-expo),
-                  background-color 0.16s ease,
-                  border-color 0.16s ease,
-                  color 0.16s ease,
-                  opacity 0.16s ease;
+      will-change: transform;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       touch-action: manipulation;
     }
     @media (hover: hover) {
@@ -111,7 +112,8 @@
       position: relative;
       overflow: hidden;
       contain: layout style paint;
-      transition: transform 0.22s var(--ease-out-expo), border-color 0.18s ease;
+      will-change: transform;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .manage-deck-item {
       contain: layout style;
@@ -139,21 +141,21 @@
       to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
     }
     .view-enter {
-      animation: viewStageIn 0.28s var(--ease-out-expo) both;
+      animation: viewStageIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes panelReveal {
       from { opacity: 0; transform: translate3d(0, 8px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .panel-reveal {
-      animation: panelReveal 0.24s var(--ease-out-expo) both;
+      animation: panelReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes cardReveal {
       from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.985, 0.985, 1); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
     }
     .deck-card-anim {
-      animation: cardReveal 0.28s var(--ease-out-expo) both;
+      animation: cardReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--stagger, 0ms);
     }
     @keyframes qSlideNext {
@@ -533,7 +535,21 @@
       animation-play-state: paused !important;
     }
 
-    #btnMobilePalette, #btnScrollTop { bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+    #btnMobilePalette { bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+    #btnScrollTop { bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4.25rem)); }
+    @media (max-width: 639px) {
+      #quizView { padding-bottom: 5.5rem; }
+      #deckGrid > .card-box [data-action="open-deck"],
+      #featuredDeckGrid > .card-box [data-action="open-deck"],
+      #deckDetailView [data-action="open-history"],
+      #deckDetailView [data-action="refresh-deck-questions"],
+      #deckDetailView [data-action="back-lobby"] {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+    #lobbyView { padding-bottom: 3rem; }
     #btnScrollTop {
       opacity: 0;
       pointer-events: none;
@@ -879,6 +895,7 @@
                 </svg>
                 <span class="sm:hidden">Thư</span><span class="hidden sm:inline">Hòm thư</span>
                 <span id="adminInboxBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
+                <span id="adminInboxDot" aria-hidden="true" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white pointer-events-none"></span>
               </button>
               <button id="btnGuide" type="button" data-action="open-guide" class="dock-btn btn-fx flex flex-auto lg:flex-none flex-col sm:flex-row justify-center items-center px-1.5 sm:px-2.5 py-1 sm:py-0 rounded-lg text-[10px] sm:text-xs leading-tight font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 gap-0.5 sm:gap-1.5 whitespace-nowrap" title="Hướng dẫn sử dụng trang web">
                 <span class="text-sm sm:text-xs leading-none">📖</span><span>Hướng dẫn</span>
@@ -900,7 +917,7 @@
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-slate-400 group-focus-within:text-indigo-500 transition-colors absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
-          <input id="searchInput" type="search" placeholder="Gõ tên môn học hoặc tên bài tập..." class="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 rounded-xl border border-slate-200/90 bg-white/95 text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-400 transition-colors">
+          <input id="searchInput" type="search" placeholder="Tìm môn học hoặc bài tập..." class="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 rounded-xl border border-slate-200/90 bg-white/95 text-base sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-400 transition-colors">
           <button id="btnClearSearch" type="button" data-action="clear-search" title="Xóa từ khóa tìm kiếm" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
 
@@ -1184,6 +1201,7 @@
               </svg>
               <span>Hòm thư</span>
               <span id="manageInboxBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold inline-flex items-center justify-center">0</span>
+              <span id="manageInboxDot" aria-hidden="true" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white pointer-events-none"></span>
             </button>
             <button data-action="admin-logout" class="btn-fx px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 sm:border-transparent text-xs sm:text-sm font-semibold">Đăng xuất</button>
             <button data-action="close-manage" class="hidden sm:inline-block text-slate-400 hover:text-slate-600 text-xl font-bold px-1.5" aria-label="Đóng">✕</button>
@@ -5551,9 +5569,8 @@ function jsonOut(obj) {
         ? Math.round(history.reduce((sum, h) => sum + (Number(h.pct) || 0), 0) / totalAttempts)
         : 0;
       const publicCount = state.decks.filter(d => !d.hidden && !(d.locked || (d.group && isGroupLocked(d.group)))).length;
-      box.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${publicCount} bài</span>
-        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-semibold">${totalAttempts} lượt làm</span>
-        ${totalAttempts ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">TB ${avgPct}%</span>` : ''}`;
+      box.classList.toggle('hidden', !totalAttempts);
+      box.innerHTML = `${totalAttempts ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">TB ${avgPct}%</span>` : ''}`;
     }
 
     let _lastMobileGroupViewport = window.innerWidth < 640;
@@ -6338,10 +6355,12 @@ function jsonOut(obj) {
           </div>`;
         } else if (q.type === 'TF') {
           const tfAns = userAns || {};
+          const tfAllPicked = (q.items || []).length > 0 && (q.items || []).every(it => Boolean(tfAns[it.key]));
+          const tfGroupRevealed = state.submitted || (state.instantFeedback && tfAllPicked);
           bodyHtml = `<div class="space-y-2 mt-3">
             ${(q.items || []).map(it => {
               const picked = tfAns[it.key];
-              const itemRevealed = state.submitted || (state.instantFeedback && Boolean(picked));
+              const itemRevealed = tfGroupRevealed;
               const itemLocked = state.submitted || itemRevealed;
               return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50">
                 <div class="quiz-opt-text flex items-start gap-1.5 min-w-0"><span class="font-bold shrink-0">${esc(it.key)})</span><span class="sheet-text min-w-0 flex-1">${chemHtml(it.text)}</span></div>
@@ -6448,6 +6467,10 @@ function jsonOut(obj) {
               <span class="text-xs text-slate-400 font-medium">${esc(TYPE_LABELS[q.type] || q.type)}</span>
             </div>
           </div>
+          ${q.passage ? `<div class="mb-3 rounded-xl border border-indigo-200/80 bg-indigo-50/60 dark:bg-indigo-950/35 dark:border-indigo-700/50 p-3 sm:p-4 text-sm text-slate-700 dark:text-slate-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1.5">📖 Đoạn dẫn / Ngữ liệu</div>
+            <div class="leading-relaxed">${renderParagraphs(q.passage)}</div>
+          </div>` : ''}
           <div class="quiz-q-text text-slate-800">${renderParagraphs(q.text)}</div>
           ${imgHtml}
           ${qVideoHtml}
@@ -6911,6 +6934,8 @@ function jsonOut(obj) {
       const topInbox = $('btnAdminInbox');
       const topBadge = $('adminInboxBadge');
       const mngBadge = $('manageInboxBadge');
+      const topDot = $('adminInboxDot');
+      const mngDot = $('manageInboxDot');
       if (topInbox) {
         topInbox.classList.toggle('hidden', !state.isAdmin);
         topInbox.classList.toggle('flex', state.isAdmin);
@@ -6920,6 +6945,10 @@ function jsonOut(obj) {
       [topBadge, mngBadge].forEach(el => {
         if (!el) return;
         el.textContent = label;
+        el.classList.toggle('hidden', cnt <= 0);
+      });
+      [topDot, mngDot].forEach(el => {
+        if (!el) return;
         el.classList.toggle('hidden', cnt <= 0);
       });
     }
