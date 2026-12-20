@@ -4014,9 +4014,20 @@ function jsonOut(obj) {
         if (state.isAdmin && state.adminPassword) {
           data = await callGas({ action: 'verifyAdmin', password: state.adminPassword });
         } else {
-          const res = await fetch(`${GAS_API_URL}?action=getDecks`);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          data = await res.json();
+          let lastErr;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const res = await fetch(`${GAS_API_URL}?action=getDecks`, { cache: 'no-store' });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              data = await res.json();
+              lastErr = null;
+              break;
+            } catch (e) {
+              lastErr = e;
+              if (attempt < 2) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+            }
+          }
+          if (lastErr) throw lastErr;
         }
         if (Array.isArray(data?.decks)) {
           setGlobalLoadingProgress(92, 'Đang hoàn tất dữ liệu...', 98);
