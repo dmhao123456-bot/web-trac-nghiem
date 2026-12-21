@@ -1785,7 +1785,22 @@
     }
     .ed-cselect-opt.active .ed-cselect-check { opacity: 1; }
     /* ===== TINH CHỈNH TỐI GIẢN & BỐ CỤC RỘNG TRÊN PC ===== */
-    #tabExam, #btnFocusMode, #lobbyStatsWidget { display: none !important; }
+    #tabExam, #btnFocusMode, #lobbyStatsWidget, #btnQuizSetup, #btnQuizDoc, .timer-pill, .quiz-footer-note { display: none !important; }
+    #btnMobilePalette, #btnScrollTop {
+      bottom: max(10px, env(safe-area-inset-bottom)) !important;
+      z-index: 40 !important;
+    }
+    #btnMobilePalette {
+      left: 12px !important;
+      padding: 6px 11px !important;
+      font-size: 12px !important;
+    }
+    #btnScrollTop {
+      right: 12px !important;
+      width: 36px !important;
+      height: 36px !important;
+      font-size: 15px !important;
+    }
     header.hero {
       padding: 14px 20px !important;
       border-radius: 14px !important;
@@ -1848,6 +1863,29 @@
       }
     }
 
+    /* ===== TỐI ƯU GIAO DIỆN ĐIỆN THOẠI (<= 640px) ===== */
+    @media (max-width: 640px) {
+      main { padding: 10px 10px 76px !important; }
+      header.hero { padding: 12px 14px !important; border-radius: 12px !important; }
+      header.hero h1 { font-size: 18px !important; }
+      nav.switch { gap: 3px !important; padding: 3px !important; border-radius: 12px !important; }
+      nav.switch button { padding: 7px 6px !important; font-size: 12.5px !important; white-space: nowrap; }
+      nav.controls { gap: 6px !important; }
+      nav.controls .ed-cselect, nav.controls .inp-search { flex: 1 1 100% !important; }
+      .deck-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
+      .deck-card { padding: 12px 13px !important; }
+      section.card { padding: 13px !important; border-radius: 13px !important; }
+      section.card h2.q-title { font-size: 17px !important; line-height: 1.45 !important; }
+      button.opt { padding: 12px 13px !important; font-size: 16.5px !important; gap: 10px !important; }
+      button.opt b.key { width: 26px !important; height: 26px !important; font-size: 12.5px !important; }
+      .tf-row { padding: 10px 12px !important; gap: 8px !important; }
+      .tf-btns { display: grid !important; grid-template-columns: 1fr 1fr !important; width: 100%; }
+      .tf-btn { text-align: center !important; padding: 8px 10px !important; }
+      footer.card-nav { gap: 8px !important; }
+      footer.card-nav button.btn { min-height: 40px !important; }
+      #quizControls, .quiz-controls { gap: 6px !important; }
+      .ed-cselect-menu { max-height: 220px !important; }
+    }
     /* Ẩn thanh chuyển tab (Tự ôn / Thi thử / Góp ý / Quản trị) khi đang mở bài tập để tập trung hoàn toàn */
     body:has(#viewSetup:not(.hidden)) nav.switch,
     body:has(#viewQuiz:not(.hidden)) nav.switch {
@@ -7131,6 +7169,9 @@
         state.selectedTypes = new Set(['MCQ', 'TF', 'SHORT'].filter(t => state.allQuestions.some(q => q.type === t)));
         state.selectedParts = new Set(state.allQuestions.map(q => cleanPartName(q.part)));
         state.chunkSize = 0; state.chunkIndex = 0;
+        state.quizViewMode = 'all';
+        state.mode = 'exam';
+        state.autoNext = false;
         if ($('inpCustomChunk')) $('inpCustomChunk').value = '';
         launchQuizFromMatched(getMatchedQuestions());
       } else if (act === 'preset-types') {
@@ -8111,7 +8152,7 @@
         btn.addEventListener('click', e => {
           e.stopPropagation();
           const willOpen = !wrap.classList.contains('open');
-          closeAll(wrap);
+          closeAll(null);
           if (willOpen) { syncWrap(sel); wrap.classList.add('open'); }
         });
 
