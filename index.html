@@ -1886,6 +1886,89 @@
       #quizControls, .quiz-controls { gap: 6px !important; }
       .ed-cselect-menu { max-height: 220px !important; }
     }
+    /* ===== HIỆU ỨNG CHUYỂN CẢNH 60FPS TỐI ƯU GPU (CHỈ ANIMATION NHẸ, KHÔNG TẠO QUÁ NHIỀU LAYER) ===== */
+    @keyframes edViewIn {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes edDeckFade {
+      from { opacity: 0.35; }
+      to { opacity: 1; }
+    }
+    nav.switch {
+      position: relative !important;
+      isolation: isolate;
+    }
+    nav.switch .ed-switch-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 11px;
+      background: var(--primary);
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform, width, height;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.16s ease;
+    }
+    nav.switch button {
+      position: relative;
+      z-index: 1;
+    }
+    nav.switch.has-pill button.active {
+      background: transparent !important;
+      color: #ffffff !important;
+    }
+    #viewCatalog:not(.hidden),
+    #viewSetup:not(.hidden),
+    #viewQuiz:not(.hidden),
+    #viewFeedback:not(.hidden),
+    #viewAdmin:not(.hidden),
+    .admin-sub-panel:not(.hidden) {
+      animation: edViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #deckGrid, #featuredDeckGrid, #subGroupBar {
+      animation: edDeckFade 0.18s ease-out;
+    }
+    nav.switch button,
+    button.btn,
+    button.opt,
+    .tf-btn,
+    .deck-card,
+    .setup-chip,
+    .toggle-pill,
+    .q-pill {
+      transition: background-color 0.15s ease,
+                  border-color 0.15s ease,
+                  color 0.15s ease,
+                  transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    button.btn:not(:disabled):active,
+    button.opt:not(:disabled):active,
+    .tf-btn:not(:disabled):active,
+    .deck-card:active,
+    nav.switch button:active {
+      transform: scale3d(0.985, 0.985, 1) !important;
+    }
+    .deck-card {
+      contain: layout style;
+    }
+    details.nav-box[open] > .q-grid,
+    details.nav-box[open] > div {
+      animation: edViewIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     /* Ẩn thanh chuyển tab (Tự ôn / Thi thử / Góp ý / Quản trị) khi đang mở bài tập để tập trung hoàn toàn */
     body:has(#viewSetup:not(.hidden)) nav.switch,
     body:has(#viewQuiz:not(.hidden)) nav.switch {
@@ -1938,7 +2021,6 @@
     <!-- SEGMENTED MODE SWITCHER -->
     <nav class="switch" role="tablist" aria-label="Chế độ học">
       <button type="button" id="tabPractice" class="active" data-mode="practice">Tự ôn theo bài</button>
-      <button type="button" id="tabExam" data-mode="exam">Thi thử bấm giờ</button>
       <button type="button" id="tabFeedback" data-mode="feedback">Góp ý &amp; Hướng dẫn</button>
       <button type="button" id="tabAdmin" data-mode="admin">Quản trị<span id="inboxDot" class="inbox-dot hidden" aria-label="Có góp ý chưa đọc"></span></button>
     </nav>
@@ -1989,7 +2071,7 @@
 
       <div id="catalogStatus" class="loading-msg">Đang tải danh sách bài tập...</div>
       <div id="deckGrid" class="deck-grid"></div>
-      <p class="note">Chọn một chuyên đề để bắt đầu. Chế độ <strong>Tự ôn theo bài</strong> chấm và hiện giải thích ngay từng câu; chế độ <strong>Thi thử bấm giờ</strong> tính thời gian và chấm tổng điểm khi nộp bài.</p>
+      <p class="note">Chọn một chuyên đề để bắt đầu. Bạn có thể chọn <strong>Vừa làm vừa chấm</strong> (xem giải thích ngay từng câu) hoặc <strong>Làm xong chấm điểm</strong> trước khi vào bài.</p>
     </div>
 
     <!-- VIEW A2: CẤU HÌNH TRƯỚC KHI VÀO LÀM BÀI -->
@@ -2174,7 +2256,7 @@
         <h2 class="q-title" style="margin-bottom:10px;">Cách ôn tập hiệu quả</h2>
         <p style="margin:6px 0;">• <strong>Tìm kiếm &amp; Lọc nhanh:</strong> Lọc theo nhóm thẻ (nhóm có 🔒 cần mở khóa bằng mật khẩu), hộp con, loại học liệu (Bài tập / Video / Tài liệu) và sắp xếp theo ý muốn.</p>
         <p style="margin:6px 0;">• <strong>Tự ôn theo bài:</strong> Chọn đáp án xong sẽ chấm ngay Đúng/Sai và hiện khung lời giải chi tiết. Với câu <strong>Đúng – Sai</strong>, bạn chọn đủ các ý rồi bấm <em>Kiểm tra</em> để chấm chung một lượt.</p>
-        <p style="margin:6px 0;">• <strong>Thi thử bấm giờ:</strong> Đồng hồ tự đếm thời gian làm bài; bạn có thể chuyển qua lại mọi câu và bấm <em>Nộp bài</em> khi hoàn tất để xem tổng điểm thang 10 và lưu vào Lịch sử.</p>
+        <p style="margin:6px 0;">• <strong>Làm xong chấm điểm:</strong> Làm qua toàn bộ các câu rồi bấm <em>Nộp bài</em> khi hoàn tất để xem tổng điểm thang 10 và lưu vào Lịch sử.</p>
         <p style="margin:6px 0;">• <strong>Chia cụm &amp; Lưu nháp:</strong> Có thể chia đề dài thành cụm 10, 20, 30, 50 câu; bài làm dở được tự động lưu tạm để tiếp tục bất cứ lúc nào.</p>
         <p style="margin:6px 0;">• <strong>Đoạn dẫn dùng chung &amp; Phím tắt:</strong> Các câu có ngữ liệu (ngữ liệu dùng chung) sẽ hiện trong khung giấy cổ ngay phía trên câu hỏi. Dùng <code>←</code>/<code>→</code> để chuyển câu, <code>A–D</code>/<code>1–4</code> để chọn, <code>F</code> để gắn cờ xem lại.</p>
       </section>
@@ -4663,7 +4745,7 @@
     function updateCatalogHeroSub() {
       const visibleDecks = state.decks.filter(d => !d.hidden);
       const subjects = new Set(visibleDecks.map(d => d.subject || 'Chung'));
-      $('heroSub').textContent = `${visibleDecks.length} chuyên đề · ${subjects.size} môn học · Tự ôn có giải thích & Thi thử bấm giờ`;
+      $('heroSub').textContent = `${visibleDecks.length} chuyên đề · ${subjects.size} môn học · Tự ôn có giải thích &amp; Làm xong chấm điểm`;
     }
 
     async function loadDecks(force = false, silent = false) {
@@ -5209,7 +5291,7 @@
       $('viewSetup').classList.add('hidden');
       $('viewQuiz').classList.add('hidden');
       $('viewCatalog').classList.remove('hidden');
-      $('heroTitle').textContent = state.mode === 'exam' ? 'Chọn đề Thi thử bấm giờ' : 'Ôn tập & Luyện đề';
+      $('heroTitle').textContent = 'Ôn tập & Luyện đề';
       updateCatalogHeroSub();
       updateQuizProgressBar();
       applyFocusMode();
@@ -5898,7 +5980,7 @@
         } else {
           const modeLabel = state.isRetryWrongSession
             ? 'Làm lại câu sai'
-            : (state.mode === 'exam' ? 'Thi thử bấm giờ' : (total === state.allQuestions.length ? 'Làm hết đề' : 'Làm gói tùy chọn'));
+            : (state.mode === 'exam' ? 'Làm xong chấm điểm' : (total === state.allQuestions.length ? 'Làm hết đề' : 'Làm gói tùy chọn'));
           savedRecord = saveQuizHistoryEntry({
             deckId: state.activeDeck.id,
             deckTitle: state.activeDeck.title,
@@ -6168,14 +6250,14 @@
         } else {
           stopTimer();
         }
-        $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${newMode === 'exam' ? 'Chế độ Thi thử bấm giờ' : 'Chế độ Tự ôn theo bài'}`;
+        $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${newMode === 'exam' ? 'Chế độ Làm xong chấm điểm' : 'Chế độ Tự ôn theo bài'}`;
         renderQuiz();
         applyFocusMode();
       } else {
         $('viewQuiz').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewCatalog').classList.remove('hidden');
-        $('heroTitle').textContent = newMode === 'exam' ? 'Chọn đề Thi thử bấm giờ' : 'Ôn tập & Luyện đề';
+        $('heroTitle').textContent = 'Ôn tập & Luyện đề';
         updateCatalogHeroSub();
         updateQuizProgressBar();
         applyFocusMode();
@@ -6789,7 +6871,7 @@
       state.activeDeck = null;
       $('viewSetup').classList.add('hidden');
       $('viewCatalog').classList.remove('hidden');
-      $('heroTitle').textContent = state.mode === 'exam' ? 'Chọn đề Thi thử bấm giờ' : 'Ôn tập & Luyện đề';
+      $('heroTitle').textContent = 'Ôn tập & Luyện đề';
       updateCatalogHeroSub();
     });
     $('setupTypeGrid').addEventListener('change', e => {
@@ -6839,7 +6921,7 @@
         $('viewQuiz').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewCatalog').classList.remove('hidden');
-        $('heroTitle').textContent = state.mode === 'exam' ? 'Chọn đề Thi thử bấm giờ' : 'Ôn tập & Luyện đề';
+        $('heroTitle').textContent = 'Ôn tập & Luyện đề';
         updateCatalogHeroSub();
         updateQuizProgressBar();
         applyFocusMode();
@@ -6880,7 +6962,7 @@
         state.activeDeck = null;
         $('viewQuiz').classList.add('hidden');
         $('viewCatalog').classList.remove('hidden');
-        $('heroTitle').textContent = state.mode === 'exam' ? 'Chọn đề Thi thử bấm giờ' : 'Ôn tập & Luyện đề';
+        $('heroTitle').textContent = 'Ôn tập & Luyện đề';
         updateCatalogHeroSub();
         updateQuizProgressBar();
         applyFocusMode();
@@ -8184,6 +8266,55 @@
       scan();
       const rootObs = new MutationObserver(scan);
       rootObs.observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
+  <script>
+    /* Sliding 60fps pill indicator cho thanh chuyển mục (nav.switch) */
+    (function() {
+      const nav = document.querySelector('nav.switch');
+      if (!nav) return;
+      const pill = document.createElement('span');
+      pill.className = 'ed-switch-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      nav.insertBefore(pill, nav.firstChild);
+      nav.classList.add('has-pill');
+
+      let positioned = false;
+      function updatePill(instant) {
+        const active = nav.querySelector('button.active:not(.hidden)');
+        if (!active || nav.offsetParent === null) {
+          pill.style.opacity = '0';
+          return;
+        }
+        const x = active.offsetLeft;
+        const y = active.offsetTop;
+        const w = active.offsetWidth;
+        const h = active.offsetHeight;
+        if (instant || !positioned) {
+          pill.style.transition = 'none';
+          pill.style.width = w + 'px';
+          pill.style.height = h + 'px';
+          pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          pill.style.opacity = '1';
+          pill.offsetHeight; // force reflow once
+          pill.style.transition = '';
+          positioned = true;
+        } else {
+          pill.style.opacity = '1';
+          pill.style.width = w + 'px';
+          pill.style.height = h + 'px';
+          pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        }
+      }
+
+      const obs = new MutationObserver(() => requestAnimationFrame(() => updatePill(false)));
+      obs.observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      ['viewCatalog', 'viewSetup', 'viewQuiz', 'viewFeedback', 'viewAdmin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+      window.addEventListener('resize', () => updatePill(true), { passive: true });
+      requestAnimationFrame(() => updatePill(true));
     })();
   </script>
 </body>
