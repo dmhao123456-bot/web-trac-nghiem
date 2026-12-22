@@ -1905,6 +1905,57 @@
     dialog[open]::backdrop {
       animation: edBackdropIn 0.2s ease both;
     }
+    /* ===== ĐỒNG BỘ CO DÃN TỈ LỆ THUẬN CHO NÚT A- / A+ (--quiz-fs) TRÊN CẢ PC & MOBILE ===== */
+    #viewQuiz h2.q-title {
+      font-size: calc(clamp(17px, 2.3vw, 22px) * var(--quiz-fs, 1)) !important;
+      line-height: 1.42 !important;
+    }
+    #viewQuiz article.passage {
+      font-size: calc(14.5px * var(--quiz-fs, 1)) !important;
+      padding: calc(11px * var(--quiz-fs, 1)) calc(14px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz .opts {
+      gap: calc(9px * var(--quiz-fs, 1)) !important;
+      margin-top: calc(12px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz button.opt {
+      font-size: calc(17px * var(--quiz-fs, 1)) !important;
+      padding: calc(11px * var(--quiz-fs, 1)) calc(14px * var(--quiz-fs, 1)) !important;
+      gap: calc(11px * var(--quiz-fs, 1)) !important;
+      line-height: 1.45 !important;
+    }
+    #viewQuiz button.opt b.key {
+      width: calc(26px * var(--quiz-fs, 1)) !important;
+      height: calc(26px * var(--quiz-fs, 1)) !important;
+      font-size: calc(12.5px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz .tf-list {
+      gap: calc(8px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz .tf-row {
+      padding: calc(10px * var(--quiz-fs, 1)) calc(12px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz .tf-text {
+      font-size: calc(16px * var(--quiz-fs, 1)) !important;
+      line-height: 1.45 !important;
+    }
+    #viewQuiz .short-row input {
+      font-size: calc(16px * var(--quiz-fs, 1)) !important;
+      padding: calc(8px * var(--quiz-fs, 1)) calc(12px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz .why,
+    #viewQuiz aside.fb {
+      font-size: calc(14.5px * var(--quiz-fs, 1)) !important;
+      padding: calc(10px * var(--quiz-fs, 1)) calc(14px * var(--quiz-fs, 1)) !important;
+    }
+    #viewQuiz section.card,
+    #viewQuiz .q-card {
+      padding: calc(14px * var(--quiz-fs, 1)) calc(18px * var(--quiz-fs, 1)) !important;
+    }
+    /* Chỉ hiện thông báo ở màn hình chính (#viewCatalog) */
+    body:has(#viewCatalog.hidden) #topAnnouncementSlot {
+      display: none !important;
+    }
     #topAnnouncementSlot {
       animation: edViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -3250,8 +3301,8 @@
 
     /* CANONICAL STATE SCHEMA (SECTION 2.2) */
     const state = {
-      mode: 'practice',
-      lastQuizMode: 'practice',
+      mode: 'exam',
+      lastQuizMode: 'exam',
       decks: [],
       groups: [],
       lockedGroups: {},
@@ -3292,7 +3343,7 @@
       editingPassGroup: null,
       editingRenameGroup: null,
       detailValidationTried: false,
-      quizViewMode: localStorage.getItem('quiz_view_mode') === 'all' ? 'all' : 'single',
+      quizViewMode: localStorage.getItem('quiz_view_mode') === 'single' ? 'single' : 'all',
       focusMode: localStorage.getItem('quiz_focus_mode') === '1',
       holdQidInFilter: null,
       chunkSize: 0,
@@ -3308,7 +3359,7 @@
       flags: {},
       quizFilter: 'all',
       resultFilter: 'all',
-      fontScaleIdx: Math.max(0, Math.min(4, Number(localStorage.getItem('quiz_font_scale_idx') ?? 1))),
+      fontScaleIdx: Math.max(0, Math.min(8, Number(localStorage.getItem('quiz_font_scale_idx') ?? 4))),
       pendingLeaveAction: null,
       pendingAdminDelete: null,
       loading: false,
@@ -3319,7 +3370,7 @@
       search: ''
     };
 
-    const FONT_SCALES = [0.88, 1, 1.12, 1.26, 1.4];
+    const FONT_SCALES = [0.68, 0.76, 0.84, 0.92, 1, 1.1, 1.22, 1.36, 1.5];
     function applyQuizFontScale(announce = false) {
       const idx = Math.max(0, Math.min(FONT_SCALES.length - 1, Number(state.fontScaleIdx) || 0));
       state.fontScaleIdx = idx;
@@ -5738,6 +5789,7 @@
       $('viewSetup').classList.add('hidden');
       $('viewCatalog').classList.add('hidden');
       $('viewQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
       $('heroTitle').textContent = state.activeDeck.title;
       $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
       syncAutoNextBtn();
@@ -6429,6 +6481,7 @@
         $('viewCatalog').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
         $('heroTitle').textContent = state.activeDeck.title;
         if (quizModeChanged) {
           state.answers = {};
@@ -7367,6 +7420,7 @@
         $('viewCatalog').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
         $('heroTitle').textContent = deck.title;
         $('heroSub').textContent = `${deck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
         syncAutoNextBtn();
@@ -7487,6 +7541,7 @@
         document.querySelectorAll('nav.switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
         syncAutoNextBtn();
         applyQuizFontScale(false);
         applyFocusMode();
@@ -7517,6 +7572,7 @@
         saveDraft(true);
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
         $('heroTitle').textContent = state.activeDeck.title;
         $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
         syncAutoNextBtn();
@@ -7534,7 +7590,17 @@
       } else if (act === 'toggle-quiz-view-mode') {
         clearAutoNextTimer();
         state.quizViewMode = state.quizViewMode === 'single' ? 'all' : 'single';
-      syncAutoNextBtn();
+        if (state.quizViewMode === 'single' && Array.isArray(state.questions) && state.questions.length) {
+          let lastAnsIdx = -1;
+          for (let i = 0; i < state.questions.length; i++) {
+            const qi = state.questions[i];
+            if (qi && isAnswered(qi)) lastAnsIdx = i;
+          }
+          if (lastAnsIdx >= 0) {
+            state.idx = Math.min(state.questions.length - 1, lastAnsIdx + 1 < state.questions.length ? lastAnsIdx + 1 : lastAnsIdx);
+          }
+        }
+        syncAutoNextBtn();
         try { localStorage.setItem('quiz_view_mode', state.quizViewMode); } catch {}
         renderQuiz();
         showToast(state.quizViewMode === 'single' ? 'Chế độ xem: Từng câu một' : 'Chế độ xem: Tất cả câu');
