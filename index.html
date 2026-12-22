@@ -2092,6 +2092,65 @@
       display: none !important;
     }
     .theme-swatches { display: none !important; }
+    /* ===== MÀN HÌNH THANH TIẾN ĐỘ TẢI DỮ LIỆU & ĐANG ĐĂNG (ADMIN) ===== */
+    #edGlobalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: color-mix(in srgb, var(--bg) 96%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 1;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #edGlobalOverlay.ed-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .ed-ov-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.22);
+    }
+    .ed-ov-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+    .ed-ov-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .ed-ov-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+    .ed-ov-fill {
+      height: 100%;
+      width: 12%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--progress));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ed-ov-warn {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ochre);
+    }
   </style>
 </head>
 <body>
@@ -8526,6 +8585,117 @@
             }
           })
           .catch(() => {});
+      }
+    })();
+  </script>
+  <!-- OVERLAY THANH TIẾN ĐỘ TẢI TRANG & ĐANG ĐĂNG ADMIN -->
+  <div id="edGlobalOverlay" role="status" aria-live="polite">
+    <div class="ed-ov-card">
+      <div id="edOvTitle" class="ed-ov-title">Đang tải dữ liệu mới nhất...</div>
+      <div id="edOvSub" class="ed-ov-sub">Đang đồng bộ bài tập và thông báo</div>
+      <div class="ed-ov-track"><div id="edOvFill" class="ed-ov-fill"></div></div>
+      <div id="edOvWarn" class="ed-ov-warn" style="display:none;">⚠️ Vui lòng không đóng hoặc tải lại trang khi đang lưu!</div>
+    </div>
+  </div>
+  <script>
+    /* Force boot loading bar + Auto Admin Save Overlay + beforeunload guard */
+    (function() {
+      const ov = document.getElementById('edGlobalOverlay');
+      const titleEl = document.getElementById('edOvTitle');
+      const subEl = document.getElementById('edOvSub');
+      const fillEl = document.getElementById('edOvFill');
+      const warnEl = document.getElementById('edOvWarn');
+      let pendingSaves = 0;
+      let saveTimer = null;
+      let savePct = 0;
+
+      function setOv(title, sub, pct, showWarn) {
+        if (titleEl && title) titleEl.textContent = title;
+        if (subEl && sub != null) subEl.textContent = sub;
+        if (fillEl && typeof pct === 'number') fillEl.style.width = Math.max(5, Math.min(100, pct)) + '%';
+        if (warnEl) warnEl.style.display = showWarn ? 'block' : 'none';
+      }
+
+      // Chặn đóng tab / reload khi Admin đang gửi dữ liệu lên máy chủ
+      window.addEventListener('beforeunload', function(e) {
+        if (pendingSaves > 0) {
+          e.preventDefault();
+          e.returnValue = 'Dữ liệu đang được đăng lên hệ thống. Bạn có chắc muốn thoát?';
+          return e.returnValue;
+        }
+      });
+
+      // Tự động hook fetch cho mọi hành động đăng/lưu của Admin
+      const SAVE_ACTIONS = ['saveAnnouncement', 'saveDecks', 'saveGroups', 'saveSubGroups', 'changePassword', 'updateFeedbackStatus', 'deleteFeedback'];
+      const origFetch = window.fetch.bind(window);
+      function startSaveBar() {
+        pendingSaves++;
+        if (ov) ov.classList.remove('ed-done');
+        savePct = 18;
+        setOv('Đang đăng dữ liệu lên máy chủ...', 'Hệ thống đang lưu thay đổi của bạn', savePct, true);
+        clearInterval(saveTimer);
+        saveTimer = setInterval(() => {
+          if (pendingSaves <= 0) { clearInterval(saveTimer); return; }
+          savePct = Math.min(88, savePct + 8);
+          setOv(null, null, savePct, true);
+        }, 250);
+      }
+      function endSaveBar() {
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        if (pendingSaves === 0) {
+          clearInterval(saveTimer);
+          setOv('Hoàn tất!', 'Đã lưu thành công lên hệ thống', 100, false);
+          setTimeout(() => { if (pendingSaves === 0 && ov) ov.classList.add('ed-done'); }, 350);
+        }
+      }
+
+      window.fetch = function(input, init) {
+        let isAdminSave = false;
+        try {
+          const url = typeof input === 'string' ? input : (input && input.url) || '';
+          const bodyStr = init && typeof init.body === 'string' ? init.body : '';
+          if (typeof GAS_API_URL === 'string' && url.includes(GAS_API_URL) && bodyStr) {
+            for (const act of SAVE_ACTIONS) {
+              if (bodyStr.includes('"' + act + '"')) { isAdminSave = true; break; }
+            }
+          }
+        } catch (e) {}
+        if (!isAdminSave) return origFetch(input, init);
+        startSaveBar();
+        return origFetch(input, init).finally(() => endSaveBar());
+      };
+
+      // Thanh tải bắt buộc khi mới vào / load lại trang (chờ tải xong cả dữ liệu & thông báo)
+      let bootPct = 15;
+      setOv('Đang tải dữ liệu mới nhất...', 'Đang đồng bộ danh sách bài và thông báo', bootPct, false);
+      const bootTimer = setInterval(() => {
+        bootPct = Math.min(85, bootPct + 12);
+        if (pendingSaves === 0) setOv(null, null, bootPct, false);
+      }, 220);
+
+      function finishBoot() {
+        clearInterval(bootTimer);
+        if (pendingSaves === 0) {
+          setOv('Sẵn sàng!', 'Đã tải xong toàn bộ dữ liệu', 100, false);
+          setTimeout(() => { if (pendingSaves === 0 && ov) ov.classList.add('ed-done'); }, 220);
+        }
+      }
+
+      const safetyTimeout = setTimeout(finishBoot, 7000);
+      if (typeof GAS_API_URL === 'string' && GAS_API_URL) {
+        origFetch(GAS_API_URL + '?action=getDecks&t=' + Date.now(), { cache: 'no-store' })
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.ok && typeof d.announcement === 'string' && typeof window._edRenderAnnouncement === 'function') {
+              try { localStorage.setItem('app_announcement_v1', d.announcement); } catch (e) {}
+              window._edRenderAnnouncement(d.announcement);
+            }
+          })
+          .catch(() => {})
+          .finally(() => { clearTimeout(safetyTimeout); finishBoot(); });
+      } else {
+        clearTimeout(safetyTimeout);
+        finishBoot();
       }
     })();
   </script>
