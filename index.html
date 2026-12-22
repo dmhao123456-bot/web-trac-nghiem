@@ -1886,6 +1886,28 @@
       #quizControls, .quiz-controls { gap: 6px !important; }
       .ed-cselect-menu { max-height: 220px !important; }
     }
+    /* ===== CHỐNG GIẬT VỊ TRÍ TRUNG TÂM (KHÓA RÃNH THANH CUỘN) + ANIMATION MỞ MƯỢT ===== */
+    html {
+      scrollbar-gutter: stable;
+      overflow-y: scroll;
+    }
+    @keyframes edModalIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.975, 0.975, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    @keyframes edBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    dialog[open] {
+      animation: edModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    dialog[open]::backdrop {
+      animation: edBackdropIn 0.2s ease both;
+    }
+    #topAnnouncementSlot {
+      animation: edViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     /* ===== HIỆU ỨNG CHUYỂN CẢNH 60FPS TỐI ƯU GPU (CHỈ ANIMATION NHẸ, KHÔNG TẠO QUÁ NHIỀU LAYER) ===== */
     @keyframes edViewIn {
       from { opacity: 0; transform: translate3d(0, 6px, 0); }
@@ -1929,8 +1951,97 @@
     .admin-sub-panel:not(.hidden) {
       animation: edViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    /* Cố định hàng ngang cho mục Chia cụm (luôn neo trái, bấm không bao giờ dịch chuyển) */
+    #chunkSizePresetBar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    #chunkSizePresetBar > button {
+      min-width: 72px;
+      text-align: center;
+      white-space: nowrap;
+      transform: none !important;
+      font-variant-numeric: tabular-nums;
+    }
+    #setupChunkPills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+    /* ===== ĐỒNG BỘ HIỆU ỨNG MƯỢT CHO MỌI THAO TÁC (KHÔNG DỊCH CHUYỂN TỌA ĐỘ NÚT) ===== */
+    @keyframes edSoftFadeUp {
+      from { opacity: 0; transform: translate3d(0, 7px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes edFeedbackPop {
+      from { opacity: 0; transform: translate3d(0, 5px, 0) scale3d(0.99, 0.99, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    /* Hiệu ứng mượt khi chuyển 10 / 20 / 30 / 50 câu (mà nút preset vẫn đứng im 0px) */
+    #setupChunkPills:not(.hidden),
+    #setupChunkPills:not(.hidden) > button {
+      animation: edSoftFadeUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    /* Hiệu ứng khi chuyển giữa câu hỏi, trắc nghiệm, đúng/sai, và phần chấm điểm */
+    #quizCard > *:not(footer),
+    #quizCard .opts,
+    #quizCard .tf-list,
+    #quizCard .short-row,
+    .score-summary,
+    .score-big {
+      animation: edSoftFadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    aside.fb,
+    .why,
+    .setup-banner:not(.hidden) {
+      animation: edFeedbackPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    /* Mọi nút pill / chip / đáp án đều có chuyển màu & nhấn êm */
+    .setup-chip,
+    .toggle-pill,
+    .chunk-pill,
+    .ed-cselect-opt,
+    .q-pill,
+    .q-filter-btn,
+    .admin-sub-tab {
+      transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .chunk-pill:active,
+    .setup-chip:active,
+    .toggle-pill:active,
+    .q-pill:active {
+      transform: scale3d(0.975, 0.975, 1) !important;
+    }
+    /* Hiệu ứng chuyển trang Admin con */
+    #adminTabDecks:not(.hidden),
+    #adminTabGroups:not(.hidden),
+    #adminTabInbox:not(.hidden) {
+      animation: edSoftFadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    /* Ẩn nút Tự chuyển câu trên màn hình Thiết lập — chỉ hiện khi đang làm bài ở chế độ Từng câu */
+    #btnSetupAutoNext { display: none !important; }
+    @keyframes edCardRise {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    #deckGrid > .deck-card,
+    #featuredDeckGrid > .deck-card {
+      animation: edCardRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #deckGrid > .deck-card:nth-child(2), #featuredDeckGrid > .deck-card:nth-child(2) { animation-delay: 28ms; }
+    #deckGrid > .deck-card:nth-child(3), #featuredDeckGrid > .deck-card:nth-child(3) { animation-delay: 56ms; }
+    #deckGrid > .deck-card:nth-child(4), #featuredDeckGrid > .deck-card:nth-child(4) { animation-delay: 84ms; }
+    #deckGrid > .deck-card:nth-child(5), #featuredDeckGrid > .deck-card:nth-child(5) { animation-delay: 112ms; }
+    #deckGrid > .deck-card:nth-child(6), #featuredDeckGrid > .deck-card:nth-child(6) { animation-delay: 140ms; }
+    #deckGrid > .deck-card:nth-child(n+7) { animation-delay: 165ms; }
     #deckGrid, #featuredDeckGrid, #subGroupBar {
-      animation: edDeckFade 0.18s ease-out;
+      animation: edCardRise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     nav.switch button,
     button.btn,
@@ -2024,6 +2135,9 @@
       <button type="button" id="tabFeedback" data-mode="feedback">Góp ý &amp; Hướng dẫn</button>
       <button type="button" id="tabAdmin" data-mode="admin">Quản trị<span id="inboxDot" class="inbox-dot hidden" aria-label="Có góp ý chưa đọc"></span></button>
     </nav>
+
+    <!-- KHU VỰC THÔNG BÁO ĐẶC BIỆT (Admin đặt trong tab Quản trị) -->
+    <div id="topAnnouncementSlot" style="margin:12px 0 4px;padding:11px 16px;border-radius:12px;border:1px solid #d9a441;border-left:4px solid #c98a1c;background:#fff7e0;color:#6e4506;font-size:14.5px;font-weight:600;line-height:1.45;display:none;align-items:center;gap:8px;"></div>
 
     <!-- VIEW A: CHỌN BÀI / KHO ĐỀ -->
     <div id="viewCatalog">
@@ -2180,15 +2294,15 @@
             </div>
           </div>
 
-          <div class="setup-row" style="align-items:flex-start;">
+          <div class="setup-row" style="flex-direction:column;align-items:stretch;gap:10px;">
             <div>
               <strong style="font-size:14.5px;">5. Chia nhỏ cụm câu để ôn</strong>
               <div class="card-topic">Chia đề dài thành từng cụm nhỏ (10, 20, 30, 50 câu hoặc tự nhập).</div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
-              <div class="chunk-controls">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;">
+              <div class="chunk-controls" style="justify-content:flex-start;width:100%;flex-wrap:wrap;gap:6px;">
                 <div id="chunkSizePresetBar" class="chunk-controls"></div>
-                <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." style="width:104px;padding:6px 10px;font-size:13.5px;">
+                <input id="inpCustomChunk" type="number" min="1" max="999" placeholder="Số câu..." style="width:96px;padding:6px 10px;font-size:13.5px;">
               </div>
               <div id="setupChunkPills" class="chunk-pills hidden"></div>
             </div>
@@ -2344,6 +2458,16 @@
 
         <!-- Sub-tab 1: Decks -->
         <div id="adminTabDecks">
+          <div class="setup-banner parchment" style="flex-wrap:wrap;margin-bottom:12px;">
+            <div style="flex:1 1 240px;min-width:0;">
+              <strong style="display:block;margin-bottom:4px;">📢 Thông báo đặc biệt (hiện nổi bật đầu trang)</strong>
+              <input id="inpAdminAnnouncement" type="text" maxlength="240" placeholder="VD: Ngày mai có kiểm tra..." style="width:100%;padding:7px 10px;font-size:13.5px;">
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn btn-sm primary" id="btnSaveAnnouncement">Đăng thông báo</button>
+              <button type="button" class="btn btn-sm" id="btnClearAnnouncement">Ẩn / Xóa</button>
+            </div>
+          </div>
           <section class="card">
             <span class="eyebrow">THÊM BÀI TẬP MỚI</span>
             <h2 class="q-title" style="font-size:20px;">Tạo chuyên đề mới</h2>
@@ -4953,7 +5077,10 @@
         state.activeGroup = '';
         state.activeSubGroup = null;
       }
-      if ($('selGroup')) $('selGroup').value = state.activeGroup;
+      if ($('selGroup')) {
+        $('selGroup').value = state.activeGroup;
+        if (window._edSyncSelect) window._edSyncSelect($('selGroup'));
+      }
 
       const allGroups = ['', ...state.groups];
       const isMobile = window.innerWidth < 640;
@@ -5265,7 +5392,10 @@
       if (g && isGroupLocked(g) && !isGroupUnlockedToday(g)) {
         const entered = await openGroupPasswordModal(g);
         if (!entered) {
-          if ($('selGroup')) $('selGroup').value = state.activeGroup;
+          if ($('selGroup')) {
+        $('selGroup').value = state.activeGroup;
+        if (window._edSyncSelect) window._edSyncSelect($('selGroup'));
+      }
           return false;
         }
         renderGroupSelect();
@@ -5521,8 +5651,9 @@
       const b = $('btnAutoNextToggle');
       if (!b) return;
       const isSingle = state.quizViewMode === 'single';
-      b.classList.toggle('hidden', !isSingle);
-      b.classList.toggle('primary', isSingle && state.autoNext);
+      const isDone = Boolean(state.examSubmitted || state.showScorecard);
+      b.classList.toggle('hidden', !isSingle || isDone);
+      b.classList.toggle('primary', isSingle && !isDone && state.autoNext);
       b.textContent = `⚡ Tự chuyển: ${state.autoNext ? 'Bật' : 'Tắt'}`;
     }
 
@@ -5683,6 +5814,7 @@
       const isExam = state.mode === 'exam';
       const isSingle = state.quizViewMode === 'single';
       if ($('btnExamSubmit')) $('btnExamSubmit').classList.toggle('hidden', state.examSubmitted || (!isExam && !list.length));
+      syncAutoNextBtn();
       if ($('btnExamSubmit')) {
         $('btnExamSubmit').textContent = isExam ? 'Nộp bài' : 'Hoàn thành & Lưu điểm';
       }
@@ -8260,6 +8392,7 @@
       function scan() {
         document.querySelectorAll('select:not(.ed-native-select)').forEach(enhanceSelect);
       }
+      window._edSyncSelect = syncWrap;
 
       document.addEventListener('click', () => closeAll(null));
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(null); });
@@ -8315,6 +8448,85 @@
       });
       window.addEventListener('resize', () => updatePill(true), { passive: true });
       requestAnimationFrame(() => updatePill(true));
+    })();
+  </script>
+  <script>
+    /* Thông báo đặc biệt do Admin quản lý (lưu localStorage) */
+    (function() {
+      const KEY = 'app_announcement_v1';
+      const slot = document.getElementById('topAnnouncementSlot');
+      const inp = document.getElementById('inpAdminAnnouncement');
+      const btnSave = document.getElementById('btnSaveAnnouncement');
+      const btnClear = document.getElementById('btnClearAnnouncement');
+      function render(text) {
+        const clean = String(text || '').trim();
+        if (slot) {
+          if (clean) {
+            slot.textContent = '📢 ' + clean;
+            slot.style.display = 'flex';
+          } else {
+            slot.textContent = '';
+            slot.style.display = 'none';
+          }
+        }
+        if (inp && document.activeElement !== inp) inp.value = clean;
+      }
+      let saved = '';
+      try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
+      render(saved);
+      if (btnSave) {
+        btnSave.addEventListener('click', async () => {
+          const val = (inp ? inp.value : '').trim();
+          try { localStorage.setItem(KEY, val); } catch (e) {}
+          render(val);
+          if (typeof state !== 'undefined' && state.adminPassword && typeof GAS_API_URL === 'string' && GAS_API_URL) {
+            btnSave.disabled = true;
+            try {
+              const res = await fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPassword, announcement: val })
+              });
+              const data = await res.json();
+              if (!data.ok && typeof showToast === 'function') showToast(data.error || 'Chưa lưu được lên máy chủ');
+              else if (typeof showToast === 'function') showToast('Đã đăng thông báo cho toàn bộ người dùng!');
+            } catch (err) {
+              if (typeof showToast === 'function') showToast('Đã lưu tạm trên máy này');
+            } finally {
+              btnSave.disabled = false;
+            }
+          }
+        });
+      }
+      if (btnClear) {
+        btnClear.addEventListener('click', async () => {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          render('');
+          if (typeof state !== 'undefined' && state.adminPassword && typeof GAS_API_URL === 'string' && GAS_API_URL) {
+            try {
+              await fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPassword, announcement: '' })
+              });
+              if (typeof showToast === 'function') showToast('Đã ẩn thông báo');
+            } catch (err) {}
+          }
+        });
+      }
+      window._edRenderAnnouncement = render;
+      // Tự đồng bộ thông báo mới nhất từ Backend (Code.gs) khi mở trang
+      if (typeof GAS_API_URL === 'string' && GAS_API_URL) {
+        fetch(GAS_API_URL + '?action=getDecks')
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.ok && typeof d.announcement === 'string') {
+              try { localStorage.setItem(KEY, d.announcement); } catch (e) {}
+              render(d.announcement);
+            }
+          })
+          .catch(() => {});
+      }
     })();
   </script>
 </body>
