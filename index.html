@@ -8479,13 +8479,13 @@
           const val = (inp ? inp.value : '').trim();
           try { localStorage.setItem(KEY, val); } catch (e) {}
           render(val);
-          if (typeof state !== 'undefined' && state.adminPassword && typeof GAS_API_URL === 'string' && GAS_API_URL) {
+          if (typeof state !== 'undefined' && state.adminPass && typeof GAS_API_URL === 'string' && GAS_API_URL) {
             btnSave.disabled = true;
             try {
               const res = await fetch(GAS_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPassword, announcement: val })
+                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPass, announcement: val })
               });
               const data = await res.json();
               if (!data.ok && typeof showToast === 'function') showToast(data.error || 'Chưa lưu được lên máy chủ');
@@ -8502,12 +8502,12 @@
         btnClear.addEventListener('click', async () => {
           try { localStorage.removeItem(KEY); } catch (e) {}
           render('');
-          if (typeof state !== 'undefined' && state.adminPassword && typeof GAS_API_URL === 'string' && GAS_API_URL) {
+          if (typeof state !== 'undefined' && state.adminPass && typeof GAS_API_URL === 'string' && GAS_API_URL) {
             try {
               await fetch(GAS_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPassword, announcement: '' })
+                body: JSON.stringify({ action: 'saveAnnouncement', password: state.adminPass, announcement: '' })
               });
               if (typeof showToast === 'function') showToast('Đã ẩn thông báo');
             } catch (err) {}
