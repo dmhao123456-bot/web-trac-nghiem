@@ -1785,7 +1785,7 @@
     }
     .ed-cselect-opt.active .ed-cselect-check { opacity: 1; }
     /* ===== TINH CHỈNH TỐI GIẢN & BỐ CỤC RỘNG TRÊN PC ===== */
-    #tabExam, #btnFocusMode, #lobbyStatsWidget, #btnQuizSetup, #btnQuizDoc, .timer-pill, .quiz-footer-note { display: none !important; }
+    #btnFocusMode, #lobbyStatsWidget, #btnQuizSetup, #btnQuizDoc, .timer-pill, .quiz-footer-note { display: none !important; }
     #btnMobilePalette, #btnScrollTop {
       bottom: max(10px, env(safe-area-inset-bottom)) !important;
       z-index: 40 !important;
@@ -1883,7 +1883,7 @@
       .tf-btn { text-align: center !important; padding: 8px 10px !important; }
       footer.card-nav { gap: 8px !important; }
       footer.card-nav button.btn { min-height: 40px !important; }
-      #quizControls, .quiz-controls { gap: 6px !important; }
+      .quiz-controls { gap: 6px !important; }
       .ed-cselect-menu { max-height: 220px !important; }
     }
     /* ===== CHỐNG GIẬT VỊ TRÍ TRUNG TÂM (KHÓA RÃNH THANH CUỘN) + ANIMATION MỞ MƯỢT ===== */
@@ -1980,6 +1980,20 @@
       -moz-user-select: text !important;
       user-select: text !important;
       -webkit-touch-callout: default !important;
+    }
+    @keyframes edErrShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-6px, 0, 0); }
+      40% { transform: translate3d(6px, 0, 0); }
+      60% { transform: translate3d(-4px, 0, 0); }
+      80% { transform: translate3d(4px, 0, 0); }
+    }
+    .setup-block.is-req-error {
+      outline: 2px solid #dc2626 !important;
+      outline-offset: 6px;
+      border-radius: 12px;
+      background: rgba(254, 242, 242, 0.72);
+      animation: edErrShake 0.36s ease;
     }
     /* Chip bị mờ/khóa khi chưa chọn dạng câu hoặc không có câu phù hợp */
     .setup-chip.is-dimmed {
@@ -2185,10 +2199,16 @@
     body:has(#viewQuiz:not(.hidden)) nav.switch {
       display: none !important;
     }
+    /* ===== QUY TẮC CHUNG: CÁCH LY TUYỆT ĐỐI MỌI PHẦN TỬ FIXED / UI THEO ĐÚNG MÀN HÌNH ===== */
+    /* 1. Thông báo chỉ hiện ở Trang chủ (#viewCatalog) */
+    /* 2. Thanh tab nav.switch ẩn khi đang Thiết lập hoặc Làm bài */
+    /* 3. Mọi phần tử fixed của bài làm (.quiz-progress-fixed, #mobileQuizNavBar, #btnMobilePalette) ẩn hoàn toàn khi ngoài #viewQuiz */
+    body:has(#viewQuiz.hidden) .quiz-progress-fixed,
+    body:has(#viewQuiz.hidden) #quizProgressBarWrap,
     body:has(#viewQuiz.hidden) #mobileQuizNavBar,
     body:has(#viewQuiz.hidden) .mobile-quiz-nav,
-    body:has(#viewQuiz.hidden) #mobileQuizDock,
-    body:has(#viewQuiz.hidden) #mobilePaletteBtn {
+    body:has(#viewQuiz.hidden) #btnMobilePalette,
+    body:has(#viewQuiz.hidden) .btn-mobile-palette {
       display: none !important;
     }
     .theme-swatches { display: none !important; }
@@ -2391,12 +2411,34 @@
 
         <div id="setupLoading" class="loading-msg">Đang tải câu hỏi...</div>
         <div id="setupBody" class="hidden">
-          <div id="setupQuickStartBar" class="setup-banner why" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-            <div>
-              <strong>Muốn vào làm luôn không cần tùy chỉnh?</strong>
-              <div class="card-topic">Làm ngay toàn bộ câu hỏi của chuyên đề.</div>
+          <div id="setupQuickGroup" style="border:1px solid var(--border-ctrl);border-left:4px solid var(--primary);background:var(--why-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+            <div id="setupQuickStartBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+              <div>
+                <strong style="font-size:14.5px;color:var(--why-title);">Thiết lập chung &amp; Ôn nhanh</strong>
+                <div class="card-topic">Hai tùy chọn <strong>Đảo câu</strong> &amp; <strong>Chế độ chấm điểm</strong> bên dưới áp dụng cho <strong>cả Ôn nhanh lẫn đề tự chọn phía dưới</strong>.</div>
+              </div>
+              <button type="button" class="btn primary" id="btnQuickStartAll" data-action="quick-start-all">⚡ Ôn nhanh toàn bộ đề →</button>
             </div>
-            <button type="button" class="btn primary" id="btnQuickStartAll" data-action="quick-start-all">⚡ Ôn nhanh toàn bộ đề →</button>
+
+            <div class="setup-row" style="padding:10px 0 6px;border-top:0;">
+              <div>
+                <strong style="font-size:13.5px;">Trộn thứ tự câu hỏi &amp; đáp án</strong>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="toggle-pill" id="btnSetupShuffle">🔀 Đảo câu: Tắt</button>
+                <button type="button" class="toggle-pill" id="btnSetupAutoNext">⚡ Tự chuyển câu: Tắt</button>
+              </div>
+            </div>
+
+            <div class="setup-row" style="padding:6px 0 0;border-top:1px dashed var(--border);">
+              <div>
+                <strong style="font-size:13.5px;">Chế độ chấm điểm</strong>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="toggle-pill on" data-setup-mode="practice">Vừa làm vừa chấm</button>
+                <button type="button" class="toggle-pill" data-setup-mode="exam">Làm xong chấm điểm</button>
+              </div>
+            </div>
           </div>
 
           <div id="setupDraftBanner" class="setup-banner parchment hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
@@ -2431,31 +2473,9 @@
             <div class="setup-grid" id="setupPartGrid"></div>
           </div>
 
-          <div class="setup-row" style="margin-top:18px;">
-            <div>
-              <strong style="font-size:14.5px;">3. Chế độ chấm điểm</strong>
-              <div class="card-topic">Chọn vừa làm vừa chấm hoặc làm xong nộp bài chấm điểm.</div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="toggle-pill on" data-setup-mode="practice">Vừa làm vừa chấm</button>
-              <button type="button" class="toggle-pill" data-setup-mode="exam">Làm xong chấm điểm</button>
-            </div>
-          </div>
-
-          <div class="setup-row">
-            <div>
-              <strong style="font-size:14.5px;">4. Trộn thứ tự &amp; Tự động chuyển câu</strong>
-              <div class="card-topic">Bật tự chuyển câu để sang câu tiếp theo ngay sau khi chọn đáp án.</div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="toggle-pill" id="btnSetupShuffle">🔀 Đảo câu: Tắt</button>
-              <button type="button" class="toggle-pill" id="btnSetupAutoNext">⚡ Tự chuyển câu: Tắt</button>
-            </div>
-          </div>
-
           <div class="setup-row" style="flex-direction:column;align-items:stretch;gap:10px;">
             <div>
-              <strong style="font-size:14.5px;">5. Chia nhỏ cụm câu để ôn</strong>
+              <strong style="font-size:14.5px;">3. Chia nhỏ cụm câu để ôn</strong>
               <div class="card-topic">Chia đề dài thành từng cụm nhỏ (10, 20, 30, 50 câu hoặc tự nhập).</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;">
@@ -5304,7 +5324,10 @@
           const prog = getDeckProgressMeta(d);
           if (prog && (!bestResume || prog.savedAt > bestResume.prog.savedAt)) bestResume = { deck: d, prog };
         });
-        if (bestResume) {
+        let dismissedKey = '';
+        try { dismissedKey = localStorage.getItem('quiz_lobby_dismissed_resume_key') || ''; } catch {}
+        const bestKey = bestResume ? `${bestResume.deck.id}|${bestResume.prog.savedAt}` : '';
+        if (bestResume && bestKey !== dismissedKey) {
           const { deck: rd, prog } = bestResume;
           resumeBar.classList.remove('hidden');
           resumeBar.innerHTML = `<div style="min-width:0;flex:1;">
@@ -5312,7 +5335,7 @@
             <div style="font-size:14.5px;font-weight:700;margin-top:2px;">${esc(rd.title)} <span class="card-topic">(${esc(rd.subject)} • ${esc(prog.detailText)})</span></div>
           </div>
           <div style="display:flex;gap:8px;flex-shrink:0;">
-            <button type="button" class="btn btn-sm" data-action="lobby-discard-resume" data-id="${esc(rd.id)}">Bỏ</button>
+            <button type="button" class="btn btn-sm" data-action="lobby-discard-resume" data-id="${esc(rd.id)}" data-key="${esc(bestKey)}">Bỏ qua</button>
             <button type="button" class="btn btn-sm primary" data-action="lobby-resume" data-id="${esc(rd.id)}" data-mode="${prog.mode}">Làm tiếp ngay →</button>
           </div>`;
         } else {
@@ -7489,8 +7512,12 @@
         state.activeSubGroup = null;
         renderCatalog();
       } else if (act === 'lobby-discard-resume') {
-        const did = btn.dataset.id;
-        if (did) { clearDraft(did); clearChunkSession(did); renderCatalog(); showToast('Đã xóa tiến độ làm dở'); }
+        const key = btn.dataset.key || '';
+        if (key) {
+          try { localStorage.setItem('quiz_lobby_dismissed_resume_key', key); } catch {}
+        }
+        renderCatalog();
+        showToast('Đã ẩn khỏi màn hình chính (bài làm dở vẫn giữ trong thẻ bài)');
       } else if (act === 'open-detail') {
         openDeck(btn.dataset.id);
       } else if (act === 'lobby-resume') {
@@ -7645,7 +7672,6 @@
         state.selectedParts = new Set(state.allQuestions.map(q => cleanPartName(q.part)));
         state.chunkSize = 0; state.chunkIndex = 0;
         state.quizViewMode = 'all';
-        state.mode = 'exam';
         state.autoNext = false;
         if ($('inpCustomChunk')) $('inpCustomChunk').value = '';
         launchQuizFromMatched(getMatchedQuestions());
@@ -9020,6 +9046,43 @@
           im.addEventListener('error', onOne, { once: true });
         });
       };
+    })();
+  </script>
+  <script>
+    /* Luôn cho phép bấm Bắt đầu làm bài; nếu thiếu dạng/phần thì tự cuộn lên và báo đỏ */
+    (function() {
+      const btn = document.getElementById('btnStartQuiz');
+      if (!btn) return;
+      function flashBlock(el, msg) {
+        if (el) {
+          el.classList.remove('is-req-error');
+          void el.offsetWidth;
+          el.classList.add('is-req-error');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => el.classList.remove('is-req-error'), 1800);
+        }
+        if (typeof showToast === 'function') showToast(msg);
+      }
+      // Giữ nút luôn bấm được (tránh bị trình duyệt chặn click khi disabled)
+      const keepEnabled = () => { if (btn.disabled) btn.disabled = false; };
+      new MutationObserver(keepEnabled).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+      keepEnabled();
+
+      btn.addEventListener('click', e => {
+        if (typeof state === 'undefined') return;
+        if (!state.selectedTypes || state.selectedTypes.size === 0) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          flashBlock(document.getElementById('detailStepTypes'), '⚠️ Vui lòng chọn ít nhất 1 dạng câu hỏi!');
+          return;
+        }
+        if (!state.selectedParts || state.selectedParts.size === 0) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          flashBlock(document.getElementById('detailStepParts'), '⚠️ Vui lòng chọn ít nhất 1 phần / bài muốn ôn!');
+          return;
+        }
+      }, true);
     })();
   </script>
 </body>
