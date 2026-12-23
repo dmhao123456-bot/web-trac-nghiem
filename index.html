@@ -1952,9 +1952,58 @@
     #viewQuiz .q-card {
       padding: calc(14px * var(--quiz-fs, 1)) calc(18px * var(--quiz-fs, 1)) !important;
     }
+    /* Chặn bôi đen toàn bộ trang web — chỉ cho phép bôi đen ô nhập liệu và đường link/mã cần copy */
+    html, body, body * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    input,
+    textarea,
+    code,
+    pre,
+    a[href],
+    #detailDocUrlText,
+    #docAccessUrlPreview,
+    .selectable,
+    .selectable * {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    /* Mở khóa bôi đen toàn bộ khi đang đăng nhập Admin (áp dụng cả PC & điện thoại) */
+    body.is-admin-logged,
+    body.is-admin-logged * {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    /* Chip bị mờ/khóa khi chưa chọn dạng câu hoặc không có câu phù hợp */
+    .setup-chip.is-dimmed {
+      opacity: 0.4;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
     /* Chỉ hiện thông báo ở màn hình chính (#viewCatalog) */
     body:has(#viewCatalog.hidden) #topAnnouncementSlot {
       display: none !important;
+    }
+    @keyframes edWelcomeIn {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale3d(0.96, 0.96, 1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    }
+    @keyframes edWelcomeBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    #welcomeModal[open] {
+      animation: edWelcomeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #welcomeModal[open]::backdrop {
+      animation: edWelcomeBackdropIn 0.42s ease both;
     }
     #topAnnouncementSlot {
       animation: edViewIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2222,7 +2271,7 @@
           </button>
           <div style="min-width:0;flex:1;">
             <small>KHO ĐỀ &amp; LUYỆN TẬP TRỰC TUYẾN</small>
-            <h1 id="heroTitle" style="cursor:pointer;" data-action="go-home">Ôn tập &amp; Luyện đề</h1>
+            <h1 id="heroTitle">Ôn tập &amp; Luyện đề</h1>
           </div>
         </div>
         <div class="hero-actions">
@@ -2477,12 +2526,17 @@
     <div id="viewFeedback" class="hidden">
       <section class="card">
         <span class="eyebrow">HƯỚNG DẪN SỬ DỤNG</span>
-        <h2 class="q-title" style="margin-bottom:10px;">Cách ôn tập hiệu quả</h2>
-        <p style="margin:6px 0;">• <strong>Tìm kiếm &amp; Lọc nhanh:</strong> Lọc theo nhóm thẻ (nhóm có 🔒 cần mở khóa bằng mật khẩu), hộp con, loại học liệu (Bài tập / Video / Tài liệu) và sắp xếp theo ý muốn.</p>
-        <p style="margin:6px 0;">• <strong>Tự ôn theo bài:</strong> Chọn đáp án xong sẽ chấm ngay Đúng/Sai và hiện khung lời giải chi tiết. Với câu <strong>Đúng – Sai</strong>, bạn chọn đủ các ý rồi bấm <em>Kiểm tra</em> để chấm chung một lượt.</p>
-        <p style="margin:6px 0;">• <strong>Làm xong chấm điểm:</strong> Làm qua toàn bộ các câu rồi bấm <em>Nộp bài</em> khi hoàn tất để xem tổng điểm thang 10 và lưu vào Lịch sử.</p>
-        <p style="margin:6px 0;">• <strong>Chia cụm &amp; Lưu nháp:</strong> Có thể chia đề dài thành cụm 10, 20, 30, 50 câu; bài làm dở được tự động lưu tạm để tiếp tục bất cứ lúc nào.</p>
-        <p style="margin:6px 0;">• <strong>Đoạn dẫn dùng chung &amp; Phím tắt:</strong> Các câu có ngữ liệu (ngữ liệu dùng chung) sẽ hiện trong khung giấy cổ ngay phía trên câu hỏi. Dùng <code>←</code>/<code>→</code> để chuyển câu, <code>A–D</code>/<code>1–4</code> để chọn, <code>F</code> để gắn cờ xem lại.</p>
+        <h2 class="q-title" style="margin-bottom:10px;">Hướng dẫn chi tiết trang web</h2>
+        <p style="margin:6px 0;">• <strong>Tìm kiếm, lọc &amp; sắp xếp:</strong> Dùng ô tìm kiếm (hỗ trợ gõ không dấu), ô <em>Tất cả nhóm môn</em> hoặc thẻ nhóm phía trên (nhóm có 🔒 cần mật khẩu để mở). Có thể lọc theo loại học liệu (<em>Bài tập / Video / Tài liệu</em>) và sắp xếp theo <em>Mặc định, Tên A → Z, Môn học, Đang làm dở / Điểm cao</em>.</p>
+        <p style="margin:6px 0;">• <strong>Thiết lập thông minh trước khi làm:</strong> Khi mở một bài, hãy chọn <strong>dạng câu hỏi</strong> (<em>Trắc nghiệm, Đúng – Sai, Trả lời ngắn</em>) trước — các phần có dạng câu tương ứng sẽ sáng lên để bạn chọn riêng hoặc bấm <em>Chọn tất cả</em>. Số lượng câu sẽ tự động cộng dồn theo đúng những phần bạn chọn (hoặc bấm <strong>⚡ Ôn nhanh toàn bộ đề</strong> để làm ngay toàn bộ).</p>
+        <p style="margin:6px 0;">• <strong>Chế độ chấm điểm &amp; Chia cụm:</strong> Mặc định là <strong>Làm xong chấm điểm</strong> và <strong>Xem tất cả câu</strong>; bạn có thể chuyển sang <strong>Vừa làm vừa chấm</strong> để xem đáp án/giải thích ngay. Đề dài có thể chia nhỏ thành cụm <em>10, 20, 30, 50 câu</em> hoặc tự nhập số câu; bật <em>Đảo câu</em> nếu muốn trộn thứ tự.</p>
+        <p style="margin:6px 0;">• <strong>Tiện ích trong lúc làm bài:</strong></p>
+        <p style="margin:3px 0 3px 16px;">– Chuyển qua lại <strong>Xem tất cả</strong> ↔ <strong>Từng câu</strong> (tự nhảy tiếp từ câu vừa làm xong).</p>
+        <p style="margin:3px 0 3px 16px;">– Nút <strong>⚡ Tự chuyển</strong> chỉ hiện ở chế độ <em>Từng câu</em> (tự ẩn khi nộp bài) để tự sang câu kế tiếp sau khi chọn đáp án.</p>
+        <p style="margin:3px 0 3px 16px;">– Nút <strong>A- / A+</strong> chỉnh cỡ chữ 9 mức (<em>68% → 150%</em>), mặc định <em>100%</em>, tự co dãn khung tỉ lệ thuận và lưu trên máy bạn.</p>
+        <p style="margin:3px 0 3px 16px;">– Bấm <strong>⚑ Xem lại</strong> để đánh dấu câu khó; bài làm dở được tự động lưu nháp để làm tiếp bất cứ lúc nào.</p>
+        <p style="margin:6px 0;">• <strong>Đoạn dẫn &amp; Câu Đúng/Sai:</strong> Ngữ liệu dùng chung hiển thị ngay trong khung giấy cổ phía trên câu hỏi; câu <strong>Đúng – Sai</strong> gộp đủ các ý <em>a, b, c, d</em> trong cùng 1 thẻ.</p>
+        <p style="margin:6px 0;">• <strong>Nộp bài, Lịch sử &amp; Phím tắt:</strong> Sau khi nộp bài, xem điểm thang 10, lọc <em>Câu sai / Chưa làm</em>, luyện lại câu sai và xem lại 10 lần làm gần nhất. Phím tắt: <code>←</code>/<code>→</code> chuyển câu, <code>A–D</code>/<code>1–4</code> chọn đáp án, <code>F</code> đánh dấu xem lại.</p>
       </section>
 
       <section class="card">
@@ -2490,7 +2544,7 @@
         <h2 class="q-title">Gửi phản hồi cho quản trị viên</h2>
         <form id="fbForm" class="form-stack">
           <div>
-            <label for="fbCat">Chủ đề</label>
+            <label>Chủ đề</label>
             <div id="fbCatGroup" class="fb-cat-group">
               <button type="button" class="fb-cat-btn active" data-action="pick-fb-cat" data-cat="Lỗi câu hỏi / đáp án">Lỗi câu hỏi / đáp án</button>
               <button type="button" class="fb-cat-btn" data-action="pick-fb-cat" data-cat="Lỗi hiển thị / trang web">Lỗi hiển thị / trang web</button>
@@ -2498,13 +2552,6 @@
               <button type="button" class="fb-cat-btn" data-action="pick-fb-cat" data-cat="Yêu cầu thêm đề">Yêu cầu thêm đề</button>
               <button type="button" class="fb-cat-btn" data-action="pick-fb-cat" data-cat="Khác">Khác</button>
             </div>
-            <select id="fbCat">
-              <option>Lỗi câu hỏi / đáp án</option>
-              <option>Lỗi hiển thị / trang web</option>
-              <option>Góp ý tính năng</option>
-              <option>Yêu cầu thêm đề</option>
-              <option>Khác</option>
-            </select>
           </div>
           <div>
             <div class="fb-char-row">
@@ -2519,6 +2566,15 @@
             <span id="fbStatus" style="font-size:14px;font-weight:600;"></span>
           </div>
         </form>
+      </section>
+
+      <section class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="eyebrow">BỘ NHỚ ĐỆM</span>
+          <div style="font-weight:700;font-size:15px;margin-top:2px;">Làm mới toàn bộ dữ liệu trên máy</div>
+          <div class="card-topic">Xóa bộ nhớ đệm (<code>localStorage</code>) nếu trang web hiển thị dữ liệu cũ hoặc bị lỗi.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnClearLocalCache">🗑️ Xóa bộ nhớ đệm</button>
       </section>
     </div>
 
@@ -2863,6 +2919,8 @@
     <p id="submitResultFeedback" style="font-size:14px;margin:0 0 10px;"></p>
     <div id="submitResultChunkInfo" class="setup-banner parchment hidden" style="text-align:center;font-weight:600;"></div>
     <div id="submitResultActions" class="pw-actions">
+      <button type="button" class="btn" id="btnSubmitResultRetryWrong" data-action="submit-result-retry-wrong">Làm lại câu sai</button>
+      <button type="button" class="btn" id="btnSubmitResultRestartAll" data-action="submit-result-restart-all">Làm lại toàn bộ bài</button>
       <button type="button" class="btn primary" data-action="close-submit-result">Xem lại bài làm</button>
     </div>
   </dialog>
@@ -5618,8 +5676,8 @@
         return;
       }
       state.allQuestions = questions;
-      state.selectedParts = new Set(questions.map(q => cleanPartName(q.part)));
-      state.selectedTypes = new Set(['MCQ', 'TF', 'SHORT'].filter(t => questions.some(q => q.type === t)));
+      state.selectedParts = new Set();
+      state.selectedTypes = new Set();
       renderSetupUI();
       $('setupLoading').classList.add('hidden');
       $('setupBody').classList.remove('hidden');
@@ -5702,17 +5760,27 @@
       }
 
       const availTypes = ['MCQ', 'TF', 'SHORT'].filter(t => qs.some(q => q.type === t));
+      const hasAnyType = state.selectedTypes.size > 0;
       $('setupTypeGrid').innerHTML = availTypes.map(t => {
-        const cnt = qs.filter(q => q.type === t).length;
         const on = state.selectedTypes.has(t);
-        return `<label class="setup-chip ${on ? 'active' : ''}"><input type="checkbox" data-setup-type="${t}" ${on ? 'checked' : ''}><span>${TYPE_LABELS[t]} (${cnt} câu)</span></label>`;
+        const selCnt = (on && state.selectedParts.size > 0)
+          ? qs.filter(q => q.type === t && state.selectedParts.has(cleanPartName(q.part))).length
+          : 0;
+        const label = (on && selCnt > 0) ? `${TYPE_LABELS[t]} · ${selCnt} câu` : TYPE_LABELS[t];
+        return `<label class="setup-chip ${on ? 'active' : ''}"><input type="checkbox" data-setup-type="${t}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
       }).join('');
 
       const parts = Array.from(new Set(qs.map(q => cleanPartName(q.part))));
       $('setupPartGrid').innerHTML = parts.map(p => {
-        const cnt = qs.filter(q => cleanPartName(q.part) === p).length;
+        if (!hasAnyType) {
+          return `<label class="setup-chip is-dimmed"><input type="checkbox" data-setup-part="${esc(p)}" disabled><span>${esc(p)}</span></label>`;
+        }
+        const matchCnt = qs.filter(q => cleanPartName(q.part) === p && state.selectedTypes.has(q.type)).length;
+        if (matchCnt === 0) {
+          return `<label class="setup-chip is-dimmed"><input type="checkbox" data-setup-part="${esc(p)}" disabled><span>${esc(p)}</span></label>`;
+        }
         const on = state.selectedParts.has(p);
-        return `<label class="setup-chip ${on ? 'active' : ''}"><input type="checkbox" data-setup-part="${esc(p)}" ${on ? 'checked' : ''}><span>${esc(p)} (${cnt})</span></label>`;
+        return `<label class="setup-chip ${on ? 'active' : ''}"><input type="checkbox" data-setup-part="${esc(p)}" ${on ? 'checked' : ''}><span>${esc(p)} (${matchCnt})</span></label>`;
       }).join('');
 
       const quizMode = state.mode === 'exam' ? 'exam' : 'practice';
@@ -5753,7 +5821,10 @@
       const chunkNote = (state.chunkSize > 0 && matched.length > state.chunkSize)
         ? ` · Cụm ${state.chunkIndex + 1} (${finalList.length} câu)`
         : '';
-      $('setupCountNote').textContent = `Đã chọn ${finalList.length} / ${qs.length} câu hỏi${chunkNote}`;
+      $('setupCountNote').textContent = `Tổng đề sắp làm: ${finalList.length} / ${qs.length} câu hỏi${chunkNote}`;
+      if ($('btnStartQuiz')) {
+        $('btnStartQuiz').textContent = finalList.length > 0 ? `Bắt đầu làm bài (${finalList.length} câu) →` : 'Bắt đầu làm bài →';
+      }
       $('btnStartQuiz').disabled = finalList.length === 0;
     }
 
@@ -5789,7 +5860,9 @@
       $('viewSetup').classList.add('hidden');
       $('viewCatalog').classList.add('hidden');
       $('viewQuiz').classList.remove('hidden');
+      if (window.innerWidth >= 1024 && $('navBox')) $('navBox').setAttribute('open', '');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { if (window._edWaitQuizImages) window._edWaitQuizImages($('quizCard')); });
       $('heroTitle').textContent = state.activeDeck.title;
       $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
       syncAutoNextBtn();
@@ -5983,7 +6056,7 @@
             { key: 'correct', label: `Chỉ câu đúng (${allRight})` },
             { key: 'wrong', label: `Chỉ câu sai (${allWrong})` }
           ].map(t => `<button type="button" class="pill-btn ${state.resultFilter === t.key ? 'active' : ''}" data-action="filter-result" data-filter="${t.key}">${t.label}</button>`).join('') +
-          (allWrong > 0 ? `<button type="button" class="btn btn-sm btn-danger" data-action="retry-wrong">↺ Làm lại ${allWrong} câu sai</button>` : '') +
+          (allWrong > 0 ? `<button type="button" class="btn btn-sm btn-danger" data-action="retry-wrong">↺ Làm lại ${allWrong} câu sai</button>` : '') + `<button type="button" class="btn btn-sm" data-action="submit-result-restart-all">↻ Làm lại toàn bộ bài</button>` +
           (totalChunks > 1 ? `<button type="button" class="btn btn-sm" data-action="retry-chunk">↺ Làm lại cụm này</button>` : '');
           filterBar.classList.remove('hidden');
         } else {
@@ -6481,7 +6554,9 @@
         $('viewCatalog').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      if (window.innerWidth >= 1024 && $('navBox')) $('navBox').setAttribute('open', '');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { if (window._edWaitQuizImages) window._edWaitQuizImages($('quizCard')); });
         $('heroTitle').textContent = state.activeDeck.title;
         if (quizModeChanged) {
           state.answers = {};
@@ -7131,7 +7206,12 @@
       renderSetupUI();
     });
     $('btnSetupAllParts').addEventListener('click', () => {
-      state.selectedParts = new Set(state.allQuestions.map(q => cleanPartName(q.part)));
+      if (state.selectedTypes.size === 0) return;
+      state.selectedParts = new Set(
+        state.allQuestions
+          .filter(q => state.selectedTypes.has(q.type))
+          .map(q => cleanPartName(q.part))
+      );
       renderSetupUI();
     });
     $('btnSetupNoneParts').addEventListener('click', () => {
@@ -7315,8 +7395,14 @@
       } else if (act === 'open-welcome') {
         $('welcomeModal')?.showModal();
       } else if (act === 'close-welcome') {
-        try { localStorage.setItem('quiz_welcome_seen_v1', '1'); } catch {}
+        try { localStorage.setItem('quiz_welcome_last_seen_ts', String(Date.now())); } catch {}
         $('welcomeModal')?.close();
+      } else if (act === 'submit-result-retry-wrong') {
+        $('submitResultModal')?.close();
+        if (typeof retryWrong === 'function') retryWrong();
+      } else if (act === 'submit-result-restart-all') {
+        $('submitResultModal')?.close();
+        if (typeof resetQuiz === 'function') resetQuiz();
       } else if (act === 'clear-search') {
         state.search = '';
         if ($('inpSearch')) { $('inpSearch').value = ''; $('inpSearch').focus(); }
@@ -7420,7 +7506,9 @@
         $('viewCatalog').classList.add('hidden');
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      if (window.innerWidth >= 1024 && $('navBox')) $('navBox').setAttribute('open', '');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { if (window._edWaitQuizImages) window._edWaitQuizImages($('quizCard')); });
         $('heroTitle').textContent = deck.title;
         $('heroSub').textContent = `${deck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
         syncAutoNextBtn();
@@ -7541,7 +7629,9 @@
         document.querySelectorAll('nav.switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      if (window.innerWidth >= 1024 && $('navBox')) $('navBox').setAttribute('open', '');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { if (window._edWaitQuizImages) window._edWaitQuizImages($('quizCard')); });
         syncAutoNextBtn();
         applyQuizFontScale(false);
         applyFocusMode();
@@ -7572,7 +7662,9 @@
         saveDraft(true);
         $('viewSetup').classList.add('hidden');
         $('viewQuiz').classList.remove('hidden');
+      if (window.innerWidth >= 1024 && $('navBox')) $('navBox').setAttribute('open', '');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { if (window._edWaitQuizImages) window._edWaitQuizImages($('quizCard')); });
         $('heroTitle').textContent = state.activeDeck.title;
         $('heroSub').textContent = `${state.activeDeck.subject || 'Chung'} · ${state.mode === 'exam' ? 'Làm xong chấm điểm' : 'Vừa làm vừa chấm'}`;
         syncAutoNextBtn();
@@ -7992,7 +8084,7 @@
     });
 
     /* FEEDBACK FORM */
-    $('fbCat').addEventListener('change', e => {
+    if ($('fbCat')) $('fbCat').addEventListener('change', e => {
       state.selectedFeedbackCat = e.target.value;
       syncFeedbackCatButtons();
     });
@@ -8018,7 +8110,7 @@
       const message = $('fbMsg').value.trim();
       if (message.length < 5) { setErr('Vui lòng nhập nội dung chi tiết hơn (tối thiểu 5 ký tự).'); $('fbMsg').focus(); return; }
       const payload = {
-        category: $('fbCat').value || state.selectedFeedbackCat || 'Khác',
+        category: ($('fbCat') && $('fbCat').value) || state.selectedFeedbackCat || 'Khác',
         sender: '',
         context: state.activeDeck ? state.activeDeck.title : 'Kho Đề (new.html)',
         message
@@ -8763,6 +8855,111 @@
         clearTimeout(safetyTimeout);
         finishBoot();
       }
+    })();
+  </script>
+  <script>
+    /* Tự động bật/tắt quyền bôi đen khi Admin đăng nhập / đăng xuất */
+    (function() {
+      function syncAdminSelect() {
+        const isAdmin = Boolean(typeof state !== 'undefined' && state && state.adminPass);
+        document.body.classList.toggle('is-admin-logged', isAdmin);
+      }
+      setInterval(syncAdminSelect, 600);
+      document.addEventListener('click', () => setTimeout(syncAdminSelect, 80), { passive: true });
+      syncAdminSelect();
+    })();
+  </script>
+  <script>
+    /* Chỉ hiện lời chào lần đầu vào web; bắt buộc bấm nút X hoặc Bắt đầu ôn tập để đóng */
+    (function() {
+      const KEY = 'quiz_welcome_last_seen_ts';
+      const dlg = document.getElementById('welcomeModal');
+      if (!dlg) return;
+      // Chặn nhấn Esc đóng modal lời chào
+      dlg.addEventListener('cancel', e => {
+        e.preventDefault();
+      });
+      // Chặn bấm ra ngoài nền mờ (backdrop) đóng modal
+      dlg.addEventListener('click', e => {
+        if (e.target === dlg) e.stopPropagation();
+      });
+      let seen = '';
+      try { seen = localStorage.getItem(KEY) || ''; } catch (e) {}
+      if (!seen) {
+        const tryOpenWelcome = () => {
+          const ov = document.getElementById('edGlobalOverlay');
+          const stillLoading = ov && !ov.classList.contains('ed-done');
+          if (stillLoading) { setTimeout(tryOpenWelcome, 200); return; }
+          try { if (!dlg.open) dlg.showModal(); } catch (e) {}
+        };
+        setTimeout(tryOpenWelcome, 350);
+      }
+      dlg.addEventListener('close', () => {
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      });
+    })();
+  </script>
+  <script>
+    /* Nút Xóa bộ nhớ đệm (localStorage) trong mục Góp ý & Hướng dẫn */
+    (function() {
+      const btn = document.getElementById('btnClearLocalCache');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (!confirm('Bạn có chắc muốn xóa toàn bộ bộ nhớ đệm trên máy này và tải lại trang web?')) return;
+        try { localStorage.clear(); } catch (e) {}
+        try {
+          if (window.indexedDB && typeof indexedDB.deleteDatabase === 'function') {
+            indexedDB.deleteDatabase('QuizCacheDB');
+          }
+        } catch (e) {}
+        location.reload();
+      });
+    })();
+
+    /* Chờ tải xong toàn bộ ảnh trong bài tập rồi mới tắt thanh chờ */
+    (function() {
+      const ov = document.getElementById('edGlobalOverlay');
+      const titleEl = document.getElementById('edOvTitle');
+      const subEl = document.getElementById('edOvSub');
+      const fillEl = document.getElementById('edOvFill');
+      const warnEl = document.getElementById('edOvWarn');
+      window._edWaitQuizImages = function(container) {
+        if (!container || !ov) return;
+        const allImgs = Array.from(container.querySelectorAll('img')).filter(im => !im.complete && im.getAttribute('src'));
+        if (!allImgs.length) return;
+        // Ưu tiên tải trước 4 ảnh đầu tiên (gần nhất), các ảnh còn lại tải ngầm sau
+        const priorityImgs = allImgs.slice(0, 4);
+        priorityImgs.forEach(im => { im.loading = 'eager'; });
+        ov.classList.remove('ed-done');
+        if (titleEl) titleEl.textContent = 'Đang tải bài tập...';
+        if (subEl) subEl.textContent = '15%';
+        if (fillEl) fillEl.style.width = '15%';
+        if (warnEl) warnEl.style.display = 'none';
+        let done = 0;
+        const finish = () => {
+          if (fillEl) fillEl.style.width = '100%';
+          if (subEl) subEl.textContent = '100%';
+          if (titleEl) titleEl.textContent = 'Sẵn sàng!';
+          setTimeout(() => ov.classList.add('ed-done'), 200);
+          // Tải ngầm phần ảnh còn lại
+          allImgs.slice(4).forEach(im => { im.loading = 'eager'; });
+        };
+        const safety = setTimeout(finish, 6000);
+        const onOne = () => {
+          done++;
+          const pct = Math.min(100, 15 + Math.round((done / priorityImgs.length) * 85));
+          if (fillEl) fillEl.style.width = pct + '%';
+          if (subEl) subEl.textContent = pct + '%';
+          if (done >= priorityImgs.length) {
+            clearTimeout(safety);
+            finish();
+          }
+        };
+        priorityImgs.forEach(im => {
+          im.addEventListener('load', onOne, { once: true });
+          im.addEventListener('error', onOne, { once: true });
+        });
+      };
     })();
   </script>
 </body>
