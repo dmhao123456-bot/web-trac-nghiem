@@ -2670,11 +2670,11 @@
               <div class="form-grid-2">
                 <div>
                   <label for="adDeckVideo">Link Video YouTube / Drive (tùy chọn)</label>
-                  <input id="adDeckVideo" type="text" inputmode="url" placeholder="https://youtu.be/... hoặc drive.google.com/...">
+                  <input id="adDeckVideo" type="text" inputmode="url" placeholder="Dán 1 hoặc nhiều link video (cách nhau dấu phẩy ,)">
                 </div>
                 <div>
                   <label for="adDeckDoc">Link Tài liệu đính kèm (tùy chọn)</label>
-                  <input id="adDeckDoc" type="text" inputmode="url" placeholder="https://drive.google.com/... hoặc link PDF/Docs">
+                  <input id="adDeckDoc" type="text" inputmode="url" placeholder="Dán 1 hoặc nhiều link tài liệu (cách nhau dấu phẩy ,)">
                 </div>
               </div>
               <div>
@@ -3231,19 +3231,28 @@
       const s = String(rawNote ?? '');
       const cached = _deckNoteCache.get(s);
       if (cached) return cached;
-      const mv = s.match(DECK_VIDEO_TAG_RE);
-      const videoUrl = mv ? mv[1].trim() : '';
-      const md = s.match(DECK_DOC_TAG_RE);
-      const rawDoc = md ? md[1].trim() : '';
-      const docUrl = rawDoc ? normalizeHttpUrl(rawDoc) : '';
+      const videoMatches = [...s.matchAll(/\[\[VIDEO:([^\]]+)\]\]/gi)];
+      const videos = videoMatches
+        .map(m => {
+          const url = String(m[1] || '').trim();
+          const info = getVideoInfo(url);
+          return info ? { url: info.openUrl, info } : (url ? { url, info: null } : null);
+        })
+        .filter(Boolean);
+      const docMatches = [...s.matchAll(/\[\[DOC:([^\]]+)\]\]/gi)];
+      const docs = docMatches
+        .map(m => normalizeHttpUrl(String(m[1] || '').trim()))
+        .filter(Boolean);
+      const videoUrl = videos.length ? videos[0].url : '';
+      const videoInfo = videos.length ? videos[0].info : null;
+      const docUrl = docs.length ? docs[0] : '';
       const isFeatured = DECK_FEATURED_TAG_RE.test(s);
       const noteText = s
         .replace(/\s*\[\[VIDEO:[^\]]+\]\]\s*/gi, '\n')
         .replace(/\s*\[\[DOC:[^\]]+\]\]\s*/gi, '\n')
         .replace(/\s*\[{1,2}FEATURED\]{1,2}\s*/gi, '\n')
         .trim();
-      const videoInfo = getVideoInfo(videoUrl);
-      const res = { noteText, videoUrl: videoInfo ? videoInfo.openUrl : videoUrl, videoInfo, docUrl, isFeatured };
+      const res = { noteText, videoUrl, videoInfo, videos, docUrl, docs, isFeatured };
       if (_deckNoteCache.size > 400) _deckNoteCache.clear();
       _deckNoteCache.set(s, res);
       return res;
@@ -3255,12 +3264,28 @@
         .replace(/\s*\[\[DOC:[^\]]+\]\]\s*/gi, '\n')
         .replace(/\s*\[{1,2}FEATURED\]{1,2}\s*/gi, '\n')
         .trim();
-      const info = getVideoInfo(videoUrl);
-      const safeDoc = docUrl ? normalizeHttpUrl(docUrl) : '';
+      const splitLinks = v => String(v ?? '')
+        .split(/[\n,;]+|\s+(?=https?:\/\/)/i)
+        .map(x => x.trim())
+        .filter(Boolean);
       const parts = [];
       if (cleanNote) parts.push(cleanNote);
-      if (info) parts.push(`[[VIDEO:${encodeDeckMetaTagUrl(info.openUrl)}]]`);
-      if (safeDoc) parts.push(`[[DOC:${encodeDeckMetaTagUrl(safeDoc)}]]`);
+      const seenV = new Set();
+      splitLinks(videoUrl).forEach(raw => {
+        const info = getVideoInfo(raw);
+        if (info && !seenV.has(info.openUrl)) {
+          seenV.add(info.openUrl);
+          parts.push(`[[VIDEO:${encodeDeckMetaTagUrl(info.openUrl)}]]`);
+        }
+      });
+      const seenD = new Set();
+      splitLinks(docUrl).forEach(raw => {
+        const safe = normalizeHttpUrl(raw);
+        if (safe && !seenD.has(safe)) {
+          seenD.add(safe);
+          parts.push(`[[DOC:${encodeDeckMetaTagUrl(safe)}]]`);
+        }
+      });
       if (isFeatured) parts.push('[[FEATURED]]');
       return parts.join('\n');
     }
@@ -5708,19 +5733,54 @@
       const hist = getDeckHistory(deck.id);
       if ($('btnSetupHistory')) $('btnSetupHistory').textContent = hist.length ? `📜 Lịch sử (${hist.length})` : '📜 Lịch sử';
 
-      const { noteText, videoInfo, docUrl } = parseDeckNoteAndVideo(deck.note);
+      const { noteText, videoInfo, videos = [], docUrl, docs = [] } = parseDeckNoteAndVideo(deck.note);
       const noteBox = $('setupNoteBox');
       if (noteBox) {
         if (noteText) { noteBox.innerHTML = `📝 ${chemHtml(noteText)}`; noteBox.classList.remove('hidden'); }
         else { noteBox.innerHTML = ''; noteBox.classList.add('hidden'); }
       }
       const vidBox = $('setupVideoBox');
-      if (vidBox) vidBox.classList.toggle('hidden', !videoInfo);
+      if (vidBox) {
+        vidBox.classList.toggle('hidden', !videoInfo && !videos.length);
+        let extraV = vidBox.querySelector('.ed-extra-links');
+        if (videos.length > 1) {
+          if (!extraV) {
+            extraV = document.createElement('div');
+            extraV.className = 'ed-extra-links';
+            extraV.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px;';
+            vidBox.appendChild(extraV);
+          }
+          extraV.innerHTML = videos.map((v, i) =>
+            `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs">▶ Video ${i + 1} ↗</a>`
+          ).join('');
+        } else if (extraV) {
+          extraV.remove();
+        }
+      }
       const docBox = $('setupDocBox');
       if (docBox) {
-        if (docUrl) {
-          if ($('btnDetailOpenDoc')) $('btnDetailOpenDoc').href = docUrl;
-          if ($('detailDocUrlText')) $('detailDocUrlText').textContent = docUrl;
+        if (docUrl || docs.length) {
+          if ($('btnDetailOpenDoc')) {
+            $('btnDetailOpenDoc').href = docs[0] || docUrl;
+            $('btnDetailOpenDoc').style.display = docs.length > 1 ? 'none' : '';
+          }
+          if ($('detailDocUrlText')) {
+            $('detailDocUrlText').textContent = docs.length > 1 ? `Có ${docs.length} tài liệu đính kèm` : (docs[0] || docUrl);
+          }
+          let extraD = docBox.querySelector('.ed-extra-links');
+          if (docs.length > 1) {
+            if (!extraD) {
+              extraD = document.createElement('div');
+              extraD.className = 'ed-extra-links';
+              extraD.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;';
+              docBox.appendChild(extraD);
+            }
+            extraD.innerHTML = docs.map((u, i) =>
+              `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs primary">📄 Tài liệu ${i + 1} ↗</a>`
+            ).join('');
+          } else if (extraD) {
+            extraD.remove();
+          }
           docBox.classList.remove('hidden');
         } else {
           if ($('btnDetailOpenDoc')) $('btnDetailOpenDoc').href = '#';
