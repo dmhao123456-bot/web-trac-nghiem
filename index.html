@@ -3521,6 +3521,49 @@
         return { ...q, options: newOpts, answer: newAns };
       }
       if (q.type === 'TF' && Array.isArray(q.items)) {
+        const expText = String(q.explain || '').trim();
+        if (expText) {
+          // Tách lời giải theo từng dòng/đoạn bắt đầu bằng a), a., a:, b), c), d)...
+          const lines = expText.split(/\r?\n/);
+          const headerLines = [];
+          const perKey = {};
+          let curKey = null;
+          let matchedCount = 0;
+          const labelRe = /^\s*(?:[-•*]\s*)?([a-dA-D])\s*[).:\-]\s*(.*)$/;
+          for (const line of lines) {
+            const m = line.match(labelRe);
+            if (m) {
+              curKey = m[1].toLowerCase();
+              if (!perKey[curKey]) {
+                perKey[curKey] = [];
+                matchedCount++;
+              }
+              perKey[curKey].push(m[2]);
+            } else if (curKey) {
+              perKey[curKey].push(line);
+            } else {
+              headerLines.push(line);
+            }
+          }
+          // Nếu tách được >= 2 ý rõ ràng: đảo ý kèm đúng lời giải của ý đó và đánh lại nhãn a/b/c/d
+          if (matchedCount >= 2) {
+            const shuffled = shuffleArr(q.items);
+            const newItems = [];
+            const newExpLines = headerLines.filter(l => l.trim()).slice();
+            shuffled.forEach((it, idx) => {
+              const oldKey = String(it.key || tfKeys[idx] || '').toLowerCase();
+              const newKey = tfKeys[idx] || oldKey;
+              newItems.push({ key: newKey, text: it.text, answer: it.answer });
+              if (perKey[oldKey] && perKey[oldKey].length) {
+                const body = perKey[oldKey].join('\n').trim();
+                newExpLines.push(`${newKey}) ${body}`);
+              }
+            });
+            return { ...q, items: newItems, explain: newExpLines.join('\n') };
+          }
+          // Nếu lời giải là văn xuôi liền đoạn (không tách được): giữ nguyên thứ tự ý để không lệch nghĩa
+          return { ...q, items: q.items.map((it, idx) => ({ key: tfKeys[idx] || it.key, text: it.text, answer: it.answer })) };
+        }
         const newItems = shuffleArr(q.items).map((it, idx) => ({
           key: tfKeys[idx] || it.key,
           text: it.text,
