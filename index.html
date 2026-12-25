@@ -2958,9 +2958,10 @@
   <dialog id="confirmLeaveModal" class="pw-dialog">
     <h3>Rời khỏi bài làm?</h3>
     <p id="confirmLeaveMsg" class="pw-sub"></p>
-    <div class="pw-actions">
+    <div class="pw-actions" style="flex-wrap:wrap;">
       <button type="button" class="btn" data-action="cancel-leave">Ở lại làm tiếp</button>
-      <button type="button" class="btn btn-danger" data-action="confirm-leave">Chắc chắn rời</button>
+      <button type="button" class="btn" data-action="leave-to-setup">⚙ Về màn Thiết lập</button>
+      <button type="button" class="btn btn-danger" data-action="leave-to-home">← Ra Trang chủ</button>
     </div>
   </dialog>
 
@@ -7994,6 +7995,29 @@
       } else if (act === 'cancel-leave') {
         state.pendingLeaveAction = null;
         $('confirmLeaveModal')?.close();
+      } else if (act === 'leave-to-setup') {
+        state.pendingLeaveAction = null;
+        $('confirmLeaveModal')?.close();
+        stopTimer();
+        clearAutoNextTimer();
+        if (state.activeDeck) {
+          saveDraft(state.activeDeck.id);
+          $('viewQuiz')?.classList.add('hidden');
+          $('viewCatalog')?.classList.add('hidden');
+          $('viewFeedback')?.classList.add('hidden');
+          $('viewAdmin')?.classList.add('hidden');
+          $('viewSetup')?.classList.remove('hidden');
+          if (typeof renderSetupUI === 'function') renderSetupUI();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      } else if (act === 'leave-to-home') {
+        state.pendingLeaveAction = null;
+        $('confirmLeaveModal')?.close();
+        stopTimer();
+        clearAutoNextTimer();
+        if (state.activeDeck) saveDraft(state.activeDeck.id);
+        state.activeDeck = null;
+        if (typeof executeModeSwitch === 'function') executeModeSwitch(state.lastQuizMode || 'exam');
       } else if (act === 'confirm-leave') {
         const fn = state.pendingLeaveAction;
         state.pendingLeaveAction = null;
